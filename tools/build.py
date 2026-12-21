@@ -11,7 +11,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen  # noqa: F401  (kept for later 
 from ufo2ft import compileTTF
 
 from engine.geometry import Metrics, union
-from glyphs import alef
+from glyphs import alef_danny_ai as alef  # 8x12 import of Danny's .ai; control.py drafts are not built until the spec is approved
 
 ROOT = Path(__file__).resolve().parent.parent
 SIDEBEARING = 40  # placeholder until spacing is derived from control words
@@ -41,7 +41,7 @@ def check_rules(name, path):
 
 
 def main():
-    m = Metrics()
+    m = Metrics(rows=12)
     font = ufoLib2.Font()
     info = font.info
     info.familyName, info.styleName = "HVF Proof", "Regular"

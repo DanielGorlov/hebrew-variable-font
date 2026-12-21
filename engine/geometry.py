@@ -103,7 +103,7 @@ class Metrics:
     letter_height: float = 590.0  # Hebrew "x-height": the roof line
     ascender: float = 740.0
     descender: float = -190.0
-    rows: int = 12  # cubes from roof to baseline
+    rows: int = 15  # cubes from roof to baseline (the notebook sketches use ~15)
 
     @property
     def cube(self) -> float:
@@ -140,3 +140,11 @@ def union(shapes, m: Metrics) -> pathops.Path:
 
 def subtract(base: pathops.Path, cut: Shape, m: Metrics) -> pathops.Path:
     return pathops.op(base, to_skpath(cut, m), pathops.PathOp.DIFFERENCE)
+
+
+def build(ink, cuts, m: Metrics) -> pathops.Path:
+    """Letter = union of the ink parts, minus the white parts."""
+    path = union(ink, m)
+    for c in cuts:
+        path = subtract(path, c, m)
+    return path

@@ -14,7 +14,7 @@ import pymupdf
 from PIL import Image, ImageDraw
 
 from engine.geometry import Metrics, union
-from glyphs import alef
+from glyphs import alef_danny_ai as alef
 from tools.proof import _flatten, render_glyph
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +63,7 @@ def densify(poly, step=0.02):
 
 
 def main():
-    m = Metrics()
+    m = Metrics(rows=12)  # Danny's Illustrator file uses a 12-cube height
     s, margin = 48, 2
     ref_pts = [p for line in danny_strokes() for p in densify(line + [line[-1]])]
     worst_all = {}

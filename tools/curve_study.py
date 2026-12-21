@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from engine.geometry import KAPPA, Metrics, Shape, rect, subtract, to_skpath, union
-from glyphs import alef
+from glyphs import alef_danny_ai as alef
 from tools.proof import render_glyph
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +63,7 @@ def natural_alef(m):
 
 
 def main():
-    m = Metrics()
+    m = Metrics(rows=12)
     s, margin = 32, 1
     k = KAPPA
     variants = [

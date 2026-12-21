@@ -1,0 +1,141 @@
+"""Control letters: א ח ס ם ו ת, measured from Danny's notebook on its dot grid.
+
+Units: one grid dot = one cube = X (the stroke unit). Height is 15 cubes from
+the roof (y=0) to the baseline (y=15), x from the letter's left edge.
+
+Each sketch was measured on its own dot grid, then aligned to the common
+15-cube height ("uniformity over the sketch"). Where a sketch was drawn at a
+different height (ת is ~12 dots), its strokes keep their X widths and only
+the vertical spans were stretched. The source page and the measured values
+are written next to every recipe.
+
+Part names follow Hebrew type anatomy (see docs/anatomy.md):
+roof (גג), stem (גזע), base (בסיס), counter (חלל), slot (חריץ),
+shoulder (כתף), crotch (מפגש פנימי), foot (כף רגל), mass (גוש), arm (זרוע).
+
+Curves: A = circle (tension 0.552), C = tense ellipse (tension 0.78).
+Neither is decided; both are parameters.
+"""
+from engine.geometry import KAPPA, Shape, rect
+
+A = (KAPPA, KAPPA)
+C = (0.78, 0.78)
+
+H = 15  # roof to baseline, in cubes
+ROOF = 2  # roof thickness
+SHOULDER_R = 3  # roof-to-stem shoulder radius (ח ס ם measured 3 to 3.5)
+
+
+def shoulder_stem(name, x_inner, bottom, r=SHOULDER_R, t=A):
+    """Outer-left stem that leaves the roof with a shoulder curve.
+
+    The white notch under the roof's left end is the shoulder.
+    """
+    return (Shape(name).move(r, ROOF).arc((r, ROOF + r), 0, ROOF + r, tension=t)
+            .line(0, bottom).line(x_inner, bottom).line(x_inner, ROOF).close())
+
+
+def het():
+    """ח — page 7, middle left. Measured: width 10, roof 2, left stem 6,
+    slot 1, right stem 3, shoulder r3, crotch r2 (quarter disc at slot top)."""
+    w = 10
+    ink = [
+        rect("roof", 0, 0, w, ROOF),
+        shoulder_stem("stem-right-of-reader", 6, H),  # left stem on the page
+        rect("stem-right", 6, ROOF, w, H),
+    ]
+    cuts = [
+        Shape("slot+crotch").move(6, ROOF).line(9, ROOF).arc((7, ROOF), 7, ROOF + 2, tension=A)
+        .line(7, H).line(6, H).close(),
+    ]
+    return w, ink, cuts
+
+
+def samekh():
+    """ס — page 7, top left. Measured: width 9, roof 2, right wall 1,
+    counter x5..8 y2..8.5 with rounded top-left (r2) and bottom-right (r2),
+    U-shaped base with corners r3.5, shoulder r3."""
+    w = 9
+    body = (Shape("body").move(SHOULDER_R, ROOF)
+            .arc((SHOULDER_R, ROOF + SHOULDER_R), 0, ROOF + SHOULDER_R, tension=A)
+            .line(0, H - 3.5).arc((3.5, H - 3.5), 3.5, H, tension=A)
+            .line(w - 3.5, H).arc((w - 3.5, H - 3.5), w, H - 3.5, tension=A)
+            .line(w, ROOF).close())
+    ink = [rect("roof", 0, 0, w, ROOF), body]
+    counter = (Shape("counter").move(5, 8.5).line(5, 4).arc((7, 4), 7, ROOF, tension=A)
+               .line(8, ROOF).line(8, 6.5).arc((6, 6.5), 6, 8.5, tension=A).close())
+    return w, ink, [counter]
+
+
+def mem_final():
+    """ם — page 7, top right. Same frame as ס with a square base; counter
+    x5..8 y2..8.5, its whole top-left is one tense ellipse (3 wide, 4 tall)."""
+    w = 9
+    body = (Shape("body").move(SHOULDER_R, ROOF)
+            .arc((SHOULDER_R, ROOF + SHOULDER_R), 0, ROOF + SHOULDER_R, tension=A)
+            .line(0, H).line(w, H).line(w, ROOF).close())
+    ink = [rect("roof", 0, 0, w, ROOF), body]
+    counter = (Shape("counter").move(5, 8.5).line(5, 6).arc((8, 6), 8, ROOF, tension=C)
+               .line(8, 8.5).close())
+    return w, ink, [counter]
+
+
+def vav():
+    """ו — page 6, right column. Measured: head 2 wide x 2 tall, stem 2 wide;
+    the stem's left edge steps in under the head with a small shoulder
+    (1 wide, 2 tall, tense ellipse)."""
+    w = 2
+    ink = [
+        rect("roof", 0, 0, w, ROOF),
+        Shape("stem").move(1, ROOF).arc((1, ROOF + 2), 0, ROOF + 2, tension=C)
+        .line(0, H).line(w, H).line(w, ROOF).close(),
+    ]
+    return w, ink, []
+
+
+def tav():
+    """ת — page 6, bottom. Drawn ~12 dots high; strokes kept in X, height
+    stretched to 15. Measured: roof 2, left stem 1 wide that widens into a
+    foot 4 wide through a concave curve (r3), slot 1, right stem 4 with a
+    crotch r2 at the slot top."""
+    w = 9
+    ink = [
+        rect("roof", 0, 0, w, ROOF),
+        rect("stem-left", 3, ROOF, 4, H),
+        Shape("foot").move(0, 8).line(0, H).line(3, H).line(3, 11)
+        .arc((0, 11), 0, 8, tension=A).close(),
+        rect("stem-right", 5, ROOF, w, H),
+    ]
+    # the foot's top edge: concave, white above-left of it
+    ink[2] = (Shape("foot").move(3, 8).line(3, H).line(0, H).line(0, 11)
+              .arc((0, 8), 3, 8, tension=A).close())
+    cuts = [Shape("crotch").move(5, ROOF).line(7, ROOF).arc((5, ROOF), 5, ROOF + 2, tension=A).close()]
+    return w, ink, cuts
+
+
+def alef():
+    """א — page 2, left. Measured (dots, height 14.7 -> 15): stem 1 wide full
+    height; arm sweeps from the stem (y3.5) up to the roof (x3.5) as a tense
+    ellipse 2.5 x 3.5; roof y0..2 from x3.5 to 9; mass x5..9 from y4.5 with a
+    r3.5 corner at top right; counter between stem and mass, top-right corner
+    r4 x 3.5; foot x1..4 from y10 with a concave r3 into the stem; slot 1
+    between foot and mass."""
+    w = 9
+    stem = rect("stem", 0, 0, 1, H)
+    arm = (Shape("arm").move(1, 3.5).arc((3.5, 3.5), 3.5, 0, tension=C)
+           .line(w, 0).line(w, ROOF).line(3.5, ROOF).arc((3.5, 4), 1, 4, tension=A).close())
+    mass = (Shape("mass").move(1, 4.5).line(5.5, 4.5).arc((5.5, 8), w, 8, tension=A)
+            .line(w, H).line(5, H).line(5, 8).arc((1, 8), 1, 4.5, tension=A).close())
+    foot = (Shape("foot").move(1, 7).line(1, H).line(4, H).line(4, 10)
+            .arc((4, 7), 1, 7, tension=A).close())
+    return w, [stem, arm, mass, foot], []
+
+
+LETTERS = {
+    "alef": (0x05D0, alef, "page-2.jpg"),
+    "het": (0x05D7, het, "page-7.jpg"),
+    "samekh": (0x05E1, samekh, "page-7.jpg"),
+    "memfinal": (0x05DD, mem_final, "page-7.jpg"),
+    "vav": (0x05D5, vav, "page-6.jpg"),
+    "tav": (0x05EA, tav, "page-6.jpg"),
+}
