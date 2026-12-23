@@ -1,0 +1,73 @@
+"""Study: control letters at the common width 11 (Danny 23.12: every letter
+except ו is as wide as ח). The right side keeps its features at fixed
+distances from the right edge (guides R1 wall, R4 counter/mass edge,
+R4-R5 slot); the extra 2 cubes go to the left part of each letter."""
+from glyphs.control import A, C, H, ROOF, SHOULDER_R, FOOT_TOP, FOOT_R, Shape, rect, foot, het_v4, vav
+
+W = 11
+
+
+def _body(w, base_r=0):
+    s = (Shape("body").move(SHOULDER_R, ROOF)
+         .arc((SHOULDER_R, ROOF + SHOULDER_R), 0, ROOF + SHOULDER_R, tension=A))
+    if base_r:
+        s = (s.line(0, H - base_r).arc((base_r, H - base_r), base_r, H, tension=A)
+             .line(w - base_r, H).arc((w - base_r, H - base_r), w, H - base_r, tension=A))
+    else:
+        s = s.line(0, H).line(w, H)
+    return s.line(w, ROOF).close()
+
+
+def samekh():
+    w, a, b = W, W - 4, W - 1  # counter between R4 and R1
+    counter = (Shape("counter").move(a, 8).line(a, 4).arc((a + 2, 4), a + 2, ROOF, tension=A)
+               .line(b, ROOF).line(b, 6).arc((b - 2, 6), b - 2, 8, tension=A).close())
+    return w, [rect("roof", 0, 0, w, ROOF), _body(w, 3)], [counter]
+
+
+def mem_final():
+    w, a, b = W, W - 4, W - 1
+    counter = (Shape("counter").move(a, 8).line(a, 5).arc((b, 5), b, ROOF, tension=A)
+               .line(b, 8).close())
+    return w, [rect("roof", 0, 0, w, ROOF), _body(w)], [counter]
+
+
+def tav():
+    w = W
+    s0, s1, m0 = W - 6, W - 5, W - 4  # thin stem R6..R5, slot R5..R4, mass R4..R0
+    ink = [
+        rect("roof", 0, 0, w, ROOF),
+        rect("stem-left", s0, ROOF, s1, H),
+        foot(s0, s0 - FOOT_R),
+        rect("foot", 0, FOOT_TOP + FOOT_R, s0 - FOOT_R, H),
+        rect("stem-right", m0, ROOF, w, H),
+    ]
+    cuts = [Shape("crotch").move(m0, ROOF).line(m0 + 2, ROOF).arc((m0, ROOF), m0, ROOF + 2, tension=A).close()]
+    return w, ink, cuts
+
+
+def alef():
+    w = W
+    m0, f1 = W - 4, W - 5  # mass from R4, slot R5..R4
+    stem = rect("stem", 0, 0, 1, H)
+    arm = (Shape("arm").move(1, 3.5).arc((3.5, 3.5), 3.5, 0, tension=C)
+           .line(w, 0).line(w, ROOF).line(3.5, ROOF).arc((3.5, 4), 1, 4, tension=A).close())
+    mass = (Shape("mass").move(1, 5).line(w - 3, 5).arc((w - 3, 8), w, 8, tension=A)
+            .line(w, H).line(m0, H).line(m0, 8).arc((1, 8), 1, 5, tension=A).close())
+    ft = [foot(1, 1 + FOOT_R), rect("foot", 1 + FOOT_R, FOOT_TOP + FOOT_R, f1, H)]
+    return w, [stem, arm, mass, *ft], []
+
+
+LETTERS = [
+    ("ת", tav, [("גג", 5.5, 1, "ink"), ("גזע", 5.5, 5, "ink"), ("גוש", 9, 9, "ink"),
+                ("כף רגל", 2, 13.3, "ink"), ("חריץ", 6.5, 11, "cut")]),
+    ("ו", vav, [("גג", 1, 1, "ink"), ("גזע", 1, 9, "ink"), ("חריץ", -0.6, 3.6, "cut")]),
+    ("ם", mem_final, [("גג", 5.5, 1, "ink"), ("גוש", 3.5, 11, "ink"), ("חלל", 8.5, 5.5, "cut"),
+                      ("כתף", 1.3, 3.2, "cut")]),
+    ("ח", het_v4, [("גג", 5.5, 1, "ink"), ("גוש", 3.5, 9, "ink"), ("גזע", 10.5, 9, "ink"),
+                   ("כתף", 1.3, 3.2, "cut"), ("חריץ", 8.5, 9, "cut")]),
+    ("ס", samekh, [("גג", 5.5, 1, "ink"), ("גוש", 3.5, 11, "ink"), ("חלל", 8.5, 5.5, "cut"),
+                   ("כתף", 1.3, 3.2, "cut")]),
+    ("א", alef, [("גג", 7.5, 1, "ink"), ("גזע", 0.5, 2.5, "ink"), ("זרוע", 2.4, 2.9, "ink"),
+                 ("גוש", 9, 11, "ink"), ("כף רגל", 3, 13.3, "ink"), ("חריץ", 6.5, 12, "cut")]),
+]
