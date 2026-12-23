@@ -52,6 +52,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .readout{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:3px 7px;border-radius:6px;direction:ltr;display:none;z-index:9}
 .hint{position:absolute;bottom:8px;inset-inline-start:16px;color:var(--mute);font-size:12px}
 .hint kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--paper);color:var(--ink)}
+.sync{position:absolute;bottom:8px;inset-inline-end:16px;font-size:12px;color:var(--mute);pointer-events:none}
+.sync.bad{color:var(--corner)}
 /* panel */
 .panel{border-inline-start:1px solid var(--line);background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
 .sec{padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -131,6 +133,7 @@ textarea.show{display:block}
   .tools>.seg{inset-inline-start:8px;flex-direction:column;padding:2px}.tools>.seg button{padding:0 6px;min-height:40px;font-size:12px}
   .tools>.seg button.on{background:var(--sel-soft);color:var(--sel);font-weight:700;box-shadow:none}
   .side{inset-inline-end:8px;display:flex;flex-direction:column}
+  .sync{bottom:4px;inset-inline-end:10px;font-size:11px}
   .stage.wide{padding-top:58px}.stage.wide .tools>.seg,.stage.wide .side{flex-direction:row}
   .panel,.preview{grid-row:3;grid-column:1;height:clamp(184px,34dvh,260px);border:0;border-top:1px solid var(--line);background:var(--panel)}
   .panel{overscroll-behavior:contain}
@@ -189,6 +192,7 @@ textarea.show{display:block}
       <button class="tool on" id="gridBtn" aria-label="רשת" data-tip="רשת קוביות"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 3h14v14H3zM7.7 3v14M12.3 3v14M3 7.7h14M3 12.3h14"/></svg></button>
     </div>
     <svg id="canvas" aria-label="עריכת האות"></svg>
+    <div class="sync" id="sync" role="status"></div>
     <div class="hint"><kbd>רווח</kbd> החזקה לתצוגה בשחור · <kbd>חצים</kbd> הזזה · <kbd>⌫</kbd> מחיקה · <kbd>⌘D</kbd> שכפול</div>
   </main>
 
@@ -303,7 +307,7 @@ const skFit=l=>{const o=own()[l.n]||{};return{x:o.x??0,y:o.y??0,s:o.s??1,a:o.a??
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const num=v=>+(+v).toFixed(3);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{giveIds();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedulePush()};
 hot?.snapshot?.(()=>S);
 const commit=()=>{past.push(JSON.stringify(S));if(past.length>300)past.shift();future=[]};
 const undo=()=>{if(!past.length)return;future.push(JSON.stringify(S));S=JSON.parse(past.pop());if(sel>=L().p.length)sel=-1;draw()};
@@ -368,10 +372,11 @@ function drawCanvas(){
   const under=skMode==='under'&&src;
   if(under)o+=`<image href="${src}" x="${k.x}" y="${k.y}" width="${skW}" height="${H*k.s}" preserveAspectRatio="none" opacity="${skOp}" style="mix-blend-mode:multiply"/>`;
   if(grid&&!show){o+='<g stroke="#ededeb" stroke-width="0.025">';for(let i=1;i<l.w;i++)o+=`<path d="M${i} 0V${H}"/>`;for(let j=1;j<H;j++)o+=`<path d="M0 ${j}H${l.w}"/>`;o+='</g>'}
-  o+=under?`<g opacity="${(1-skOp*0.6).toFixed(2)}">${ink(l,!show,!show)}</g>`:ink(l,!show,!show);
-  if(!show){
+  o+=under?`<g opacity="${(1-skOp*0.6).toFixed(2)}">${ink(l,!show,!spaceDown)}</g>`:ink(l,!show,!spaceDown);
+  // Black view: same editing, but only the selected part is marked. Holding Space hides that too.
+  if(!spaceDown){
     const red=css('--corner'),blue=css('--sel');
-    l.p.forEach(p=>{if(p.t!=='rect')o+=`<path d="${arc(p)}" fill="none" stroke="${red}" stroke-width="0.1" pointer-events="none"/><path d="${sides(p)}" fill="none" stroke="${red}" stroke-width="0.05" stroke-dasharray="0.22 0.16" pointer-events="none"/>`});
+    if(!show)l.p.forEach(p=>{if(p.t!=='rect')o+=`<path d="${arc(p)}" fill="none" stroke="${red}" stroke-width="0.1" pointer-events="none"/><path d="${sides(p)}" fill="none" stroke="${red}" stroke-width="0.05" stroke-dasharray="0.22 0.16" pointer-events="none"/>`});
     const p=l.p[sel];
     if(p){
       o+=`<path d="${shape(p)}" fill="none" stroke="${blue}" stroke-width="0.07" pointer-events="none"/>`;
@@ -518,11 +523,11 @@ const FAM={'ש':14,'ת':12,'ט':11,'ס':11,'מ':11,'א':11,'ם':11,'ח':11,'ב':
 const setW=v=>{if(v>0){commit();L().w=num(v);draw()}};
 $('lw').onchange=e=>setW(+e.target.value);
 $('wMinus').onclick=()=>setW(L().w-1);$('wPlus').onclick=()=>setW(L().w+1);
-$('dup').onclick=()=>{commit();const c=clone(L());c.n+='׳';S.letters.splice(S.cur+1,0,c);S.cur++;sel=-1;draw()};
+$('dup').onclick=()=>{commit();const c=clone(L());delete c.id;delete c.o;c.n+='׳';S.letters.splice(S.cur+1,0,c);S.cur++;sel=-1;draw()};
 $('dell').onclick=()=>{if(S.letters.length<2)return;commit();S.letters.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);sel=-1;draw()};
-$('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:4};sel=-1;draw()};
+$('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:4,sk:S.sk};sel=-1;draw()};
 $('copy').onclick=async()=>{const t=JSON.stringify(S.letters);$('json').value=t;try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק ✓'}catch(e){$('json').classList.add('show');$('json').select();$('copy').textContent='העתקה ידנית מהתיבה'}setTimeout(()=>$('copy').textContent='העתקת כל האותיות',1800)};
-$('loadT').onclick=()=>{const ta=$('json');if(!ta.classList.contains('show')||!ta.value.trim()){ta.classList.add('show');ta.value='';ta.focus();return}try{const v=JSON.parse(ta.value);if(!Array.isArray(v)||!v.every(x=>x&&Array.isArray(x.p)))throw 0;commit();S={letters:v,cur:0,v:4};sel=-1;ta.classList.remove('show');draw()}catch(e){$('loadT').textContent='לא תקין';setTimeout(()=>$('loadT').textContent='טעינה',1800)}};
+$('loadT').onclick=()=>{const ta=$('json');if(!ta.classList.contains('show')||!ta.value.trim()){ta.classList.add('show');ta.value='';ta.focus();return}try{const v=JSON.parse(ta.value);const ls=Array.isArray(v)?v.map(cleanLetter):[];if(!ls.length||ls.some(x=>!x))throw 0;commit();S={letters:ls,cur:0,v:4,sk:S.sk};sel=-1;ta.classList.remove('show');draw()}catch(e){$('loadT').textContent='לא תקין';setTimeout(()=>$('loadT').textContent='טעינה',1800)}};
 $('text').oninput=drawLine;
 $('insp').addEventListener('change',e=>{
   const p=L().p[sel],k=e.target.dataset?.k;if(!p||!k)return;commit();
@@ -571,7 +576,7 @@ const snap=(v,s=0.5)=>Math.round(v/s)*s;
 const canvas=$('canvas'),ro=$('readout');
 const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.getScreenCTM().inverse());return[q.x,q.y]};
 canvas.addEventListener('pointerdown',e=>{
-  if(black||spaceDown||!e.isPrimary)return;
+  if(spaceDown||!e.isPrimary)return;
   const h=e.target.dataset?.h;let i=e.target.dataset?.i;
   // Touch: a tap selects (again on the same spot: the part underneath); once a part is selected,
   // a drag that starts anywhere moves it, so the finger does not have to cover it
@@ -583,7 +588,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(!held&&i!==undefined&&+i!==sel){sel=+i;if(!['layers','sketch',''].includes($('app').dataset.tab))setTab('part');draw()}
   const p=L().p[sel];if(!p)return;
   const start=pt(e),orig=clone(p),lock=p.rx===p.ry;let moved=false;
-  const redoWas=future;commit();canvas.setPointerCapture(e.pointerId);
+  const redoWas=future;commit();dragging=true;canvas.setPointerCapture(e.pointerId);
   const move=ev=>{
     const c=pt(ev),dx=snap(c[0]-start[0],touch?step:0.5),dy=snap(c[1]-start[1],touch?step:0.5);
     if(!moved&&!dx&&!dy)return;moved=true;
@@ -604,11 +609,120 @@ canvas.addEventListener('pointerdown',e=>{
     else{ro.style.left=ev.clientX+14+'px';ro.style.top=ev.clientY+14+'px';ro.style.transform=''}
     ro.textContent=p.t==='rect'?`x ${p.x}  y ${p.y}   ${p.w} × ${p.h}`:`x ${p.x}  y ${p.y}   r ${dim(p).replace('r ','')}`;
   };
-  const up=ev=>{canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',up);ro.style.display='none';if(!moved){past.pop();future=redoWas;if(held&&ev?.type==='pointerup')tap()}draw()};
+  const up=ev=>{dragging=false;setTimeout(mergeCloud);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',up);ro.style.display='none';if(!moved){past.pop();future=redoWas;if(held&&ev?.type==='pointerup')tap()}draw()};
   canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
   e.preventDefault();
 });
-layout();draw();
+// ---- cloud sync: one document per letter, in the artifact's own database ----
+// base[id] is the text of the letter as this device last agreed with the cloud ('del' = deleted there).
+// A letter is sent only if it differs from base, so a device with untouched letters never overwrites edits.
+// If both sides changed the same letter, both are kept: the local one becomes a copy named X׳.
+var dragging=false; // var: save() and the pointer code reach these before this block runs
+var db=null,assets=null,cloud=null,ready=false,busy=false,pushT=0,retry=0,sent={},base={},blobs={};
+const BKEY=KEY+'-sync',PART=['t','mode','role','x','y','w','h','rx','ry','q'];
+const fin=v=>typeof v==='number'&&Number.isFinite(v);
+const sid=n=>'u'+[...n].map(c=>c.codePointAt(0).toString(16)).join('-');
+function cleanPart(p){
+  if(!p||!['rect','fillet','disc'].includes(p.t)||!fin(p.x)||!fin(p.y))return null;
+  const ok=p.t==='rect'?fin(p.w)&&fin(p.h):fin(p.rx)&&fin(p.ry)&&Object.hasOwn(SG,p.q);if(!ok)return null;
+  const o={};for(const k of PART)if(p[k]!==undefined)o[k]=p[k];
+  if(o.mode!=='cut')o.mode='add';if(!Object.hasOwn(ROLE,o.role))o.role='stem';return o;
+}
+function cleanLetter(l){
+  if(!l||typeof l.n!=='string'||!fin(l.w)||l.w<=0||!Array.isArray(l.p))return null;
+  const p=l.p.map(cleanPart);if(p.some(x=>!x))return null;
+  const o={n:l.n.slice(0,12),w:l.w,p};if(typeof l.id==='string'&&/^[\w-]{1,60}$/.test(l.id))o.id=l.id;if(fin(l.o))o.o=l.o;return o;
+}
+function cleanSk(k){
+  if(!k)return null;const o={};for(const f of['x','y','s','a'])if(fin(k[f]))o[f]=k[f];
+  if(typeof k.img==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(k.img))o.img=k.img;else delete o.a;
+  return Object.keys(o).length?o:null;
+}
+function skOf(n){const k=own()[n];if(!k)return null;return cleanSk({...k,img:k.img?.startsWith('/_blob/')?k.img.slice(7):undefined})}
+const pack=(l,sk)=>{const c=cleanLetter(l);return c&&fin(l.o)?JSON.stringify({n:c.n,w:c.w,o:l.o,p:c.p,sk}):null};
+const text=l=>pack(l,skOf(l.n));
+const START_TXT=Object.fromEntries(START.map((l,i)=>[sid(l.n),pack({...l,o:i*100},null)]));
+function giveIds(){
+  const seen=new Set(),ls=S.letters;
+  ls.forEach(l=>{if(l.id&&seen.has(l.id)){delete l.id;delete l.o}else if(l.id)seen.add(l.id)});
+  ls.forEach((l,i)=>{
+    if(!l.id){const d=sid(l.n);l.id=START_TXT[d]&&!seen.has(d)&&base[d]!=='del'?d:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);seen.add(l.id)}
+    if(!fin(l.o)){const at=START.findIndex(x=>sid(x.n)===l.id),a=i?ls[i-1].o:-100,b=ls.slice(i+1).find(x=>fin(x.o))?.o??a+200;l.o=at>=0?at*100:(a+b)/2}
+  });
+  const cur=L();ls.sort((a,b)=>a.o-b.o);S.cur=Math.max(0,ls.indexOf(cur));
+}
+const saveBase=()=>{try{localStorage.setItem(BKEY,JSON.stringify(base))}catch(e){}};
+const status=(t,bad)=>{const e=$('sync');if(e.textContent!==t)e.textContent=t;e.classList.toggle('bad',!!bad)};
+const now=id=>{const l=S.letters.find(x=>x.id===id);return l?text(l):base[id]!==undefined&&base[id]!=='del'?'del':undefined};
+const changes=()=>[...new Set([...S.letters.map(l=>l.id),...Object.keys(base)])].map(id=>[id,now(id)]).filter(([id,t])=>t&&t!==(base[id]??START_TXT[id]));
+function adopt(id,t){
+  base[id]=t;const i=S.letters.findIndex(x=>x.id===id);
+  if(t==='del'){if(i>=0&&S.letters.length>1)S.letters.splice(i,1);return}
+  const d=JSON.parse(t),l={n:d.n,w:d.w,p:d.p,id,o:d.o},k=own()[d.n];
+  if(d.sk)own()[d.n]={...d.sk,...(d.sk.img?{img:'/_blob/'+d.sk.img}:{})};
+  else if(!k?.img?.startsWith('data:'))delete own()[d.n];
+  if(i>=0)S.letters[i]=l;else S.letters.push(l);
+}
+// Bring the cloud's letters in. Waits while a finger is down or a value is being typed.
+function mergeCloud(){
+  if(!cloud||dragging||document.activeElement?.matches?.('#insp input,#lname,#lw,#sksec input[type=number],#json'))return;
+  const docs=cloud;cloud=null;giveIds();
+  if(!Object.keys(base).length)S.letters.forEach(l=>{if(START_TXT[l.id])base[l.id]=START_TXT[l.id]});
+  const curId=L().id,curTxt=text(L());let changed=false;
+  for(const [id,r] of docs){
+    const t=now(id),b=base[id]??START_TXT[id];
+    if(r===t||r===sent[id]){base[id]=r;continue}
+    if(r===b)continue;
+    if(t!==undefined&&t!==b&&t!=='del'){
+      if(r==='del'){base[id]='del';continue}
+      const l=S.letters.find(x=>x.id===id),c=clone(l);delete c.id;c.n+='׳';c.o=l.o+1;S.letters.push(c);if(own()[l.n])own()[c.n]=clone(own()[l.n]);
+    }
+    adopt(id,r);changed=true;
+  }
+  saveBase();
+  if(changed){
+    past=[];future=[];giveIds();const i=S.letters.findIndex(l=>l.id===curId);S.cur=i>=0?i:Math.min(S.cur,S.letters.length-1);
+    if(i<0||text(L())!==curTxt)sel=-1;draw();
+  }
+  ready=true;push();
+}
+function schedulePush(){if(!ready)return;clearTimeout(pushT);if(changes().length)status('שומר…');pushT=setTimeout(push,700)}
+async function push(){
+  if(!ready||busy||dragging)return;busy=true;clearTimeout(pushT);
+  try{
+    if(assets)for(const [n,k] of Object.entries(own()))if(k.img?.startsWith('data:')){
+      const src=k.img;
+      try{blobs[src]??=(await assets.upload(new Blob([Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'}))).id;if(own()[n]?.img===src)own()[n].img='/_blob/'+blobs[src]}catch(e){}
+    }
+    for(let todo;(todo=changes()).length;)for(const [id] of todo){
+      const t=now(id);if(!t||t===base[id])continue;
+      sent[id]=t;await db.doc('letters/'+id).set(t==='del'?{del:true,at:Date.now()}:{...JSON.parse(t),at:Date.now()});base[id]=t;saveBase();
+    }
+    retry=0;status('מסונכרן ✓');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  }catch(e){
+    if(['unavailable','resource_exhausted'].includes(e?.code)||!e?.code){status('אין חיבור · נשמר במכשיר');retry=Math.min(60,retry*2||4);pushT=setTimeout(push,retry*1000)}
+    else status('לא נשמר בענן · נשמר במכשיר',true);
+  }finally{busy=false}
+}
+async function startSync(){
+  if(!window.claude?.use)return;
+  try{base=JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){}
+  status('מתחבר…');
+  db=await claude.use('db').catch(()=>null);
+  if(!db){status('נשמר רק במכשיר הזה');return}
+  claude.use('assets').then(a=>{assets=a;if(a)schedulePush()}).catch(()=>{});
+  const slow=setTimeout(()=>{if(!ready)status('אין חיבור · נשמר במכשיר')},10000);
+  db.collection('letters').limit(1000).onSnapshot(q=>{
+    if(q.metadata.fromCache||q.metadata.hasPendingWrites)return;
+    clearTimeout(slow);cloud=new Map();
+    q.docs.forEach(d=>{const v=d.data();if(!/^[\w-]{1,60}$/.test(d.id))return;if(v?.del===true){cloud.set(d.id,'del');return}const t=pack(v||{},cleanSk(v?.sk));if(t)cloud.set(d.id,t)});
+    mergeCloud();
+  },()=>{clearTimeout(slow);ready=false;status('הסנכרון נעצר · כדאי לרענן את הדף',true)});
+}
+addEventListener('focusout',()=>setTimeout(mergeCloud));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+addEventListener('online',()=>push());
+layout();draw();startSync();
 }
 </script>
 </body>
