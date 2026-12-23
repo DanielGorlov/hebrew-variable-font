@@ -34,8 +34,8 @@ def main():
     out = Image.new("RGB", (max(top.width, bot.width), top.height + bot.height), "white")
     out.paste(top, (0, 0))
     out.paste(bot, (0, top.height))
-    out.save(ROOT / "proofs/het-axes-v01.png")
-    print("wrote proofs/het-axes-v01.png", out.size)
+    out.save(ROOT / "proofs/het-axes-v02.png")
+    print("wrote proofs/het-axes-v02.png", out.size)
 
 
 if __name__ == "__main__":

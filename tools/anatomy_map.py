@@ -16,8 +16,8 @@ FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # (letter, [(part number, x, y in cubes)])
 MARKS = [
-    ("het", control.het, [(1, 5, 1), (2, 3, 10), (2, 8.5, 10), (5, 6.5, 12), (6, 0.9, 2.9), (7, 7.6, 2.6)]),
-    ("samekh", control.samekh, [(1, 3, 1), (3, 4.5, 13), (4, 6.5, 5.5), (6, 0.9, 2.9), (7, 7.4, 2.6), (9, 2.5, 9)]),
+    ("het", control.het_v4, [(1, 5.5, 1), (2, 3.5, 10), (2, 10.5, 10), (5, 8.5, 12), (6, 0.9, 2.9), (7, 7.7, 2.8)]),
+    ("samekh", control.samekh, [(1, 3, 1), (3, 4.5, 13), (4, 6.5, 6), (6, 0.9, 2.9), (7, 5.6, 2.8), (9, 2.5, 9)]),
     ("alef", control.alef, [(2, 0.5, 13), (11, 2.2, 1.4), (1, 6.5, 1), (10, 7, 10), (5, 4.5, 13), (8, 2.5, 12)]),
     ("tav", control.tav, [(1, 4.5, 1), (2, 3.5, 6), (2, 7, 10), (5, 4.5, 13), (7, 5.6, 2.6), (8, 1.5, 13)]),
 ]
@@ -39,8 +39,8 @@ def main():
             tw = d.textlength(t, font=FONT)
             d.text((cx - tw / 2, cy - 12), t, font=FONT, fill="white")
         panels.append(panel(img, name, ["", ""]))
-    row(panels).save(ROOT / "proofs/anatomy-map-v01.png")
-    print("wrote proofs/anatomy-map-v01.png")
+    row(panels).save(ROOT / "proofs/anatomy-map-v02.png")
+    print("wrote proofs/anatomy-map-v02.png")
 
 
 if __name__ == "__main__":

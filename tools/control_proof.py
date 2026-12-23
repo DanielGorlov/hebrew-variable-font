@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # Crop boxes (pixels, full-resolution page) around each sketch.
 SKETCH_BOX = {
     "alef": ("page-2.jpg", (60, 145, 335, 610)),
-    "het": ("page-7.jpg", (25, 690, 370, 1150)),
+    "het": ("2026-12-21_notebook-page-8_v01.jpg", (615, 650, 910, 1020)),
     "samekh": ("2026-12-21_notebook-page-8_v01.jpg", (290, 255, 560, 600)),
     "memfinal": ("2026-12-21_notebook-page-8_v01.jpg", (610, 255, 870, 600)),
-    "vav": ("page-6.jpg", (500, 760, 650, 1140)),
+    "vav": ("page-6.jpg", (470, 760, 680, 1140)),
     "tav": ("page-6.jpg", (450, 1140, 750, 1520)),
 }
 HE = {"alef": "alef", "het": "het", "samekh": "samekh", "memfinal": "final mem", "vav": "vav", "tav": "tav"}
@@ -44,8 +44,8 @@ def main():
     out = Image.new("RGB", (W, top.height + bot.height), "white")
     out.paste(top, (0, 0))
     out.paste(bot, (0, top.height))
-    out.save(ROOT / "proofs/control-drafts-v01.png")
-    print("wrote proofs/control-drafts-v01.png", out.size)
+    out.save(ROOT / "proofs/control-drafts-v02.png")
+    print("wrote proofs/control-drafts-v02.png", out.size)
 
 
 if __name__ == "__main__":

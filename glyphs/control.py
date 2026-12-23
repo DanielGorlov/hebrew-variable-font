@@ -36,19 +36,10 @@ def shoulder_stem(name, x_inner, bottom, r=SHOULDER_R, t=A):
 
 
 def het():
-    """ח — page 7, middle left. Measured: width 10, roof 2, left stem 6,
-    slot 1, right stem 3, shoulder r3, crotch r2 (quarter disc at slot top)."""
-    w = 10
-    ink = [
-        rect("roof", 0, 0, w, ROOF),
-        shoulder_stem("stem-right-of-reader", 6, H),  # left stem on the page
-        rect("stem-right", 6, ROOF, w, H),
-    ]
-    cuts = [
-        Shape("slot+crotch").move(6, ROOF).line(9, ROOF).arc((7, ROOF), 7, ROOF + 2, tension=A)
-        .line(7, H).line(6, H).close(),
-    ]
-    return w, ink, cuts
+    """ח — the heaviest point sketched on notebook page 8 (variant 1:
+    all the weight in the left stem). See het_param for the full recipe.
+    (The page-7 ח this replaced was an older sketch.)"""
+    return het_param(**HET_PAGE8[1][1])
 
 
 def samekh():
@@ -83,14 +74,16 @@ def mem_final():
     return w, ink, [counter]
 
 
-def vav():
-    """ו — page 6, right column. Measured: head 2 wide x 2 tall, stem 2 wide;
-    the stem's left edge steps in under the head with a small shoulder
-    (1 wide, 2 tall, tense ellipse)."""
-    w = 2
+def vav(w=3):
+    """ו — page 6, right column. The sketch: head 2 wide x 2 tall, stem 2
+    wide, the stem's left edge steps in under the head with a shoulder
+    about 1.5 wide x 2 tall. Curves are at least MIN_CURVE (5.6, closed), so
+    the shoulder is 2 x 2; `w` is open (Danny decides): w=2 leaves no neck
+    at all, w=3 keeps a neck 1 wide."""
+    r = MIN_CURVE
     ink = [
         rect("roof", 0, 0, w, ROOF),
-        Shape("stem").move(1, ROOF).arc((1, ROOF + 2), 0, ROOF + 2, tension=C)
+        Shape("stem").move(r, ROOF).arc((r, ROOF + r), 0, ROOF + r, tension=A)
         .line(0, H).line(w, H).line(w, ROOF).close(),
     ]
     return w, ink, []
@@ -200,3 +193,8 @@ LETTERS = {
     "vav": (0x05D5, vav, "page-6.jpg"),
     "tav": (0x05EA, tav, "page-6.jpg"),
 }
+
+
+def het_v4():
+    """ח at the medium point (page 8, variant 4): shows the inner curve."""
+    return het_param(**HET_PAGE8[4][1])

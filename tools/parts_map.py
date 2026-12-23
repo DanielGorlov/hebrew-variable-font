@@ -39,6 +39,9 @@ LETTERS = [
     ("ו", control.vav, [("גג", 1, 1, "ink"), ("גזע", 1, 9, "ink"), ("כתף", -0.6, 3.6, "cut")]),
     ("ם", control.mem_final, [("גג", 4.5, 1, "ink"), ("גוש", 3, 11, "ink"), ("חלל", 6.5, 5.5, "cut"),
                               ("כתף", 1.3, 3.2, "cut")]),
+    ("ח", control.het_v4, [("גג", 5.5, 1, "ink"), ("גזע", 3.5, 9, "ink"), ("גזע", 10.5, 9, "ink"),
+                           ("כתף", 1.3, 3.2, "cut"), ("חריץ", 8.5, 9, "cut"),
+                           ("מפגש פנימי", 8.6, 3.0, "cut")]),
     ("ס", control.samekh, [("גג", 4.5, 1, "ink"), ("גוש", 3, 11, "ink"), ("חלל", 6.5, 5.5, "cut"),
                            ("כתף", 1.3, 3.2, "cut")]),
     ("א", control.alef, [("גג", 6.5, 1, "ink"), ("גזע", 0.5, 2.5, "ink"), ("זרוע", 2.4, 2.9, "ink"),
@@ -108,8 +111,8 @@ def main():
         sheet.paste(p, (x, gap))
         x += p.width + gap
     sheet.paste(legend(W), (0, H))
-    sheet.save(ROOT / "proofs/parts-map-v01.png")
-    print("wrote proofs/parts-map-v01.png")
+    sheet.save(ROOT / "proofs/parts-map-v02.png")
+    print("wrote proofs/parts-map-v02.png")
 
 
 if __name__ == "__main__":
