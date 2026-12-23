@@ -46,7 +46,7 @@ def arc_boxes(shapes):
     return boxes
 
 
-def panel(title, fn, m, s=34, margin=1):
+def panel(title, fn, m, s=34, margin=1, black=False):
     w, ink, cuts = fn()
     W, H = int((w + 2 * margin) * s), int((m.rows + 2 * margin) * s)
     ox = oy = margin * s
@@ -78,6 +78,9 @@ def panel(title, fn, m, s=34, margin=1):
             col = cls[rows.max():, int(ox + c * s):int(ox + (c + 1) * s)]  # only under the white
             col[col == 2] = 3
     rgb = np.full((H, W, 3), 255, np.uint8)
+    if black:  # final result: plain ink, no pieces
+        rgb[cls > 0] = (20, 20, 20)
+        return Image.fromarray(rgb)
     for k, col in COLORS.items():
         rgb[cls == k] = col
     edge = np.zeros((H, W), bool)
@@ -113,15 +116,19 @@ def panel(title, fn, m, s=34, margin=1):
 
 def main():
     m = Metrics()
-    panels = [panel(t, fn, m) for t, fn, _ in wide11.LETTERS]
+    tops = [panel(t, fn, m) for t, fn, _ in wide11.LETTERS]
+    bottoms = [panel(t, fn, m, black=True) for t, fn, _ in wide11.LETTERS]
     gap = 30
-    W = sum(p.width for p in panels) + gap * (len(panels) + 1)
-    Hh = max(p.height for p in panels) + 2 * gap
+    W = sum(p.width for p in tops) + gap * (len(tops) + 1)
+    h1 = max(p.height for p in tops)
+    h2 = max(p.height for p in bottoms)
+    Hh = gap + h1 + gap + h2 + gap
     sheet = Image.new("RGB", (W, Hh + 60), "white")
     x = gap
-    for p in panels:
-        sheet.paste(p, (x, gap))
-        x += p.width + gap
+    for a, b in zip(tops, bottoms):
+        sheet.paste(a, (x, gap))
+        sheet.paste(b, (x, gap + h1 + gap))
+        x += a.width + gap
     d = ImageDraw.Draw(sheet)
     x = W - 30
     for k in (1, 2, 3, 5, 4, 6):
@@ -131,7 +138,7 @@ def main():
             d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v04.png")
+    sheet.save(ROOT / "proofs/modules-v05.png")
     print("wrote", sheet.size)
 
 
