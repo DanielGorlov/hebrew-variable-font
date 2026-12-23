@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .ib:hover{background:var(--chrome)}.ib:disabled{opacity:.3;cursor:default}
 .ib svg{width:18px;height:18px}
 /* canvas */
-.stage{position:relative;display:grid;place-items:center;padding:52px 20px 16px;overflow:hidden}
+.stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:52px 20px 16px;overflow:hidden}
 .tools{position:absolute;top:10px;inset-inline:0;margin:auto;width:max-content;display:flex;gap:2px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .tools .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .seg{display:flex;background:var(--chrome);border-radius:7px;padding:2px}
@@ -435,7 +435,9 @@ const thumb=(l,h=H)=>`<svg viewBox="-0.5 -0.5 ${l.w+1} ${h+1}" xmlns="http://www
 // Main canvas: one fixed frame so a cube is the same size in every letter
 function drawCanvas(){
   const l=L(),src=skSrc(l),k=skFit(l),skW=H*k.s*k.a,side=skMode==='side'&&src;
-  const F=side&&PHONE.matches?l.w+skW+3.5:Math.max(15,...S.letters.map(x=>x.w+4))+(side?skW+2:0),x0=side?-(skW+2)-(F-skW-2-l.w)/2:-(F-l.w)/2,y0=-1.5,FH=H+3;
+  // The frame is sized for the widest letter and the widest sketch, so a cube never changes size between letters
+  const both=skMode==='side',skMax=both?Math.max(0,...S.letters.filter(skSrc).map(x=>{const f=skFit(x);return H*f.s*f.a})):0,wMax=Math.max(11,...S.letters.map(x=>x.w));
+  const F=both&&PHONE.matches?wMax+skMax+3.5:wMax+4+(both?skMax+2:0),x0=side?-(skW+2)-(F-skW-2-l.w)/2:-(F-l.w)/2,y0=-1.5,FH=H+3;
   const show=black||spaceDown;
   let o=`<rect x="${x0}" y="${y0}" width="${F}" height="${FH}" fill="#fafaf9"/><rect x="0" y="0" width="${l.w}" height="${H}" fill="#fff" stroke="#e3e3e0" stroke-width="0.03"/>`;
   if(side)o+=`<image href="${src}" x="${-skW-1.5}" y="${k.y}" width="${skW}" height="${H*k.s}" preserveAspectRatio="none"/>`;
