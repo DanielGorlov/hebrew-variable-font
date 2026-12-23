@@ -52,31 +52,34 @@ def het():
 
 
 def samekh():
-    """ס — page 7, top left. Measured: width 9, roof 2, right wall 1,
-    counter x5..8 y2..8.5 with rounded top-left (r2) and bottom-right (r2),
-    U-shaped base with corners r3.5, shoulder r3."""
+    """ס — notebook page 8, top left (page 7 agrees). Measured: width 9,
+    roof 2, right wall 1, counter x5..8 from the roof to y8 (13 dots high,
+    vertical spans stretched to 15), counter top-left and bottom-right r2,
+    U-shaped base with corners r3, shoulder r3."""
     w = 9
+    base_r = 3
     body = (Shape("body").move(SHOULDER_R, ROOF)
             .arc((SHOULDER_R, ROOF + SHOULDER_R), 0, ROOF + SHOULDER_R, tension=A)
-            .line(0, H - 3.5).arc((3.5, H - 3.5), 3.5, H, tension=A)
-            .line(w - 3.5, H).arc((w - 3.5, H - 3.5), w, H - 3.5, tension=A)
+            .line(0, H - base_r).arc((base_r, H - base_r), base_r, H, tension=A)
+            .line(w - base_r, H).arc((w - base_r, H - base_r), w, H - base_r, tension=A)
             .line(w, ROOF).close())
     ink = [rect("roof", 0, 0, w, ROOF), body]
-    counter = (Shape("counter").move(5, 8.5).line(5, 4).arc((7, 4), 7, ROOF, tension=A)
-               .line(8, ROOF).line(8, 6.5).arc((6, 6.5), 6, 8.5, tension=A).close())
+    counter = (Shape("counter").move(5, 8).line(5, 4).arc((7, 4), 7, ROOF, tension=A)
+               .line(8, ROOF).line(8, 6).arc((6, 6), 6, 8, tension=A).close())
     return w, ink, [counter]
 
 
 def mem_final():
-    """ם — page 7, top right. Same frame as ס with a square base; counter
-    x5..8 y2..8.5, its whole top-left is one tense ellipse (3 wide, 4 tall)."""
+    """ם — notebook page 8, top right (page 7 agrees). Same frame as ס with
+    a square base; counter x5..8 from the roof to y8, its whole top-left is
+    one curve 3 x 3 (page 7 drew it a bit taller)."""
     w = 9
     body = (Shape("body").move(SHOULDER_R, ROOF)
             .arc((SHOULDER_R, ROOF + SHOULDER_R), 0, ROOF + SHOULDER_R, tension=A)
             .line(0, H).line(w, H).line(w, ROOF).close())
     ink = [rect("roof", 0, 0, w, ROOF), body]
-    counter = (Shape("counter").move(5, 8.5).line(5, 6).arc((8, 6), 8, ROOF, tension=C)
-               .line(8, 8.5).close())
+    counter = (Shape("counter").move(5, 8).line(5, 5).arc((8, 5), 8, ROOF, tension=A)
+               .line(8, 8).close())
     return w, ink, [counter]
 
 
@@ -192,8 +195,8 @@ HET_PAGE8 = {
 LETTERS = {
     "alef": (0x05D0, alef, "page-2.jpg"),
     "het": (0x05D7, het, "page-7.jpg"),
-    "samekh": (0x05E1, samekh, "page-7.jpg"),
-    "memfinal": (0x05DD, mem_final, "page-7.jpg"),
+    "samekh": (0x05E1, samekh, "2026-12-21_notebook-page-8_v01.jpg"),
+    "memfinal": (0x05DD, mem_final, "2026-12-21_notebook-page-8_v01.jpg"),
     "vav": (0x05D5, vav, "page-6.jpg"),
     "tav": (0x05EA, tav, "page-6.jpg"),
 }

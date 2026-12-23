@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SKETCH_BOX = {
     "alef": ("page-2.jpg", (60, 145, 335, 610)),
     "het": ("page-7.jpg", (25, 690, 370, 1150)),
-    "samekh": ("page-7.jpg", (25, 120, 360, 610)),
-    "memfinal": ("page-7.jpg", (430, 120, 750, 610)),
+    "samekh": ("2026-12-21_notebook-page-8_v01.jpg", (290, 255, 560, 600)),
+    "memfinal": ("2026-12-21_notebook-page-8_v01.jpg", (610, 255, 870, 600)),
     "vav": ("page-6.jpg", (500, 760, 650, 1140)),
     "tav": ("page-6.jpg", (450, 1140, 750, 1520)),
 }
