@@ -1,0 +1,756 @@
+[
+ {
+  "id": "u5d0",
+  "n": "א",
+  "w": 11,
+  "o": 0,
+  "p": [
+   {
+    "h": 2,
+    "mode": "add",
+    "role": "roof",
+    "t": "rect",
+    "w": 9,
+    "x": 1,
+    "y": 0
+   },
+   {
+    "mode": "add",
+    "q": "br",
+    "role": "arm",
+    "rx": 3,
+    "ry": 3,
+    "t": "fillet",
+    "x": 1,
+    "y": 2
+   },
+   {
+    "mode": "cut",
+    "q": "br",
+    "role": "stem",
+    "rx": 3,
+    "ry": 3,
+    "t": "fillet",
+    "x": 1,
+    "y": 0
+   },
+   {
+    "h": 11,
+    "mode": "add",
+    "role": "stem",
+    "t": "rect",
+    "w": 7,
+    "x": 4,
+    "y": 4
+   },
+   {
+    "mode": "cut",
+    "q": "bl",
+    "role": "stem",
+    "rx": 3,
+    "ry": 3,
+    "t": "fillet",
+    "x": 11,
+    "y": 4
+   },
+   {
+    "h": 8,
+    "mode": "add",
+    "role": "foot",
+    "t": "rect",
+    "w": 2,
+    "x": 1,
+    "y": 7
+   },
+   {
+    "mode": "cut",
+    "q": "bl",
+    "role": "stem",
+    "rx": 2,
+    "ry": 2,
+    "t": "disc",
+    "x": 3,
+    "y": 7
+   },
+   {
+    "h": 15,
+    "mode": "add",
+    "role": "stem",
+    "t": "rect",
+    "w": 1,
+    "x": 0,
+    "y": 0
+   },
+   {
+    "mode": "add",
+    "q": "bl",
+    "role": "arm",
+    "rx": 2,
+    "ry": 2,
+    "t": "fillet",
+    "x": 4,
+    "y": 4
+   }
+  ]
+ },
+ {
+  "id": "u5e1",
+  "n": "ס",
+  "w": 11,
+  "o": 100,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 0,
+    "y": 2,
+    "w": 7,
+    "h": 13
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "fill",
+    "x": 7,
+    "y": 8,
+    "w": 3,
+    "h": 7
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 10,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 0,
+    "y": 2,
+    "rx": 3,
+    "ry": 3,
+    "q": "br"
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 0,
+    "y": 15,
+    "rx": 4,
+    "ry": 4,
+    "q": "tr"
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 11,
+    "y": 15,
+    "rx": 4,
+    "ry": 4,
+    "q": "tl"
+   },
+   {
+    "t": "fillet",
+    "mode": "add",
+    "role": "stem",
+    "x": 7,
+    "y": 2,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   },
+   {
+    "t": "fillet",
+    "mode": "add",
+    "role": "fill",
+    "x": 10,
+    "y": 8,
+    "rx": 2,
+    "ry": 2,
+    "q": "tl"
+   }
+  ]
+ },
+ {
+  "id": "u5d7",
+  "n": "ח",
+  "w": 11,
+  "o": 200,
+  "p": [
+   {
+    "h": 2,
+    "mode": "add",
+    "role": "roof",
+    "t": "rect",
+    "w": 11,
+    "x": 0,
+    "y": 0
+   },
+   {
+    "h": 13,
+    "mode": "add",
+    "role": "stem",
+    "t": "rect",
+    "w": 7,
+    "x": 0,
+    "y": 2
+   },
+   {
+    "h": 13,
+    "mode": "add",
+    "role": "stem",
+    "t": "rect",
+    "w": 1,
+    "x": 10,
+    "y": 2
+   },
+   {
+    "mode": "cut",
+    "q": "br",
+    "role": "stem",
+    "rx": 3,
+    "ry": 3,
+    "t": "fillet",
+    "x": 0,
+    "y": 2
+   },
+   {
+    "mode": "add",
+    "q": "br",
+    "role": "arm",
+    "rx": 2,
+    "ry": 2,
+    "t": "fillet",
+    "x": 7,
+    "y": 2
+   }
+  ]
+ },
+ {
+  "id": "u5dd",
+  "n": "ם",
+  "w": 11,
+  "o": 300,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 0,
+    "y": 2,
+    "w": 7,
+    "h": 13
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "fill",
+    "x": 7,
+    "y": 8,
+    "w": 3,
+    "h": 7
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 10,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 0,
+    "y": 2,
+    "rx": 3,
+    "ry": 3,
+    "q": "br"
+   },
+   {
+    "t": "fillet",
+    "mode": "add",
+    "role": "stem",
+    "x": 7,
+    "y": 2,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   }
+  ]
+ },
+ {
+  "id": "u5d5",
+  "n": "ו",
+  "w": 3,
+  "o": 400,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 0,
+    "y": 0,
+    "w": 3,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "foot",
+    "x": 0,
+    "y": 2,
+    "w": 2,
+    "h": 13
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 2,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "disc",
+    "mode": "cut",
+    "role": "stem",
+    "x": 0,
+    "y": 2,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   }
+  ]
+ },
+ {
+  "id": "u5ea",
+  "n": "ת",
+  "w": 11,
+  "o": 500,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 1,
+    "y": 0,
+    "w": 10,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 2,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "foot",
+    "x": 0,
+    "y": 6,
+    "w": 2,
+    "h": 9
+   },
+   {
+    "t": "disc",
+    "mode": "cut",
+    "role": "stem",
+    "x": 0,
+    "y": 6,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "foot",
+    "x": 4,
+    "y": 2,
+    "w": 2,
+    "h": 13
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 6,
+    "y": 2,
+    "w": 5,
+    "h": 13
+   },
+   {
+    "t": "disc",
+    "mode": "cut",
+    "role": "stem",
+    "x": 4,
+    "y": 2,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   }
+  ]
+ },
+ {
+  "id": "u5d3",
+  "n": "ד",
+  "w": 10,
+  "o": 600,
+  "p": [
+   {
+    "h": 2,
+    "mode": "add",
+    "role": "roof",
+    "t": "rect",
+    "w": 10,
+    "x": 0,
+    "y": 0
+   },
+   {
+    "h": 13,
+    "mode": "add",
+    "role": "foot",
+    "t": "rect",
+    "w": 2,
+    "x": 3,
+    "y": 2
+   },
+   {
+    "h": 13,
+    "mode": "add",
+    "role": "stem",
+    "t": "rect",
+    "w": 3,
+    "x": 5,
+    "y": 2
+   },
+   {
+    "mode": "cut",
+    "q": "br",
+    "role": "stem",
+    "rx": 2,
+    "ry": 2,
+    "t": "disc",
+    "x": 3,
+    "y": 2
+   }
+  ]
+ },
+ {
+  "id": "xmy0lmz5ymx6zus",
+  "n": "ר",
+  "w": 10,
+  "o": 650,
+  "p": [
+   {
+    "h": 2,
+    "mode": "add",
+    "role": "roof",
+    "t": "rect",
+    "w": 10,
+    "x": 0,
+    "y": 0
+   },
+   {
+    "h": 13,
+    "mode": "add",
+    "role": "foot",
+    "t": "rect",
+    "w": 2,
+    "x": 4,
+    "y": 2
+   },
+   {
+    "h": 13,
+    "mode": "add",
+    "role": "stem",
+    "t": "rect",
+    "w": 4,
+    "x": 6,
+    "y": 2
+   },
+   {
+    "mode": "cut",
+    "q": "br",
+    "role": "stem",
+    "rx": 2,
+    "ry": 2,
+    "t": "disc",
+    "x": 4,
+    "y": 2
+   }
+  ]
+ },
+ {
+  "id": "u5db",
+  "n": "כ",
+  "w": 9,
+  "o": 700,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 0,
+    "y": 0,
+    "w": 9,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 0,
+    "y": 4,
+    "w": 8,
+    "h": 11
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 8,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "fillet",
+    "mode": "add",
+    "role": "stem",
+    "x": 8,
+    "y": 4,
+    "rx": 2,
+    "ry": 2,
+    "q": "tl"
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 9,
+    "y": 15,
+    "rx": 5,
+    "ry": 5,
+    "q": "tl"
+   }
+  ]
+ },
+ {
+  "id": "xmy0lj3t20y7k60",
+  "n": "מ",
+  "w": 11,
+  "o": 801,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 0,
+    "y": 2,
+    "w": 7,
+    "h": 13
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 10,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 0,
+    "y": 2,
+    "rx": 3,
+    "ry": 3,
+    "q": "br"
+   },
+   {
+    "t": "fillet",
+    "mode": "add",
+    "role": "stem",
+    "x": 7,
+    "y": 2,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "foot",
+    "x": 8,
+    "y": 6,
+    "w": 2,
+    "h": 9
+   },
+   {
+    "t": "disc",
+    "mode": "cut",
+    "role": "stem",
+    "x": 8,
+    "y": 6,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   }
+  ]
+ },
+ {
+  "id": "u5d2",
+  "n": "ג",
+  "w": 6,
+  "o": 900,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 2,
+    "y": 0,
+    "w": 4,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 5,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 0,
+    "y": 4,
+    "w": 4,
+    "h": 11
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 0,
+    "y": 4,
+    "rx": 4,
+    "ry": 4,
+    "q": "br"
+   },
+   {
+    "t": "fillet",
+    "mode": "add",
+    "role": "stem",
+    "x": 4,
+    "y": 4,
+    "rx": 2,
+    "ry": 2,
+    "q": "br"
+   }
+  ]
+ },
+ {
+  "id": "u5e0",
+  "n": "נ",
+  "w": 6,
+  "o": 1000,
+  "p": [
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "roof",
+    "x": 2,
+    "y": 0,
+    "w": 4,
+    "h": 2
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 0,
+    "y": 4,
+    "w": 5,
+    "h": 11
+   },
+   {
+    "t": "rect",
+    "mode": "add",
+    "role": "stem",
+    "x": 5,
+    "y": 2,
+    "w": 1,
+    "h": 13
+   },
+   {
+    "t": "fillet",
+    "mode": "add",
+    "role": "stem",
+    "x": 5,
+    "y": 4,
+    "rx": 2,
+    "ry": 2,
+    "q": "tl"
+   },
+   {
+    "t": "fillet",
+    "mode": "cut",
+    "role": "stem",
+    "x": 6,
+    "y": 15,
+    "rx": 4,
+    "ry": 4,
+    "q": "tl"
+   }
+  ]
+ }
+]
