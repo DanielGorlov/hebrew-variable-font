@@ -51,6 +51,30 @@ def tav():
     return w, ink, cuts
 
 
+def tav_like_het(corner=False):
+    """ת built like ח (Danny 23.12, 17:24): right stem stays 1 with no
+    hanging foot; white between the stems as wide as ח's counter at this
+    weight (3); left stem wide, with the shared foot (r3, foot line 10) on
+    its left. Only the stems stretch; foot and corners keep their size.
+    corner=True adds ח's inner curve at the top of the white."""
+    w = W
+    white, right = 3, 1
+    x_white = w - right - white  # 7
+    ink = [
+        rect("roof", 0, 0, w, ROOF),
+        rect("stem-left", FOOT_R, ROOF, x_white, H),
+        foot(FOOT_R, 0),
+        rect("stem-right", w - right, ROOF, w, H),
+    ]
+    cuts = []
+    if corner:  # same curve as ח: rounds the white's top-left corner
+        r = 3
+        cuts = []
+        ink.append(Shape("stem-left-fillet").move(x_white, ROOF).line(x_white + r, ROOF)
+                   .arc((x_white + r, ROOF + r), x_white, ROOF + r, tension=A).close())
+    return w, ink, cuts
+
+
 def alef():
     w = W
     m0, f1 = W - 4, W - 5  # mass from R4, slot R5..R4
@@ -64,6 +88,8 @@ def alef():
 
 
 LETTERS = [
+    ("ת ב", lambda: tav_like_het(True), []),
+    ("ת א", tav_like_het, []),
     ("ת", tav, [("גג", 5.5, 1, "ink"), ("גזע", 5.5, 5, "ink"), ("גוש", 9, 9, "ink"),
                 ("כף רגל", 2, 13.3, "ink"), ("חריץ", 6.5, 11, "cut")]),
     ("ו", vav, [("גג", 1, 1, "ink"), ("גזע", 1, 9, "ink"), ("חריץ", -0.6, 3.6, "cut")]),
