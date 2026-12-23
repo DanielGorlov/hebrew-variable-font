@@ -1,0 +1,105 @@
+"""Letters as uniform modules: every piece its own color, no labels, no
+guides. Pieces: roof, thin stems (fixed columns from the right edge), fills
+(ink between stems), foot, arm, and corners (the square box of every curve,
+ink or white).
+
+Run from the repo root: python3 -m tools.modules_map
+"""
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from engine.geometry import Metrics, to_skpath
+from glyphs import wide11
+from glyphs.control import ROOF
+from tools import parts_map as pm
+from tools.proof import fill_mask
+
+ROOT = Path(__file__).resolve().parent.parent
+STEM_COLS = [(0, 1), (5, 6), (10, 11)]  # from the right edge
+COLORS = {1: (70, 120, 220), 2: (60, 160, 90), 3: (245, 200, 70), 4: (150, 90, 200),
+          5: (225, 85, 70), 6: (30, 170, 175)}
+NAMES = {1: "גג", 2: "גזע", 3: "השלמה", 4: "כף רגל", 6: "זרוע", 5: "פינה"}
+
+
+def arc_boxes(shapes):
+    boxes = []
+    for sh in shapes:
+        cur = sh.start
+        for seg in sh.segments:
+            p = seg[-1]
+            if seg[0] == "C":
+                boxes.append((min(cur[0], p[0]), min(cur[1], p[1]), max(cur[0], p[0]), max(cur[1], p[1])))
+            cur = p
+    return boxes
+
+
+def panel(title, fn, m, s=34, margin=1):
+    w, ink, cuts = fn()
+    W, H = int((w + 2 * margin) * s), int((m.rows + 2 * margin) * s)
+    ox = oy = margin * s
+    cls = np.zeros((H, W), np.uint8)
+    xs = (np.arange(W) - ox) / s
+    ys = (np.arange(H) - oy) / s
+    for p in ink:
+        mk = np.array(fill_mask(to_skpath(p, m), m, s, ox, oy, (W, H)).convert("L")) > 127
+        role = pm.role_of(p.name)
+        if role in ("stem", "mass"):
+            if w < 5:
+                cls[mk] = 2
+                continue
+            r = w - xs  # distance from the right edge
+            stem = np.zeros(W, bool)
+            for a, b in STEM_COLS:
+                stem |= (r > a) & (r <= b)
+            cls[mk & stem[None, :]] = 2
+            cls[mk & ~stem[None, :]] = 3
+        else:
+            cls[mk] = {"roof": 1, "foot": 4, "arm": 6}[role]
+    cls[(ys < ROOF)[:, None] & (cls > 0)] = 1
+    for x0, y0, x1, y1 in arc_boxes(ink + cuts):
+        box = ((xs >= x0) & (xs < x1))[None, :] & ((ys >= y0) & (ys < y1))[:, None]
+        cls[box & (cls > 0) & (cls != 1)] = 5
+    for c in cuts:
+        cls[np.array(fill_mask(to_skpath(c, m), m, s, ox, oy, (W, H)).convert("L")) > 127] = 0
+    rgb = np.full((H, W, 3), 255, np.uint8)
+    for k, col in COLORS.items():
+        rgb[cls == k] = col
+    edge = np.zeros((H, W), bool)
+    for dy, dx in ((0, 1), (1, 0)):
+        a, b = cls[: H - dy, : W - dx], cls[dy:, dx:]
+        e = (a != b) & (a > 0) & (b > 0)
+        edge[: H - dy, : W - dx] |= e
+        edge[dy:, dx:] |= e
+    rgb[edge] = 255
+    img = Image.fromarray(rgb)
+    out = Image.new("RGB", (W, H + 70), "white")
+    ImageDraw.Draw(out).text((W / 2, 34), title, font=pm.TITLE, fill="black", anchor="mm")
+    out.paste(img, (0, 70))
+    return out
+
+
+def main():
+    m = Metrics()
+    panels = [panel(t, fn, m) for t, fn, _ in wide11.LETTERS]
+    gap = 30
+    W = sum(p.width for p in panels) + gap * (len(panels) + 1)
+    Hh = max(p.height for p in panels) + 2 * gap
+    sheet = Image.new("RGB", (W, Hh + 60), "white")
+    x = gap
+    for p in panels:
+        sheet.paste(p, (x, gap))
+        x += p.width + gap
+    d = ImageDraw.Draw(sheet)
+    x = W - 30
+    for k in (1, 2, 3, 5, 4, 6):
+        d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
+        d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
+        x -= d.textlength(NAMES[k], font=pm.FONT) + 80
+    sheet.save(ROOT / "proofs/modules-v01.png")
+    print("wrote", sheet.size)
+
+
+if __name__ == "__main__":
+    main()
