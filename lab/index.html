@@ -124,7 +124,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
 .toLab{margin-inline-start:auto}
 .bigstage{flex:1;padding:36px 32px 56px}
 .bigstage svg{display:block;width:100%}.bigstage g[data-t]{cursor:pointer}
-.fb,.steps,.tabs,.addl,#addsec,#skhost{display:none}
+.fb,.tabs,.addl,#addsec,#skhost{display:none}
 .tools{max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
 @media(hover:hover){.tools{overflow:visible}}
 /* touch screens of any size: no keyboard hints, + and - on every value */
@@ -134,7 +134,6 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
   .f{height:44px;padding-inline:10px 0}.f input{font-size:16px;text-align:center}
   .fb{display:grid;place-items:center;width:44px;height:44px;flex:none;font-size:20px;color:var(--mute)}
   .fb:active{background:var(--line)}
-  .steps{display:flex}
   .layers li{height:44px}
   .olrow{font-size:14px}.olrow>button{width:44px;height:44px;font-size:20px}.olrow input{height:44px}
   .bf.rng input{height:44px;width:130px}.bf.txt input{height:44px;font-size:16px}.toBig,.toLab{height:44px;font-size:14px}
@@ -225,7 +224,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
     </div>
     <svg id="canvas" aria-label="עריכת האות"></svg>
     <div class="sync" id="sync" role="status"></div>
-    <div class="hint"><kbd>רווח</kbd> החזקה לתצוגה בשחור · <kbd>חצים</kbd> הזזה · <kbd>⌫</kbd> מחיקה · <kbd>⌘D</kbd> שכפול</div>
+    <div class="hint"><kbd>רווח</kbd> החזקה לתצוגה בשחור · <kbd>חצים</kbd> הזזה · <kbd>⌥</kbd> בגרירה חצי קובייה · <kbd>⌫</kbd> מחיקה · <kbd>⌘D</kbd> שכפול</div>
   </main>
 
   <aside class="panel">
@@ -233,7 +232,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
       <h2>אות</h2>
       <div style="display:flex;gap:8px;align-items:center">
         <input class="name" id="lname" aria-label="שם האות">
-        <div class="stepper"><input id="lw" type="number" step="0.5" aria-label="רוחב בקוביות"></div>
+        <div class="stepper"><input id="lw" type="number" min="1" step="1" aria-label="רוחב בקוביות"></div>
         <span class="empty" id="wHint">קוביות רוחב</span>
       </div>
       <div class="sides" id="sides">
@@ -369,7 +368,8 @@ try{const v=localStorage.getItem(LKEY);if(['off','own','all'].includes(v))lines=
 const GMIN=6,GMAX=10,GL=()=>S.gl||(S.gl={v:8,at:0});
 const cleanGL=o=>o&&Number.isInteger(o.v)&&o.v>=GMIN&&o.v<=GMAX&&typeof o.at==='number'?{v:o.v,at:o.at}:null;
 S.gl=cleanGL(S.gl)||{v:8,at:0};
-let step=1; // cubes per drag step and per +/- tap on touch screens
+// Everything sits on whole cubes. Half a cube is only for a drag or an arrow key with Alt held.
+const nudge=(v,d)=>Number.isInteger(d)?(d>0?Math.floor(v+d):d<0?Math.ceil(v+d):v):num(v+d);
 let sel=-1,grid=true,skMode='off',skOp=0.5,black=false,spaceDown=false,past=[],future=[];
 const $=id=>document.getElementById(id);
 const L=()=>S.letters[S.cur];
@@ -543,18 +543,17 @@ function inspector(){
   if(!p&&COARSE.matches){$('insp').innerHTML='<h2>חלק</h2><p class="empty">נוגעים בחלק כדי לבחור אותו. אחר כך גוררים בכל מקום על הקנבס כדי להזיז, ומושכים את העיגולים כדי לשנות גודל.</p>';return}
   if(!p){$('insp').innerHTML='<h2>חלק</h2><p class="empty">לוחצים על חלק בקנבס או ברשימת השכבות. גוררים כדי להזיז, ומושכים מהידיות כדי לשנות גודל.</p>';return}
   const [k,name]=kindOf(p);
-  const f=(key,lab)=>`<label class="f"><i>${lab}</i><input type="number" step="0.5" data-k="${key}" value="${p[key]}">${FB}</label>`;
+  const f=(key,lab)=>`<label class="f"><i>${lab}</i><input type="number" step="1" data-k="${key}" value="${p[key]}">${FB}</label>`;
   let o=`<h3>${ICON[k]?ICON[k].replace('<svg','<svg width="18" height="18"'):''}${esc(name)}</h3>`;
   if(p.t==='rect')o+=`<div class="fields">${f('x','X')}${f('y','Y')}${f('w','W')}${f('h','H')}</div>`;
   else{
     const lockd=p.rx===p.ry;
-    o+=`<div class="fields">${f('x','X')}${f('y','Y')}${lockd?`<label class="f" style="grid-column:span 2"><i>R</i><input type="number" step="0.5" data-k="r" value="${p.rx}">${FB}</label>`:f('rx','RX')+f('ry','RY')}</div>
+    o+=`<div class="fields">${f('x','X')}${f('y','Y')}${lockd?`<label class="f" style="grid-column:span 2"><i>R</i><input type="number" step="1" data-k="r" value="${p.rx}">${FB}</label>`:f('rx','RX')+f('ry','RY')}</div>
     <div class="row"><span class="lab">כיוון</span><div class="quad">${['tr','tl','br','bl'].map(q=>`<button data-q="${q}" class="${p.q===q?'on':''}" aria-label="${q}">${Q_ICON(q)}</button>`).join('')}</div>
     <button class="lock ${lockd?'on':''}" id="lock" aria-label="עיגול או אליפסה" data-tip="${lockd?'עיגול: לחיצה הופכת לאליפסה':'אליפסה: לחיצה הופכת לעיגול'}">${lockd?'○':'⬭'}</button></div>`;
   }
   o+=`<div class="row"><span class="lab">תפקיד</span><div class="roles">${Object.entries(ROLE).map(([r,v])=>`<button data-role="${r}" class="${p.role===r?'on':''}"><i style="background:var(${v[1]})"></i>${v[0]}</button>`).join('')}</div></div>
   <div class="row"><span class="lab">סוג</span><div class="seg"><button data-mode="add" class="${p.mode==='add'?'on':''}">דיו</button><button data-mode="cut" class="${p.mode==='cut'?'on':''}">לבן</button></div></div>
-  <div class="row steps"><span class="lab">קפיצה</span><div class="seg"><button data-step="1" class="${step===1?'on':''}">קוביה</button><button data-step="0.5" class="${step===0.5?'on':''}">חצי</button></div></div>
   <div class="acts">
     <button class="ib" data-act="up" aria-label="שכבה למעלה" data-tip="למעלה ]"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 15V5M5 10l5-5 5 5"/></svg></button>
     <button class="ib" data-act="down" aria-label="שכבה למטה" data-tip="למטה ["><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 5v10M5 10l5 5 5-5"/></svg></button>
@@ -722,7 +721,7 @@ $('gridBtn').onclick=()=>{grid=!grid;draw()};
 $('lname').onchange=e=>{commit();L().n=e.target.value.trim()||'?';draw()};
 const FAM={'ש':14,'ת':12,'ט':11,'ס':11,'מ':11,'א':11,'ם':11,'ח':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'ד':11,'צ':10,'ף':10,'ץ':10,'כ':10,'ל':9,'ר':9,'ך':9,'ג':7,'ז':6,'נ':6,'י':3,'ן':3,'ו':3};
 const setW=v=>{if(v>0){commit();L().w=num(v);draw()}};
-$('lw').onchange=e=>setW(+e.target.value);
+$('lw').onchange=e=>setW(Math.round(e.target.value));
 // Adds or removes empty cubes on one side. The letter itself stays put; on the left that means shifting every part, and the sketch under it, along with the edge.
 const addSide=(side,d)=>{
   const l=L();if(num(l.w+d)<=0)return;
@@ -742,15 +741,14 @@ document.querySelectorAll('[data-set]').forEach(e=>{
 $('text').oninput=$('bigText').oninput=e=>{big.set='free';big.text=e.target.value.slice(0,2000);saveBig();olPanel();drawLine()};
 $('insp').addEventListener('change',e=>{
   const p=L().p[sel],k=e.target.dataset?.k;if(!p||!k)return;commit();
-  const v=num(e.target.value);if(k==='r'){p.rx=p.ry=Math.max(0.5,v)}else p[k]=(k==='w'||k==='h'||k==='rx'||k==='ry')?Math.max(0.5,v):v;draw();
+  const v=Math.round(e.target.value);if(k==='r'){p.rx=p.ry=Math.max(1,v)}else p[k]=(k==='w'||k==='h'||k==='rx'||k==='ry')?Math.max(1,v):v;draw();
 });
 $('insp').addEventListener('click',e=>{
   const p=L().p[sel];if(!p)return;const b=e.target.closest('button');if(!b)return;const l=L();
   if(b.dataset.d){
-    e.preventDefault();const k=b.parentElement.querySelector('input').dataset.k,d=+b.dataset.d*step;commit();
-    if(k==='r')p.rx=p.ry=num(Math.max(0.5,p.rx+d));else p[k]=num(k==='x'||k==='y'?p[k]+d:Math.max(0.5,p[k]+d));
+    e.preventDefault();const k=b.parentElement.querySelector('input').dataset.k,d=+b.dataset.d;commit();
+    if(k==='r')p.rx=p.ry=Math.max(1,nudge(p.rx,d));else p[k]=k==='x'||k==='y'?nudge(p[k],d):Math.max(1,nudge(p[k],d));
   }
-  else if(b.dataset.step)step=+b.dataset.step;
   else if(b.dataset.q){commit();p.q=b.dataset.q}
   else if(b.dataset.role){commit();p.role=b.dataset.role}
   else if(b.dataset.mode){commit();p.mode=b.dataset.mode}
@@ -777,13 +775,13 @@ addEventListener('keydown',e=>{
   if(mod&&z==='d'){e.preventDefault();act('dup');draw();return}
   if(e.key===']'){act('up');draw();return}if(e.key==='['){act('down');draw();return}
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-  if(mv){e.preventDefault();commit();const s=e.shiftKey?0.5:1;p.x=num(p.x+mv[0]*s);p.y=num(p.y+mv[1]*s);draw();return}
+  if(mv){e.preventDefault();commit();const s=e.altKey?0.5:1;p.x=nudge(p.x,mv[0]*s);p.y=nudge(p.y,mv[1]*s);draw();return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();act('del');draw()}
 });
 addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;drawCanvas()}});
 addEventListener('blur',()=>{if(spaceDown){spaceDown=false;drawCanvas()}});
 // drag on the canvas: move, resize, radius; whole and half cubes
-const snap=(v,s=0.5)=>Math.round(v/s)*s;
+const snap=(v,s)=>Math.round(v/s)*s;
 const canvas=$('canvas'),ro=$('readout');
 const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.getScreenCTM().inverse());return[q.x,q.y]};
 canvas.addEventListener('pointerdown',e=>{
@@ -801,16 +799,18 @@ canvas.addEventListener('pointerdown',e=>{
   const start=pt(e),orig=clone(p),lock=p.rx===p.ry;let moved=false;
   const redoWas=future;commit();dragging=true;canvas.setPointerCapture(e.pointerId);
   const move=ev=>{
-    const c=pt(ev),dx=snap(c[0]-start[0],touch?step:0.5),dy=snap(c[1]-start[1],touch?step:0.5);
-    if(!moved&&!dx&&!dy)return;moved=true;
-    if(h===undefined){p.x=num(orig.x+dx);p.y=num(orig.y+dy)}
+    // The moved edge lands on the grid, so a part left on a half returns to whole cubes
+    const c=pt(ev),s=ev.altKey?0.5:1,dx=c[0]-start[0],dy=c[1]-start[1],to=(o,d)=>Math.abs(d)<s/2?o:snap(o+d,s);
+    if(!moved&&Math.abs(dx)<s/2&&Math.abs(dy)<s/2)return;moved=true;
+    if(h===undefined){p.x=num(to(orig.x,dx));p.y=num(to(orig.y,dy))}
     else if(p.t==='rect'){
-      if(h==='l'){const nx=Math.min(orig.x+dx,orig.x+orig.w-0.5);p.w=num(orig.w+orig.x-nx);p.x=num(nx)}
-      if(h==='r')p.w=num(Math.max(0.5,orig.w+dx));
-      if(h==='t'){const ny=Math.min(orig.y+dy,orig.y+orig.h-0.5);p.h=num(orig.h+orig.y-ny);p.y=num(ny)}
-      if(h==='b')p.h=num(Math.max(0.5,orig.h+dy));
+      const R=orig.x+orig.w,B=orig.y+orig.h;
+      if(h==='l'){p.x=num(Math.min(to(orig.x,dx),R-s));p.w=num(R-p.x)}
+      if(h==='r')p.w=num(Math.max(s,to(R,dx)-orig.x));
+      if(h==='t'){p.y=num(Math.min(to(orig.y,dy),B-s));p.h=num(B-p.y)}
+      if(h==='b')p.h=num(Math.max(s,to(B,dy)-orig.y));
     }else{
-      const [sx,sy]=SG[p.q];let rx=Math.max(0.5,orig.rx+sx*dx),ry=Math.max(0.5,orig.ry+sy*dy);
+      const [sx,sy]=SG[p.q];let rx=Math.max(s,to(orig.rx,sx*dx)),ry=Math.max(s,to(orig.ry,sy*dy));
       if(lock){const r=Math.abs(dx)>=Math.abs(dy)?rx:ry;rx=ry=r}
       p.rx=num(rx);p.ry=num(ry);
     }
