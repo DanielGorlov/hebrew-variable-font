@@ -95,20 +95,22 @@ def tav_page6():
 
 
 def alef():
+    """א with the page-2 proportions of the 9-wide draft (glyphs/control.py),
+    stretched to 11 only to the right (Danny 23.12, 17:35): the left stem
+    stays 1, arm, foot and slot keep their place and size; only the right
+    stem grows (x5..11)."""
     w = W
-    f1 = 1 + FOOT_R  # foot x1..4 (width = its radius)
-    m0 = f1 + 1  # slot x4..5, right stem from x5 to the edge
     stem = rect("stem", 0, 0, 1, H)
     arm = (Shape("arm").move(1, 3.5).arc((3.5, 3.5), 3.5, 0, tension=C)
            .line(w, 0).line(w, ROOF).line(3.5, ROOF).arc((3.5, 4), 1, 4, tension=A).close())
-    mass = (Shape("mass").move(1, 5).line(w - 3, 5).arc((w - 3, 8), w, 8, tension=A)
-            .line(w, H).line(m0, H).line(m0, 8).arc((1, 8), 1, 5, tension=A).close())
-    ft = [foot(1, f1)]
-    return w, [stem, arm, mass, *ft], []
+    mass = (Shape("mass").move(1, 4.5).line(w - 3.5, 4.5).arc((w - 3.5, 8), w, 8, tension=A)
+            .line(w, H).line(5, H).line(5, 8).arc((1, 8), 1, 4.5, tension=A).close())
+    return w, [stem, arm, mass, foot(1, 4)], []
 
 
 LETTERS = [
-    ("ת", tav_page6, [("גג", 5.5, 1, "ink"), ("גזע", 5.5, 5, "ink"), ("גוש", 9, 9, "ink"),
+    ("ת (כמו ח)", tav_like_het, []),
+    ("ת (עמ' 6)", tav_page6, [("גג", 5.5, 1, "ink"), ("גזע", 5.5, 5, "ink"), ("גוש", 9, 9, "ink"),
                 ("כף רגל", 2, 13.3, "ink"), ("חריץ", 6.5, 11, "cut")]),
     ("ו", lambda: vav(4), [("גג", 1, 1, "ink"), ("גזע", 1, 9, "ink"), ("חריץ", -0.6, 3.6, "cut")]),
     ("ם", mem_final, [("גג", 5.5, 1, "ink"), ("גוש", 3.5, 11, "ink"), ("חלל", 8.5, 5.5, "cut"),

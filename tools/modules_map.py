@@ -15,6 +15,8 @@ from glyphs import wide11
 from glyphs.control import ROOF
 from tools import parts_map as pm
 from tools.proof import fill_mask
+from PIL import ImageFont
+SMALL_FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15, layout_engine=ImageFont.Layout.RAQM)
 
 ROOT = Path(__file__).resolve().parent.parent
 STEM_COLS = [(0, 1), (5, 6), (10, 11)]  # from the right edge
@@ -122,20 +124,38 @@ def panel(title, fn, m, s=34, margin=1, black=False):
     return out
 
 
+AXES = [  # (axis, what it means, where these letters sit now)
+    ("משקל", "כמה לבן נשאר בתוך האות", "בינוני: חלל / חריץ ברוחב 3"),
+    ("איזון", "איפה הלבן יושב, היפוך מקצה לקצה בכל אות", "הקצה של הסקיצה המקורית"),
+    ("רוחב", "מתיחת האות: רק הגזעים משתנים", "11 קוביות (ו' 4)"),
+]
+
+
+def axes_legend(sheet):
+    d = ImageDraw.Draw(sheet)
+    x1, y0 = sheet.width - 20, 8
+    for i, (axis, meaning, now) in enumerate(AXES):
+        y = y0 + i * 24
+        d.text((x1, y), f"{axis}: {now}", font=pm.FONT, fill=(20, 20, 20), anchor="ra")
+        tw = d.textlength(f"{axis}: {now}", font=pm.FONT)
+        d.text((x1 - tw - 14, y + 2), f"({meaning})", font=SMALL_FONT, fill=(120, 120, 120), anchor="ra")
+
+
 def main():
     m = Metrics()
     tops = [panel(t, fn, m) for t, fn, _ in wide11.LETTERS]
     bottoms = [panel(t, fn, m, black=True) for t, fn, _ in wide11.LETTERS]
     gap = 30
+    top_pad = 70
     W = sum(p.width for p in tops) + gap * (len(tops) + 1)
     h1 = max(p.height for p in tops)
     h2 = max(p.height for p in bottoms)
-    Hh = gap + h1 + gap + h2 + gap
+    Hh = top_pad + gap + h1 + gap + h2 + gap
     sheet = Image.new("RGB", (W, Hh + 60), "white")
     x = gap
     for a, b in zip(tops, bottoms):
-        sheet.paste(a, (x, gap))
-        sheet.paste(b, (x, gap + h1 + gap))
+        sheet.paste(a, (x, top_pad + gap))
+        sheet.paste(b, (x, top_pad + gap + h1 + gap))
         x += a.width + gap
     d = ImageDraw.Draw(sheet)
     x = W - 30
@@ -146,7 +166,8 @@ def main():
             d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v09.png")
+    axes_legend(sheet)
+    sheet.save(ROOT / "proofs/modules-v10.png")
     print("wrote", sheet.size)
 
 
