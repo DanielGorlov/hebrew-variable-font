@@ -4,119 +4,162 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מעבדת צורות לפונט</title>
-<meta name="claude:search" content="Shape lab for a geometric Hebrew display font built on a cube grid. Each letter is made of stems, roof, feet, fills and rounded corners that you drag, resize and edit by number, with a colored parts view and a plain black result side by side. A strip compares all letters; changes can be undone and copied out as JSON. Similar to a simple glyph editor or font sketchpad.">
+<meta name="claude:search" content="Shape lab for a geometric Hebrew display font built on a cube grid. A glyph strip picks the letter, a large canvas lets you drag and resize its stems, roof, feet, fills and rounded corners, and a side panel holds layers and exact values. Hold space to see the plain black result; type a word at the bottom to see the letters together. Similar to a simple glyph editor such as Glyphs or a font sketchpad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--soft:light-dark(#6b6b6b,#a0a0a0);--line:light-dark(#e4e4e4,#2c2c2c);--panel:light-dark(#f6f6f4,#1b1b1b);--paper:#ffffff;--black:#151515;
---roof:#4878dc;--stem:#3ca05a;--fill:#f5c846;--foot:#965ac8;--arm:#1eaaaf;--corner:#e1553f;--sel:#1f6feb}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--chrome:#f3f3f1;--panel:#fbfbfa;--line:#e3e3e0;--ink:#1b1b1b;--mute:#8b8b88;--paper:#fff;--glyph:#151515;--sel:#1f6feb;--sel-soft:#e7f0ff;
+--roof:#4878dc;--stem:#3ca05a;--fill:#f5c846;--foot:#965ac8;--arm:#1eaaaf;--corner:#e1553f}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
-header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;justify-content:space-between;padding:16px max(16px,3vw) 8px}
-h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;font-weight:800}
-.sub{color:var(--soft);font-size:14px;margin:4px 0 0}
-.axes{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
-.axes b{font-weight:700}.axes div{display:flex;gap:6px;flex-wrap:wrap}.axes span{color:var(--soft)}
-nav{display:flex;flex-wrap:wrap;gap:6px;padding:4px max(16px,3vw) 10px;align-items:center}
-button,select,input{font:inherit;color:inherit}
-button{min-height:40px;padding:4px 12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer}
-button:hover{border-color:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sel);outline-offset:1px}
-button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tab{font-size:22px;font-weight:800;min-width:48px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:0 max(16px,3vw)}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;align-content:start}
-.view{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px}
-.view svg{width:100%;height:auto;display:block;touch-action:none}
-.view h3{margin:2px 6px 0;font-size:14px;color:#6b6b6b;font-weight:600}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:12px;align-self:start}
-aside h2{font-size:16px;margin:0}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-label{font-size:14px;display:flex;flex-direction:column;gap:2px}
-input[type=number],input[type=text],select{min-height:40px;width:84px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
-input[type=text]{width:100%}
-.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.grid4 input{width:100%}
-.parts{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.parts li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
-.parts li.sel{background:light-dark(#e8f0fe,#1c2a40)}
-.sw{width:14px;height:14px;border-radius:3px;flex:none}
-.warn{font-size:14px;color:var(--corner);margin:0;padding:0 0 0 0;list-style:none}
-.strip{padding:14px max(16px,3vw) 24px}
-.strip h2{font-size:16px;margin:0 0 6px}
-.cards{display:flex;flex-wrap:wrap;gap:10px;direction:rtl}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
-.card.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
-.card svg{display:block;height:96px;width:auto}
-.card b{font-size:16px;color:#151515}
-textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;direction:ltr;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
-details summary{cursor:pointer;font-size:14px}
-.note{font-size:13px;color:var(--soft);margin:0}
+html,body{height:100%;margin:0}
+body{background:var(--chrome);color:var(--ink);font:13px/1.4 Heebo,"Segoe UI",Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;border-radius:6px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.app{height:100%;display:grid;grid-template-rows:64px minmax(0,1fr) 96px;grid-template-columns:minmax(0,1fr) 288px}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:64px minmax(320px,1fr) auto 96px;overflow:auto;height:auto;min-height:100%}body{overflow:auto}}
+/* top bar */
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:800;font-size:15px;white-space:nowrap}
+.glyphs{display:flex;gap:2px;overflow-x:auto;flex:1;padding:6px 0;scrollbar-width:thin}
+.g{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px 2px;border-radius:8px;min-width:36px}
+.g svg{height:30px;width:auto;display:block}
+.g span{font-size:11px;color:var(--mute)}
+.g:hover{background:var(--chrome)}
+.g.on{background:var(--sel-soft)}.g.on span{color:var(--sel);font-weight:700}
+.g.add{justify-content:center;color:var(--mute);font-size:20px}
+.axes{display:flex;gap:6px;flex-wrap:nowrap}
+.chip{white-space:nowrap;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--paper)}
+.chip b{color:var(--ink);font-weight:500}
+@media(max-width:1100px){.axes{display:none}}
+.ib{width:32px;height:32px;display:grid;place-items:center;color:var(--ink)}
+.ib:hover{background:var(--chrome)}.ib:disabled{opacity:.3;cursor:default}
+.ib svg{width:18px;height:18px}
+/* canvas */
+.stage{position:relative;display:grid;place-items:center;padding:52px 20px 16px;overflow:hidden}
+.tools{position:absolute;top:10px;inset-inline:0;margin:auto;width:max-content;display:flex;gap:2px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tools .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.seg{display:flex;background:var(--chrome);border-radius:7px;padding:2px}
+.seg button{padding:5px 10px;font-size:12px;color:var(--mute)}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tool{width:34px;height:32px;display:grid;place-items:center;position:relative}
+.tool:hover{background:var(--chrome)}
+.tool svg{width:20px;height:20px}
+.tool.on{background:var(--sel-soft)}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);inset-inline-start:50%;translate:50% 0;background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}
+#canvas{height:100%;width:100%;max-height:100%;display:block;touch-action:none;user-select:none}
+#canvas path[data-i]{cursor:move}
+#canvas path[data-i]:hover{stroke:var(--sel)!important;stroke-width:.06!important}
+.readout{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:3px 7px;border-radius:6px;direction:ltr;display:none;z-index:9}
+.hint{position:absolute;bottom:8px;inset-inline-start:16px;color:var(--mute);font-size:12px}
+.hint kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--paper);color:var(--ink)}
+/* panel */
+.panel{border-inline-start:1px solid var(--line);background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
+@media(max-width:760px){.panel{border:0;border-top:1px solid var(--line)}}
+.sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.sec h2{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--mute)}
+.sec h3{margin:0 0 8px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.f{display:flex;align-items:center;border:1px solid transparent;background:var(--chrome);border-radius:6px;height:30px;padding-inline:7px;gap:4px;direction:ltr}
+.f:hover{border-color:var(--line)}.f:focus-within{border-color:var(--sel);background:var(--paper)}
+.f i{font-style:normal;color:var(--mute);font-size:11px;flex:none}
+.f input{width:100%;border:0;background:none;outline:none;font-size:13px;padding:0;font-variant-numeric:tabular-nums}
+.f input::-webkit-inner-spin-button{display:none}
+.row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.row>.lab{color:var(--mute);font-size:12px;width:44px;flex:none}
+.quad{display:grid;grid-template-columns:repeat(2,26px);gap:2px}
+.quad button{height:26px;border-radius:5px;background:var(--chrome);display:grid;place-items:center}
+.quad button svg{width:14px;height:14px}
+.quad button.on{background:var(--ink);color:#fff}
+.roles{display:flex;flex-wrap:wrap;gap:4px}
+.roles button{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:var(--chrome);font-size:12px}
+.roles button i{width:9px;height:9px;border-radius:50%;display:block}
+.roles button.on{background:var(--ink);color:#fff}
+.lock{width:30px;height:30px;display:grid;place-items:center;border-radius:6px;color:var(--mute)}
+.lock.on{color:var(--ink);background:var(--chrome)}
+.acts{display:flex;gap:2px;margin-top:10px}
+.layers{list-style:none;margin:0;padding:0}
+.layers li{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;cursor:pointer}
+.layers li:hover{background:var(--chrome)}
+.layers li.on{background:var(--sel-soft)}
+.layers .sw{width:16px;height:16px;flex:none;display:grid;place-items:center}
+.layers .dim{margin-inline-start:auto;color:var(--mute);font-size:12px;direction:ltr;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);margin:0}
+.warn{color:var(--corner);font-size:12px;margin:6px 0 0;padding:0;list-style:none}
+.stepper{display:flex;align-items:center;background:var(--chrome);border-radius:6px;height:30px}
+.stepper button{width:28px;height:30px;color:var(--mute);font-size:16px}
+.stepper input{width:40px;text-align:center;border:0;background:none;outline:none;direction:ltr}
+.name{width:46px;height:30px;text-align:center;font-weight:700;font-size:16px;border:0;border-radius:6px;background:var(--chrome)}
+.links{display:flex;flex-wrap:wrap;gap:4px 12px}
+.links button{color:var(--mute);font-size:12px;padding:2px 0}
+.links button:hover{color:var(--ink)}
+textarea{width:100%;min-height:70px;margin-top:8px;font:11px/1.4 ui-monospace,Menlo,monospace;direction:ltr;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:6px;display:none}
+textarea.show{display:block}
+/* text preview */
+.preview{grid-column:1/-1;border-top:1px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:14px;padding:0 16px}
+.preview input{width:180px;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--chrome);font-size:14px;flex:none}
+#line{height:70px;flex:1;display:block}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>מעבדת צורות</h1>
-    <p class="sub">גוררים חלקים על רשת הקוביות, מותחים מהידיות, או מקלידים מספרים. משמאל התוצאה בשחור.</p>
-  </div>
-  <div class="axes" id="axes">
-    <div><b>משקל:</b> בינוני, חלל ייחוס ברוחב 3 <span>(כמה לבן נשאר בתוך האות)</span></div>
-    <div><b>איזון:</b> הקצה של הסקיצה המקורית <span>(איפה הלבן יושב, היפוך מקצה לקצה בכל אות)</span></div>
-    <div><b>רוחב:</b> לכל אות רוחב משלה <span>(מתיחה: רק הגזעים משתנים)</span></div>
-  </div>
-</header>
-<nav id="tabs" aria-label="אותיות"></nav>
-<main>
-  <section class="stage">
-    <div class="view"><h3>חלקים</h3><svg id="edit" aria-label="עריכת חלקים"></svg></div>
-    <div class="view"><h3>תוצאה</h3><svg id="black" aria-label="תוצאה בשחור"></svg></div>
-    <div class="legend" style="grid-column:1/-1">
-      <span><i style="background:var(--roof)"></i>גג</span><span><i style="background:var(--stem)"></i>גזע</span><span><i style="background:var(--fill)"></i>השלמה</span><span><i style="background:var(--foot)"></i>כף רגל</span><span><i style="background:var(--arm)"></i>זרוע</span><span><i style="border:2px solid var(--corner)"></i>פינה</span>
+<div class="app">
+  <header class="top">
+    <div class="brand">מעבדת צורות</div>
+    <div class="glyphs" id="glyphs" aria-label="אותיות"></div>
+    <div class="axes" title="הצירים קפואים בנקודה הזו">
+      <span class="chip">משקל <b>בינוני, חלל 3</b></span>
+      <span class="chip">איזון <b>לפי הסקיצה</b></span>
+      <span class="chip">רוחב <b>לכל אות</b></span>
     </div>
-  </section>
-  <aside>
-    <div class="row">
-      <button id="undo" title="Ctrl+Z">ביטול</button><button id="redo" title="Ctrl+Y">חזרה</button>
-      <button id="dots" class="on">נקודות</button>
+    <button class="ib" id="undo" aria-label="ביטול" data-tip="ביטול ⌘Z"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6H7a4 4 0 0 0 0 8h6M10 3 13 6 10 9" transform="matrix(-1 0 0 1 20 0)"/></svg></button>
+    <button class="ib" id="redo" aria-label="חזרה" data-tip="חזרה ⇧⌘Z"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6H7a4 4 0 0 0 0 8h6M10 3 13 6 10 9"/></svg></button>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="tools" role="toolbar" aria-label="כלים">
+      <div class="seg"><button id="vParts" class="on">חלקים</button><button id="vBlack">שחור</button></div>
+      <span class="sep"></span>
+      <div id="adds" style="display:flex;gap:2px"></div>
+      <span class="sep"></span>
+      <button class="tool on" id="gridBtn" aria-label="רשת" data-tip="רשת קוביות"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 3h14v14H3zM7.7 3v14M12.3 3v14M3 7.7h14M3 12.3h14"/></svg></button>
     </div>
-    <div class="row">
-      <label>אות<input id="lname" type="text" style="width:70px"></label>
-      <label>רוחב בקוביות<input id="lw" type="number" step="0.5" min="1"></label>
-    </div>
-    <div>
-      <h2>הוספת חלק</h2>
-      <div class="row" id="adds"></div>
-    </div>
-    <div>
-      <h2>חלקים באות (מלמטה למעלה)</h2>
-      <ul class="parts" id="plist"></ul>
-    </div>
-    <div id="insp"></div>
-    <ul class="warn" id="warn"></ul>
-    <div class="row">
-      <button id="dup">שכפול אות</button><button id="newl">אות ריקה</button><button id="dell">מחיקת אות</button><button id="reset">איפוס להתחלה</button>
-    </div>
-    <details>
-      <summary>העתקה וטעינה</summary>
-      <p class="note">"העתקה" מעתיקה את כל האותיות. אפשר להדביק את זה לי בשיחה, או לטעון כאן גרסה שמורה.</p>
-      <div class="row"><button id="copy">העתקה</button><button id="load">טעינה מהתיבה</button></div>
-      <textarea id="json" aria-label="JSON"></textarea>
-    </details>
+    <svg id="canvas" aria-label="עריכת האות"></svg>
+    <div class="hint"><kbd>רווח</kbd> החזקה לתצוגה בשחור · <kbd>חצים</kbd> הזזה · <kbd>⌫</kbd> מחיקה · <kbd>⌘D</kbd> שכפול</div>
+  </main>
+
+  <aside class="panel">
+    <section class="sec">
+      <h2>אות</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input class="name" id="lname" aria-label="שם האות">
+        <div class="stepper" aria-label="רוחב"><button id="wMinus" aria-label="צר יותר">−</button><input id="lw" type="number" step="0.5" aria-label="רוחב בקוביות"><button id="wPlus" aria-label="רחב יותר">+</button></div>
+        <span class="empty">קוביות רוחב</span>
+      </div>
+    </section>
+    <section class="sec" id="insp"></section>
+    <section class="sec" style="flex:1">
+      <h2>שכבות (העליונה מכסה)</h2>
+      <ul class="layers" id="layers"></ul>
+      <ul class="warn" id="warn"></ul>
+    </section>
+    <section class="sec">
+      <div class="links">
+        <button id="copy">העתקת כל האותיות</button><button id="loadT">טעינה</button><button id="dup">שכפול אות</button><button id="dell">מחיקת אות</button><button id="reset">איפוס להתחלה</button>
+      </div>
+      <textarea id="json" aria-label="JSON" placeholder="מדביקים כאן ולוחצים שוב על טעינה"></textarea>
+    </section>
   </aside>
-</main>
-<section class="strip">
-  <h2>כל האותיות</h2>
-  <div class="cards" id="cards"></div>
-</section>
+
+  <footer class="preview">
+    <input id="text" value="מנגו סח תם אדכ" aria-label="טקסט לתצוגה">
+    <svg id="line" aria-label="תצוגת מילה"></svg>
+  </footer>
+</div>
+<div class="readout" id="readout"></div>
 <script>
 {
 const ROLE={roof:['גג','--roof'],stem:['גזע','--stem'],fill:['השלמה','--fill'],foot:['כף רגל','--foot'],arm:['זרוע','--arm']};
-const KIND={rect:'מלבן',fillet:'עיגול פינה',disc:'רבע עיגול'};
 const H=15;
 const R=(x,y,w,h,role='stem')=>({t:'rect',mode:'add',role,x,y,w,h});
 const CUT=(x,y,w,h)=>({t:'rect',mode:'cut',role:'stem',x,y,w,h});
@@ -148,21 +191,19 @@ if(!S||!Array.isArray(S.letters))S={letters:clone(START),cur:0,v:3};
 if((S.v|0)<2){const OLD='[{"t":"rect","mode":"add","role":"roof","x":0,"y":0,"w":6,"h":2},{"t":"rect","mode":"add","role":"stem","x":0,"y":2,"w":4,"h":13},{"t":"rect","mode":"add","role":"stem","x":5,"y":2,"w":1,"h":13},{"t":"fillet","mode":"cut","role":"stem","x":0,"y":2,"rx":3,"ry":3,"q":"br"}]';S.letters.forEach((l,i)=>{if(l.n==='נ'&&JSON.stringify(l.p)===OLD&&l.w===6)S.letters[i]=clone(START.find(x=>x.n==='נ'))});S.v=2}
 // v3 (23.12): ג was drawn wrong (נ and ג were swapped). Same rule: replace only if never edited.
 if((S.v|0)<3){const OLD='[{"t":"rect","mode":"add","role":"roof","x":1,"y":0,"w":6,"h":2},{"t":"rect","mode":"add","role":"stem","x":4,"y":2,"w":3,"h":13},{"t":"rect","mode":"add","role":"foot","x":1,"y":7,"w":3,"h":8},{"t":"disc","mode":"cut","role":"stem","x":1,"y":7,"rx":3,"ry":3,"q":"br"}]';S.letters.forEach((l,i)=>{if(l.n==='ג'&&JSON.stringify(l.p)===OLD)S.letters[i]=clone(START.find(x=>x.n==='ג'))});S.v=3}
-let sel=-1,dots=true,past=[],future=[];
+
+let sel=-1,grid=true,black=false,spaceDown=false,past=[],future=[];
 const $=id=>document.getElementById(id);
 const L=()=>S.letters[S.cur];
-const frame=()=>Math.max(13,...S.letters.map(l=>l.w+2));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-hot?.snapshot?.(()=>S);
-const commit=()=>{past.push(JSON.stringify(S));if(past.length>200)past.shift();future=[]};
-const undo=()=>{if(!past.length)return;future.push(JSON.stringify(S));S=JSON.parse(past.pop());sel=-1;draw()};
-const redo=()=>{if(!future.length)return;past.push(JSON.stringify(S));S=JSON.parse(future.pop());sel=-1;draw()};
-const SG={br:[1,1],bl:[-1,1],tr:[1,-1],tl:[-1,-1]};
-const QN={tl:'↖',tr:'↗',bl:'↙',br:'↘'};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const num=v=>+(+v).toFixed(3);
-// Geometry of curve parts: arc start/end, centre, corner
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+hot?.snapshot?.(()=>S);
+const commit=()=>{past.push(JSON.stringify(S));if(past.length>300)past.shift();future=[]};
+const undo=()=>{if(!past.length)return;future.push(JSON.stringify(S));S=JSON.parse(past.pop());if(sel>=L().p.length)sel=-1;draw()};
+const redo=()=>{if(!future.length)return;past.push(JSON.stringify(S));S=JSON.parse(future.pop());if(sel>=L().p.length)sel=-1;draw()};
+const SG={br:[1,1],bl:[-1,1],tr:[1,-1],tl:[-1,-1]};
 function geo(p){
   const [sx,sy]=SG[p.q]||SG.br;
   if(p.t==='disc'){const c=[p.x,p.y];return{c,a:[p.x+sx*p.rx,p.y],b:[p.x,p.y+sy*p.ry],k:c,h:[p.x+sx*p.rx,p.y+sy*p.ry]}}
@@ -171,167 +212,205 @@ function geo(p){
 const sweep=(c,a,b)=>((a[0]-c[0])*(b[1]-c[1])-(a[1]-c[1])*(b[0]-c[0]))>0?1:0;
 function shape(p){
   if(p.t==='rect')return`M${p.x} ${p.y}h${p.w}v${p.h}h${-p.w}Z`;
-  const g=geo(p),s=sweep(g.c,g.a,g.b);
-  return`M${g.k[0]} ${g.k[1]}L${g.a[0]} ${g.a[1]}A${p.rx} ${p.ry} 0 0 ${s} ${g.b[0]} ${g.b[1]}Z`;
+  const g=geo(p);return`M${g.k[0]} ${g.k[1]}L${g.a[0]} ${g.a[1]}A${p.rx} ${p.ry} 0 0 ${sweep(g.c,g.a,g.b)} ${g.b[0]} ${g.b[1]}Z`;
 }
-function arc(p){const g=geo(p),s=sweep(g.c,g.a,g.b);return`M${g.a[0]} ${g.a[1]}A${p.rx} ${p.ry} 0 0 ${s} ${g.b[0]} ${g.b[1]}`}
-function sides(p){const g=geo(p);return`M${g.a[0]} ${g.a[1]}L${g.k[0]} ${g.k[1]}L${g.b[0]} ${g.b[1]}`}
-function svgFor(l,mode,opt={}){
-  // Big views use one fixed frame for every letter, so a cube is the same size in all of them.
-  const pad=1,W=opt.frame?Math.max(opt.frame,l.w+2*pad):l.w+2*pad,Hh=H+2*pad,x0=-(W-l.w)/2;
-  let o=`<svg viewBox="${x0} ${-pad} ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg"${opt.attr||''}><rect x="${x0}" y="${-pad}" width="${W}" height="${Hh}" fill="#fff"/>`;
-  if(opt.dots){o+='<g fill="#c8c8c8">';for(let i=0;i<=l.w;i++)for(let j=0;j<=H;j++)o+=`<circle cx="${i}" cy="${j}" r="0.06"/>`;o+='</g>'}
-  l.p.forEach((p,i)=>{
-    const col=p.mode==='cut'?'#fff':(mode==='black'?'#151515':css(ROLE[p.role]?.[1]||'--stem'));
-    const seam=` stroke="${col}" stroke-width="${p.mode==='cut'?0.09:0.06}" stroke-linejoin="round"`;
-    o+=`<path d="${shape(p)}" fill="${col}"${seam} ${mode==='edit'?`data-i="${i}" style="cursor:move"`:''} shape-rendering="geometricPrecision"/>`;
-  });
-  if(mode==='edit'){
-    const red=css('--corner');
-    l.p.forEach(p=>{if(p.t!=='rect')o+=`<path d="${arc(p)}" fill="none" stroke="${red}" stroke-width="0.12" pointer-events="none"/><path d="${sides(p)}" fill="none" stroke="${red}" stroke-width="0.07" stroke-dasharray="0.25 0.18" pointer-events="none"/>`});
-    if(opt.sel>=0&&l.p[opt.sel]){
-      const p=l.p[opt.sel],blue=css('--sel');
-      if(p.t==='rect'){
-        o+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="none" stroke="${blue}" stroke-width="0.08" stroke-dasharray="0.3 0.2" pointer-events="none"/>`;
-        [['l',p.x,p.y+p.h/2],['r',p.x+p.w,p.y+p.h/2],['t',p.x+p.w/2,p.y],['b',p.x+p.w/2,p.y+p.h]].forEach(([e,x,y])=>o+=`<rect data-h="${e}" x="${x-0.3}" y="${y-0.3}" width="0.6" height="0.6" rx="0.1" fill="${blue}" stroke="#fff" stroke-width="0.06" style="cursor:pointer"/>`);
-      }else{
-        const g=geo(p);
-        o+=`<path d="${shape(p)}" fill="none" stroke="${blue}" stroke-width="0.08" stroke-dasharray="0.3 0.2" pointer-events="none"/>`;
-        o+=`<circle data-h="r" cx="${g.h[0]}" cy="${g.h[1]}" r="0.35" fill="${blue}" stroke="#fff" stroke-width="0.06" style="cursor:pointer"/>`;
-      }
+const arc=p=>{const g=geo(p);return`M${g.a[0]} ${g.a[1]}A${p.rx} ${p.ry} 0 0 ${sweep(g.c,g.a,g.b)} ${g.b[0]} ${g.b[1]}`};
+const sides=p=>{const g=geo(p);return`M${g.a[0]} ${g.a[1]}L${g.k[0]} ${g.k[1]}L${g.b[0]} ${g.b[1]}`};
+// Ink only, black or coloured, with a hairline stroke that hides seams between touching parts
+function ink(l,colored,attrs){
+  return l.p.map((p,i)=>{
+    const col=p.mode==='cut'?'#fff':colored?css(ROLE[p.role]?.[1]||'--stem'):css('--glyph');
+    return`<path d="${shape(p)}" fill="${col}" stroke="${col}" stroke-width="${p.mode==='cut'?0.09:0.06}" stroke-linejoin="round"${attrs?` data-i="${i}"`:''}/>`;
+  }).join('');
+}
+const thumb=(l,h=H)=>`<svg viewBox="-0.5 -0.5 ${l.w+1} ${h+1}" xmlns="http://www.w3.org/2000/svg">${ink(l,false)}</svg>`;
+// Main canvas: one fixed frame so a cube is the same size in every letter
+function drawCanvas(){
+  const l=L(),F=Math.max(15,...S.letters.map(x=>x.w+4)),x0=-(F-l.w)/2,y0=-1.5,FH=H+3;
+  const show=black||spaceDown;
+  let o=`<rect x="${x0}" y="${y0}" width="${F}" height="${FH}" fill="#fafaf9"/><rect x="0" y="0" width="${l.w}" height="${H}" fill="#fff" stroke="#e3e3e0" stroke-width="0.03"/>`;
+  if(grid&&!show){o+='<g stroke="#ededeb" stroke-width="0.025">';for(let i=1;i<l.w;i++)o+=`<path d="M${i} 0V${H}"/>`;for(let j=1;j<H;j++)o+=`<path d="M0 ${j}H${l.w}"/>`;o+='</g>'}
+  o+=ink(l,!show,!show);
+  if(!show){
+    const red=css('--corner'),blue=css('--sel');
+    l.p.forEach(p=>{if(p.t!=='rect')o+=`<path d="${arc(p)}" fill="none" stroke="${red}" stroke-width="0.1" pointer-events="none"/><path d="${sides(p)}" fill="none" stroke="${red}" stroke-width="0.05" stroke-dasharray="0.22 0.16" pointer-events="none"/>`});
+    const p=l.p[sel];
+    if(p){
+      o+=`<path d="${shape(p)}" fill="none" stroke="${blue}" stroke-width="0.07" pointer-events="none"/>`;
+      const hs=p.t==='rect'?[['l',p.x,p.y+p.h/2],['r',p.x+p.w,p.y+p.h/2],['t',p.x+p.w/2,p.y],['b',p.x+p.w/2,p.y+p.h]]:[['r',...geo(p).h]];
+      hs.forEach(([e,x,y])=>o+=`<rect data-h="${e}" x="${x-0.22}" y="${y-0.22}" width="0.44" height="0.44" rx="0.06" fill="#fff" stroke="${blue}" stroke-width="0.07" style="cursor:${e==='l'||e==='r'&&p.t==='rect'?'ew-resize':e==='t'||e==='b'?'ns-resize':'nwse-resize'}"/>`);
     }
   }
-  return o+'</svg>';
+  const c=$('canvas');c.setAttribute('viewBox',`${x0} ${y0} ${F} ${FH}`);c.innerHTML=o;
+}
+const ICON={
+  stem:'<svg viewBox="0 0 20 20"><rect x="8" y="3" width="4" height="14" fill="var(--stem)"/></svg>',
+  roof:'<svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="4" fill="var(--roof)"/></svg>',
+  foot:'<svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="8" fill="var(--foot)"/></svg>',
+  fill:'<svg viewBox="0 0 20 20"><rect x="6" y="6" width="8" height="11" fill="var(--fill)"/></svg>',
+  hole:'<svg viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" fill="#fff" stroke="#8b8b88" stroke-dasharray="2 1.5"/></svg>',
+  fc:'<svg viewBox="0 0 20 20"><path d="M17 17H4V12A8 8 0 0 1 12 4H17Z" fill="#cfcfcc"/><path d="M4 12A8 8 0 0 1 12 4" fill="none" stroke="var(--corner)" stroke-width="1.6"/></svg>',
+  fa:'<svg viewBox="0 0 20 20"><path d="M4 4H12A8 8 0 0 0 4 12Z" fill="#cfcfcc"/><path d="M12 4A8 8 0 0 0 4 12" fill="none" stroke="var(--corner)" stroke-width="1.6"/></svg>',
+  dc:'<svg viewBox="0 0 20 20"><path d="M4 4H16V17H4Z" fill="#cfcfcc"/><path d="M4 4H11A7 7 0 0 1 4 11Z" fill="#fff"/><path d="M11 4A7 7 0 0 1 4 11" fill="none" stroke="var(--corner)" stroke-width="1.6"/></svg>',
+};
+const ADDS=[
+ ['stem','גזע',()=>R(0,2,1,13)],['roof','גג',l=>R(0,0,l.w,2,'roof')],['foot','כף רגל',()=>R(0,7,3,8,'foot')],['fill','השלמה',()=>R(0,8,3,7,'fill')],['hole','חלל לבן',()=>CUT(0,2,3,6)],
+ ['fc','עיגול פינת דיו (כתף)',()=>FC(0,2,3,'br')],['fa','עיגול פינת לבן',()=>FA(0,2,3,'br')],['dc','חריץ / כף רגל תלויה',()=>DC(0,2,2,'br')],
+];
+$('adds').innerHTML=ADDS.map((a,i)=>`<button class="tool" data-a="${i}" aria-label="${a[1]}" data-tip="${a[1]}">${ICON[a[0]]}</button>`).join('');
+function kindOf(p){
+  if(p.t==='rect')return p.mode==='cut'?['hole','חלל לבן']:[p.role,ROLE[p.role]?.[0]];
+  if(p.t==='disc')return p.mode==='cut'?['dc','חריץ / כף רגל תלויה']:['fa','רבע עיגול'];
+  return p.mode==='cut'?['fc','עיגול פינת דיו']:['fa','עיגול פינת לבן'];
+}
+const dim=p=>p.t==='rect'?`${p.w}×${p.h}`:(p.rx===p.ry?`r ${p.rx}`:`${p.rx}×${p.ry}`);
+const Q_ICON=q=>{const [sx,sy]=SG[q];const x=sx>0?3:11,y=sy>0?3:11;return`<svg viewBox="0 0 14 14"><path d="M${x} ${y}h0" /><path d="M${sx>0?3:11} ${sy>0?3:11}L${sx>0?11:3} ${sy>0?11:3}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="${sx>0?3:11}" cy="${sy>0?3:11}" r="2" fill="currentColor"/></svg>`};
+function inspector(){
+  const p=L().p[sel];
+  if(!p){$('insp').innerHTML='<h2>חלק</h2><p class="empty">לוחצים על חלק בקנבס או ברשימת השכבות. גוררים כדי להזיז, ומושכים מהידיות כדי לשנות גודל.</p>';return}
+  const [k,name]=kindOf(p);
+  const f=(key,lab)=>`<label class="f"><i>${lab}</i><input type="number" step="0.5" data-k="${key}" value="${p[key]}"></label>`;
+  let o=`<h3>${ICON[k]?ICON[k].replace('<svg','<svg width="18" height="18"'):''}${esc(name)}</h3>`;
+  if(p.t==='rect')o+=`<div class="fields">${f('x','X')}${f('y','Y')}${f('w','W')}${f('h','H')}</div>`;
+  else{
+    const lockd=p.rx===p.ry;
+    o+=`<div class="fields">${f('x','X')}${f('y','Y')}${lockd?`<label class="f" style="grid-column:span 2"><i>R</i><input type="number" step="0.5" data-k="r" value="${p.rx}"></label>`:f('rx','RX')+f('ry','RY')}</div>
+    <div class="row"><span class="lab">כיוון</span><div class="quad">${['tr','tl','br','bl'].map(q=>`<button data-q="${q}" class="${p.q===q?'on':''}" aria-label="${q}">${Q_ICON(q)}</button>`).join('')}</div>
+    <button class="lock ${lockd?'on':''}" id="lock" aria-label="עיגול או אליפסה" data-tip="${lockd?'עיגול: לחיצה הופכת לאליפסה':'אליפסה: לחיצה הופכת לעיגול'}">${lockd?'○':'⬭'}</button></div>`;
+  }
+  o+=`<div class="row"><span class="lab">תפקיד</span><div class="roles">${Object.entries(ROLE).map(([r,v])=>`<button data-role="${r}" class="${p.role===r?'on':''}"><i style="background:var(${v[1]})"></i>${v[0]}</button>`).join('')}</div></div>
+  <div class="row"><span class="lab">סוג</span><div class="seg"><button data-mode="add" class="${p.mode==='add'?'on':''}">דיו</button><button data-mode="cut" class="${p.mode==='cut'?'on':''}">לבן</button></div></div>
+  <div class="acts">
+    <button class="ib" data-act="up" aria-label="שכבה למעלה" data-tip="למעלה ]"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 15V5M5 10l5-5 5 5"/></svg></button>
+    <button class="ib" data-act="down" aria-label="שכבה למטה" data-tip="למטה ["><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 5v10M5 10l5 5 5-5"/></svg></button>
+    <button class="ib" data-act="dup" aria-label="שכפול" data-tip="שכפול ⌘D"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="9" height="9" rx="1.5"/><path d="M13 4H5.5A1.5 1.5 0 0 0 4 5.5V13"/></svg></button>
+    <button class="ib" data-act="del" aria-label="מחיקה" data-tip="מחיקה ⌫"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg></button>
+  </div>`;
+  $('insp').innerHTML=o;
 }
 function warnings(l){
   const w=[],half=[];
   l.p.forEach((p,i)=>{
-    const n=`${i+1}. ${p.t==='rect'?ROLE[p.role]?.[0]:KIND[p.t]}`;
-    if(p.t!=='rect'&&Math.min(p.rx,p.ry)<2)w.push(`${n}: רדיוס קטן מ-2 (המינימום שסגרנו)`);
-    const vals=p.t==='rect'?[p.x,p.y,p.w,p.h]:[p.x,p.y,p.rx,p.ry];
-    if(vals.some(v=>Math.abs(v*2-Math.round(v*2))>1e-6))w.push(`${n}: מידה שאינה שלמה או חצי`);
-    else if(vals.some(v=>Math.abs(v-Math.round(v))>1e-6))half.push(i+1);
+    if(p.t!=='rect'&&Math.min(p.rx,p.ry)<2)w.push(`שכבה ${i+1}: רדיוס קטן מ-2`);
+    const v=p.t==='rect'?[p.x,p.y,p.w,p.h]:[p.x,p.y,p.rx,p.ry];
+    if(v.some(x=>Math.abs(x-Math.round(x))>1e-6))half.push(i+1);
   });
-  if(half.length)w.push(`חצאי קוביות בחלקים: ${half.join(', ')}`);
+  if(half.length)w.push(`חצאי קוביות בשכבות ${half.join(', ')}`);
   return w;
 }
-function partLabel(p){
-  if(p.t==='rect')return(p.mode==='cut'?'חלל (מלבן לבן)':ROLE[p.role]?.[0])+` ${p.w}×${p.h}`;
-  const what=p.t==='disc'?(p.mode==='cut'?'חריץ / כף רגל תלויה':'רבע עיגול דיו'):(p.mode==='cut'?'עיגול פינת דיו':'עיגול פינת לבן');
-  return`${what} ${p.rx===p.ry?'ר '+p.rx:p.rx+'×'+p.ry} ${QN[p.q]}`;
-}
-function swatch(p){return p.t!=='rect'?`border:2px solid var(--corner)`:p.mode==='cut'?'border:1px solid #999;background:#fff':`background:var(${ROLE[p.role][1]})`}
-function inspector(){
-  const l=L(),p=l.p[sel];
-  if(!p){$('insp').innerHTML='<p class="note">לוחצים על חלק כדי לערוך אותו. גוררים כדי להזיז (בקפיצות של חצי קובייה).</p>';return}
-  const f=(k,lab)=>`<label>${lab}<input type="number" step="0.5" id="f-${k}" value="${p[k]}"></label>`;
-  let o=`<h2>${esc(partLabel(p))}</h2>`;
-  if(p.t==='rect')o+=`<div class="grid4">${f('x','x')}${f('y','y')}${f('w','רוחב')}${f('h','גובה')}</div>`;
-  else o+=`<div class="grid4">${f('x',p.t==='disc'?'מרכז x':'פינה x')}${f('y',p.t==='disc'?'מרכז y':'פינה y')}${f('rx','רדיוס ←→')}${f('ry','רדיוס ↑↓')}</div>
-  <div class="row" style="margin-top:6px">כיוון: ${['tr','tl','br','bl'].map(q=>`<button data-q="${q}" class="${p.q===q?'on':''}" aria-label="${q}">${QN[q]}</button>`).join('')}</div>`;
-  o+=`<div class="row" style="margin-top:6px"><label>תפקיד<select id="f-role">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}"${p.role===k?' selected':''}>${v[0]}</option>`).join('')}</select></label>
-  <label>סוג<select id="f-mode"><option value="add"${p.mode==='add'?' selected':''}>דיו</option><option value="cut"${p.mode==='cut'?' selected':''}>לבן</option></select></label></div>
-  <div class="row" style="margin-top:6px"><button id="up">למעלה</button><button id="down">למטה</button><button id="pdup">שכפול</button><button id="pdel">מחיקה</button></div>`;
-  $('insp').innerHTML=o;
-}
-function drawViews(){
-  const l=L();
-  $('edit').outerHTML=svgFor(l,'edit',{dots,sel,frame:frame(),attr:' id="edit" aria-label="עריכת חלקים"'});
-  $('black').outerHTML=svgFor(l,'black',{frame:frame(),attr:' id="black" aria-label="תוצאה בשחור"'});
-  bindStage();
+function drawLine(){
+  const t=[...$('text').value],gap=1.5,svg=$('line');
+  let x=0,o='';const items=[];
+  t.forEach(ch=>{
+    if(ch===' '){x+=5;return}
+    const l=S.letters.find(q=>q.n===ch);
+    const w=l?l.w:6;items.push([l,w,x]);x+=w+gap;
+  });
+  const total=Math.max(x-gap,1);
+  items.forEach(([l,w,x])=>{const X=total-x-w;o+=l?`<g transform="translate(${X} 0)">${ink(l,false)}</g>`:`<rect x="${X}" y="0" width="${w}" height="${H}" fill="none" stroke="#d5d5d2" stroke-width="0.15" stroke-dasharray="0.6 0.4"/>`});
+  svg.setAttribute('viewBox',`-1 -1 ${total+2} ${H+2}`);svg.setAttribute('preserveAspectRatio','xMaxYMid meet');svg.innerHTML=o;
 }
 function draw(){
-  const l=L();
-  if(sel>=l.p.length)sel=-1;
-  $('tabs').innerHTML=S.letters.map((x,i)=>`<button class="tab${i===S.cur?' on':''}" data-t="${i}">${esc(x.n)}</button>`).join('');
-  $('edit').outerHTML=svgFor(l,'edit',{dots,sel,frame:frame(),attr:' id="edit" aria-label="עריכת חלקים"'});
-  $('black').outerHTML=svgFor(l,'black',{frame:frame(),attr:' id="black" aria-label="תוצאה בשחור"'});
-  $('lname').value=l.n;$('lw').value=l.w;
-  $('plist').innerHTML=l.p.map((p,i)=>`<li data-i="${i}" class="${i===sel?'sel':''}"><span class="sw" style="${swatch(p)}"></span>${i+1}. ${esc(partLabel(p))}</li>`).join('');
+  const l=L();if(sel>=l.p.length)sel=-1;
+  $('glyphs').innerHTML=S.letters.map((x,i)=>`<button class="g${i===S.cur?' on':''}" data-t="${i}" aria-label="${esc(x.n)}">${thumb(x)}<span>${esc(x.n)}</span></button>`).join('')+`<button class="g add" id="newl" aria-label="אות חדשה" data-tip="אות חדשה">+</button>`;
+  drawCanvas();
+  if(document.activeElement?.id!=='lname')$('lname').value=l.n;
+  if(document.activeElement?.id!=='lw')$('lw').value=l.w;
+  $('layers').innerHTML=l.p.map((p,i)=>({p,i})).reverse().map(({p,i})=>{const [k,name]=kindOf(p);return`<li data-i="${i}" class="${i===sel?'on':''}"><span class="sw">${ICON[k]||''}</span>${esc(name)}<span class="dim">${dim(p)}</span></li>`}).join('');
   inspector();
   $('warn').innerHTML=warnings(l).map(w=>`<li>${esc(w)}</li>`).join('');
-  $('cards').innerHTML=S.letters.map((x,i)=>`<div class="card${i===S.cur?' sel':''}" data-t="${i}">${svgFor(x,'edit')}${svgFor(x,'black')}<b>${esc(x.n)}</b></div>`).join('');
-  $('dots').classList.toggle('on',dots);
-  bindStage();save();
+  $('undo').disabled=!past.length;$('redo').disabled=!future.length;
+  $('vParts').classList.toggle('on',!black);$('vBlack').classList.toggle('on',black);$('gridBtn').classList.toggle('on',grid);
+  drawLine();save();
 }
-// Adding parts: centred in the letter
-const ADDS=[
- ['גזע',()=>R(0,2,1,13)],['גג',l=>R(0,0,l.w,2,'roof')],['כף רגל',()=>R(0,7,3,8,'foot')],['השלמה',()=>R(0,8,3,7,'fill')],['חלל לבן',()=>CUT(0,2,3,6)],
- ['עיגול פינת דיו',()=>FC(0,2,3,'br')],['עיגול פינת לבן',()=>FA(0,2,3,'br')],['חריץ / כף רגל תלויה',()=>DC(0,2,2,'br')],
-];
-$('adds').innerHTML=ADDS.map((a,i)=>`<button data-a="${i}">${a[0]}</button>`).join('');
-$('adds').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;commit();const l=L();l.p.push(ADDS[+b.dataset.a][1](l));sel=l.p.length-1;draw()};
-$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.cur=+b.dataset.t;sel=-1;draw()}};
-$('cards').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.cur=+b.dataset.t;sel=-1;draw();scrollTo({top:0,behavior:'smooth'})}};
-$('plist').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;draw()}};
+// events
+$('glyphs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='newl'){commit();S.letters.push({n:'?',w:9,p:[R(0,0,9,2,'roof'),R(8,2,1,13)]});S.cur=S.letters.length-1;sel=-1;draw();$('lname').select();return}S.cur=+b.dataset.t;sel=-1;draw()};
+$('adds').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;commit();const l=L();l.p.push(ADDS[+b.dataset.a][2](l));sel=l.p.length-1;draw()};
+$('layers').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;draw()}};
 $('undo').onclick=undo;$('redo').onclick=redo;
-$('dots').onclick=()=>{dots=!dots;draw()};
-$('lname').onchange=e=>{commit();L().n=e.target.value||'?';draw()};
-$('lw').onchange=e=>{const v=+e.target.value;if(v>0){commit();L().w=v;draw()}};
+$('vParts').onclick=()=>{black=false;draw()};$('vBlack').onclick=()=>{black=true;draw()};
+$('gridBtn').onclick=()=>{grid=!grid;draw()};
+$('lname').onchange=e=>{commit();L().n=e.target.value.trim()||'?';draw()};
+const setW=v=>{if(v>0){commit();L().w=num(v);draw()}};
+$('lw').onchange=e=>setW(+e.target.value);
+$('wMinus').onclick=()=>setW(L().w-1);$('wPlus').onclick=()=>setW(L().w+1);
 $('dup').onclick=()=>{commit();const c=clone(L());c.n+='׳';S.letters.splice(S.cur+1,0,c);S.cur++;sel=-1;draw()};
-$('newl').onclick=()=>{commit();S.letters.push({n:'?',w:9,p:[R(0,0,9,2,'roof'),R(8,2,1,13)]});S.cur=S.letters.length-1;sel=-1;draw()};
 $('dell').onclick=()=>{if(S.letters.length<2)return;commit();S.letters.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);sel=-1;draw()};
 $('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:3};sel=-1;draw()};
-$('copy').onclick=async()=>{const t=JSON.stringify(S.letters);$('json').value=t;try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק'}catch(e){$('copy').textContent='העתקה ידנית מהתיבה';$('json').select()}setTimeout(()=>$('copy').textContent='העתקה',1800)};
-$('load').onclick=()=>{try{const v=JSON.parse($('json').value);if(!Array.isArray(v)||!v.every(x=>x&&Array.isArray(x.p)))throw 0;commit();S={letters:v,cur:0};sel=-1;draw()}catch(e){$('load').textContent='לא תקין';setTimeout(()=>$('load').textContent='טעינה מהתיבה',1800)}};
+$('copy').onclick=async()=>{const t=JSON.stringify(S.letters);$('json').value=t;try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק ✓'}catch(e){$('json').classList.add('show');$('json').select();$('copy').textContent='העתקה ידנית מהתיבה'}setTimeout(()=>$('copy').textContent='העתקת כל האותיות',1800)};
+$('loadT').onclick=()=>{const ta=$('json');if(!ta.classList.contains('show')||!ta.value.trim()){ta.classList.add('show');ta.value='';ta.focus();return}try{const v=JSON.parse(ta.value);if(!Array.isArray(v)||!v.every(x=>x&&Array.isArray(x.p)))throw 0;commit();S={letters:v,cur:0,v:3};sel=-1;ta.classList.remove('show');draw()}catch(e){$('loadT').textContent='לא תקין';setTimeout(()=>$('loadT').textContent='טעינה',1800)}};
+$('text').oninput=drawLine;
 $('insp').addEventListener('change',e=>{
-  const p=L().p[sel];if(!p)return;const id=e.target.id;
-  if(id.startsWith('f-')){commit();const k=id.slice(2);p[k]=(k==='role'||k==='mode')?e.target.value:num(e.target.value);draw()}
+  const p=L().p[sel],k=e.target.dataset?.k;if(!p||!k)return;commit();
+  const v=num(e.target.value);if(k==='r'){p.rx=p.ry=Math.max(0.5,v)}else p[k]=(k==='w'||k==='h'||k==='rx'||k==='ry')?Math.max(0.5,v):v;draw();
 });
 $('insp').addEventListener('click',e=>{
-  const l=L(),p=l.p[sel];if(!p)return;const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.q){commit();p.q=b.dataset.q;draw();return}
-  commit();
-  if(b.id==='up'&&sel<l.p.length-1){[l.p[sel],l.p[sel+1]]=[l.p[sel+1],l.p[sel]];sel++}
-  else if(b.id==='down'&&sel>0){[l.p[sel],l.p[sel-1]]=[l.p[sel-1],l.p[sel]];sel--}
-  else if(b.id==='pdup'){l.p.splice(sel+1,0,clone(p));sel++}
-  else if(b.id==='pdel'){l.p.splice(sel,1);sel=-1}
+  const p=L().p[sel];if(!p)return;const b=e.target.closest('button');if(!b)return;const l=L();
+  if(b.dataset.q){commit();p.q=b.dataset.q}
+  else if(b.dataset.role){commit();p.role=b.dataset.role}
+  else if(b.dataset.mode){commit();p.mode=b.dataset.mode}
+  else if(b.id==='lock'){commit();if(p.rx===p.ry)p.ry=num(p.ry+1);else p.ry=p.rx}
+  else if(b.dataset.act)act(b.dataset.act);
+  else return;
   draw();
 });
-addEventListener('keydown',e=>{
-  if(e.target.matches('input,textarea,select'))return;
-  const z=e.key.toLowerCase();
-  if((e.ctrlKey||e.metaKey)&&z==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
-  if((e.ctrlKey||e.metaKey)&&z==='y'){e.preventDefault();redo();return}
-  const p=L().p[sel];if(!p)return;
-  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-  if(mv){e.preventDefault();commit();const s=e.shiftKey?0.5:1;p.x=num(p.x+mv[0]*s);p.y=num(p.y+mv[1]*s);draw()}
-  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();commit();L().p.splice(sel,1);sel=-1;draw()}
-});
-const snap=v=>Math.round(v*2)/2;
-function bindStage(){
-  const svg=$('edit');
-  const pt=e=>{const m=$('edit').getScreenCTM().inverse();// the svg is redrawn while dragging: always measure the live one
-const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]};
-  svg.onpointerdown=e=>{
-    const h=e.target.dataset?.h,i=e.target.dataset?.i;
-    if(h===undefined&&i===undefined){sel=-1;draw();return}
-    if(i!==undefined&&+i!==sel){sel=+i;draw()}
-    const s2=$('edit'),l=L(),p=l.p[sel];if(!p)return;
-    const start=pt(e),orig=clone(p);let moved=false;
-    commit();
-    const lock=p.rx===p.ry;
-    const move=ev=>{
-      const c=pt(ev),dx=snap(c[0]-start[0]),dy=snap(c[1]-start[1]);
-      if(!moved&&!dx&&!dy)return;moved=true;
-      if(h===undefined){p.x=num(orig.x+dx);p.y=num(orig.y+dy)}
-      else if(p.t==='rect'){
-        if(h==='l'){const nx=Math.min(orig.x+dx,orig.x+orig.w-0.5);p.w=num(orig.w+orig.x-nx);p.x=num(nx)}
-        if(h==='r')p.w=num(Math.max(0.5,orig.w+dx));
-        if(h==='t'){const ny=Math.min(orig.y+dy,orig.y+orig.h-0.5);p.h=num(orig.h+orig.y-ny);p.y=num(ny)}
-        if(h==='b')p.h=num(Math.max(0.5,orig.h+dy));
-      }else{
-        const [sx,sy]=SG[p.q];let rx=Math.max(0.5,orig.rx+sx*dx),ry=Math.max(0.5,orig.ry+sy*dy);
-        if(lock&&!ev.shiftKey){const r=Math.abs(sx*dx)>=Math.abs(sy*dy)?rx:ry;rx=ry=r}
-        p.rx=num(rx);p.ry=num(ry);
-      }
-      drawViews();
-    };
-    const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);if(!moved)past.pop();else draw()};
-    addEventListener('pointermove',move);addEventListener('pointerup',up);
-    e.preventDefault();
-  };
+function act(a){
+  const l=L(),p=l.p[sel];if(!p)return;commit();
+  if(a==='up'&&sel<l.p.length-1){[l.p[sel],l.p[sel+1]]=[l.p[sel+1],l.p[sel]];sel++}
+  else if(a==='down'&&sel>0){[l.p[sel],l.p[sel-1]]=[l.p[sel-1],l.p[sel]];sel--}
+  else if(a==='dup'){l.p.splice(sel+1,0,clone(p));sel++}
+  else if(a==='del'){l.p.splice(sel,1);sel=-1}
 }
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  const z=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&z==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+  if(mod&&z==='y'){e.preventDefault();redo();return}
+  if(e.key===' '){e.preventDefault();if(!spaceDown){spaceDown=true;drawCanvas()}return}
+  if(e.key==='Escape'){sel=-1;draw();return}
+  const p=L().p[sel];if(!p)return;
+  if(mod&&z==='d'){e.preventDefault();act('dup');draw();return}
+  if(e.key===']'){act('up');draw();return}if(e.key==='['){act('down');draw();return}
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(mv){e.preventDefault();commit();const s=e.shiftKey?0.5:1;p.x=num(p.x+mv[0]*s);p.y=num(p.y+mv[1]*s);draw();return}
+  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();act('del');draw()}
+});
+addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;drawCanvas()}});
+addEventListener('blur',()=>{if(spaceDown){spaceDown=false;drawCanvas()}});
+// drag on the canvas: move, resize, radius; whole and half cubes
+const snap=v=>Math.round(v*2)/2;
+const canvas=$('canvas'),ro=$('readout');
+const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.getScreenCTM().inverse());return[q.x,q.y]};
+canvas.addEventListener('pointerdown',e=>{
+  if(black||spaceDown)return;
+  const h=e.target.dataset?.h,i=e.target.dataset?.i;
+  if(h===undefined&&i===undefined){if(sel!==-1){sel=-1;draw()}return}
+  if(i!==undefined&&+i!==sel){sel=+i;draw()}
+  const p=L().p[sel];if(!p)return;
+  const start=pt(e),orig=clone(p),lock=p.rx===p.ry;let moved=false;
+  commit();canvas.setPointerCapture(e.pointerId);
+  const move=ev=>{
+    const c=pt(ev),dx=snap(c[0]-start[0]),dy=snap(c[1]-start[1]);
+    if(!moved&&!dx&&!dy)return;moved=true;
+    if(h===undefined){p.x=num(orig.x+dx);p.y=num(orig.y+dy)}
+    else if(p.t==='rect'){
+      if(h==='l'){const nx=Math.min(orig.x+dx,orig.x+orig.w-0.5);p.w=num(orig.w+orig.x-nx);p.x=num(nx)}
+      if(h==='r')p.w=num(Math.max(0.5,orig.w+dx));
+      if(h==='t'){const ny=Math.min(orig.y+dy,orig.y+orig.h-0.5);p.h=num(orig.h+orig.y-ny);p.y=num(ny)}
+      if(h==='b')p.h=num(Math.max(0.5,orig.h+dy));
+    }else{
+      const [sx,sy]=SG[p.q];let rx=Math.max(0.5,orig.rx+sx*dx),ry=Math.max(0.5,orig.ry+sy*dy);
+      if(lock){const r=Math.abs(dx)>=Math.abs(dy)?rx:ry;rx=ry=r}
+      p.rx=num(rx);p.ry=num(ry);
+    }
+    drawCanvas();
+    ro.style.display='block';ro.style.left=ev.clientX+14+'px';ro.style.top=ev.clientY+14+'px';
+    ro.textContent=p.t==='rect'?`x ${p.x}  y ${p.y}   ${p.w} × ${p.h}`:`x ${p.x}  y ${p.y}   r ${dim(p).replace('r ','')}`;
+  };
+  const up=()=>{canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',up);ro.style.display='none';if(!moved)past.pop();draw()};
+  canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  e.preventDefault();
+});
 draw();
 }
 </script>
