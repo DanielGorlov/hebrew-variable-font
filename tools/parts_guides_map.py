@@ -13,16 +13,10 @@ from tools import parts_map as pm
 ROOT = Path(__file__).resolve().parent.parent
 SMALL = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15, layout_engine=ImageFont.Layout.RAQM)
 GUIDE = (20, 20, 20)
-H_NAMES = {2: "גג", 8: "תחתית חלל", 10: "כף רגל", 12: "בסיס מעוגל"}
-V_NAMES = {4: "חריץ", 5: "גוש/חלל", 8: "דופן"}
-GUIDES = {  # title -> (horizontal rows, vertical columns)
-    "א": ([2, 8, 10], [4, 5]),
-    "ח": ([2], []),
-    "ס": ([2, 8, 12], [5, 8]),
-    "ם": ([2, 8], [5, 8]),
-    "ו": ([2], []),
-    "ת": ([2, 10], [4, 5]),
-}
+H_NAMES = {2: "גג", 5: "סוף כתף", 7: "תחילת רגל", 8: "תחתית חלל", 10: "כף רגל", 12: "בסיס מעוגל"}
+V_NAMES = {1: "דופן", 4: "חלל/גוש", 5: "חריץ"}
+ALL = ([2, 5, 7, 8, 10, 12], [1, 4, 5])  # vertical: cubes from the RIGHT edge
+GUIDES = {t: ALL for t in "אחסםות"}
 
 
 def dashed(d, a, b, dash=9, gap=6, width=2):
@@ -63,9 +57,9 @@ def panel(title, fn, labels, m, s=34):
         dashed(d, (ox - 0.6 * s, Y), (ox + (w + 0.6) * s, Y))
         tag(d, f"{y} {H_NAMES[y]}", ox - 0.7 * s, Y, "rm")
     for k, x in enumerate(vs):
-        X = ox + x * s
+        X = ox + (w - x) * s
         dashed(d, (X, oy - 0.6 * s), (X, oy + (m.rows + 0.6) * s))
-        tag(d, f"{x} {V_NAMES[x]}", X, 14 + 26 * k, "mm")
+        tag(d, f"ימין {x} {V_NAMES[x]}", X, 14 + 26 * k, "mm")
         dashed(d, (X, 26 + 26 * k), (X, oy - 0.6 * s), dash=3, gap=4, width=1)
     return out
 
@@ -86,7 +80,7 @@ def main():
     dashed(d, (30, 35), (80, 35), width=3)
     d.text((90, 35), "קו עזר", font=pm.FONT, fill=(40, 40, 40), anchor="lm")
     sheet.paste(leg, (0, Hh))
-    sheet.save(ROOT / "proofs/parts-guides-v01.png")
+    sheet.save(ROOT / "proofs/parts-guides-all-v02.png")
     print("wrote", sheet.size)
 
 
