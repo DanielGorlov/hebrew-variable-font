@@ -92,17 +92,17 @@ def mem_final():
 
 def vav(w=3):
     """ו — page 6, right column. The sketch: head 2 wide x 2 tall, stem 2
-    wide, the stem's left edge steps in under the head with a shoulder
-    about 1.5 wide x 2 tall. Curves are at least MIN_CURVE (5.6, closed), so
-    the shoulder is 2 x 2; `w` is open (Danny decides): w=2 leaves no neck
-    at all, w=3 keeps a neck 1 wide."""
+    wide. Under the head the stem's left edge is cut by a CONCAVE curve
+    (Danny 23.12: it goes inward, not outward): a white quarter disc whose
+    centre is the head's bottom-left corner, so the stem leaves the head as
+    a narrow neck and widens back to full width. Unlike the convex shoulder
+    of ח ס ם. Curves are at least MIN_CURVE (5.6), so the notch is 2 x 2;
+    `w` is open: w=2 leaves no neck, w=3 a neck 1 wide."""
     r = MIN_CURVE
-    ink = [
-        rect("roof", 0, 0, w, ROOF),
-        Shape("stem").move(r, ROOF).arc((r, ROOF + r), 0, ROOF + r, tension=A)
-        .line(0, H).line(w, H).line(w, ROOF).close(),
-    ]
-    return w, ink, []
+    ink = [rect("roof", 0, 0, w, ROOF), rect("stem", 0, ROOF, w, H)]
+    notch = (Shape("neck").move(0, ROOF).line(r, ROOF)
+             .arc((0, ROOF), 0, ROOF + r, tension=A).close())
+    return w, ink, [notch]
 
 
 def tav():
