@@ -151,6 +151,7 @@ if((S.v|0)<3){const OLD='[{"t":"rect","mode":"add","role":"roof","x":1,"y":0,"w"
 let sel=-1,dots=true,past=[],future=[];
 const $=id=>document.getElementById(id);
 const L=()=>S.letters[S.cur];
+const frame=()=>Math.max(13,...S.letters.map(l=>l.w+2));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 hot?.snapshot?.(()=>S);
 const commit=()=>{past.push(JSON.stringify(S));if(past.length>200)past.shift();future=[]};
@@ -176,8 +177,9 @@ function shape(p){
 function arc(p){const g=geo(p),s=sweep(g.c,g.a,g.b);return`M${g.a[0]} ${g.a[1]}A${p.rx} ${p.ry} 0 0 ${s} ${g.b[0]} ${g.b[1]}`}
 function sides(p){const g=geo(p);return`M${g.a[0]} ${g.a[1]}L${g.k[0]} ${g.k[1]}L${g.b[0]} ${g.b[1]}`}
 function svgFor(l,mode,opt={}){
-  const pad=1,W=l.w+2*pad,Hh=H+2*pad;
-  let o=`<svg viewBox="${-pad} ${-pad} ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg"${opt.attr||''}><rect x="${-pad}" y="${-pad}" width="${W}" height="${Hh}" fill="#fff"/>`;
+  // Big views use one fixed frame for every letter, so a cube is the same size in all of them.
+  const pad=1,W=opt.frame?Math.max(opt.frame,l.w+2*pad):l.w+2*pad,Hh=H+2*pad,x0=-(W-l.w)/2;
+  let o=`<svg viewBox="${x0} ${-pad} ${W} ${Hh}" xmlns="http://www.w3.org/2000/svg"${opt.attr||''}><rect x="${x0}" y="${-pad}" width="${W}" height="${Hh}" fill="#fff"/>`;
   if(opt.dots){o+='<g fill="#c8c8c8">';for(let i=0;i<=l.w;i++)for(let j=0;j<=H;j++)o+=`<circle cx="${i}" cy="${j}" r="0.06"/>`;o+='</g>'}
   l.p.forEach((p,i)=>{
     const col=p.mode==='cut'?'#fff':(mode==='black'?'#151515':css(ROLE[p.role]?.[1]||'--stem'));
@@ -234,16 +236,16 @@ function inspector(){
 }
 function drawViews(){
   const l=L();
-  $('edit').outerHTML=svgFor(l,'edit',{dots,sel,attr:' id="edit" aria-label="עריכת חלקים"'});
-  $('black').outerHTML=svgFor(l,'black',{attr:' id="black" aria-label="תוצאה בשחור"'});
+  $('edit').outerHTML=svgFor(l,'edit',{dots,sel,frame:frame(),attr:' id="edit" aria-label="עריכת חלקים"'});
+  $('black').outerHTML=svgFor(l,'black',{frame:frame(),attr:' id="black" aria-label="תוצאה בשחור"'});
   bindStage();
 }
 function draw(){
   const l=L();
   if(sel>=l.p.length)sel=-1;
   $('tabs').innerHTML=S.letters.map((x,i)=>`<button class="tab${i===S.cur?' on':''}" data-t="${i}">${esc(x.n)}</button>`).join('');
-  $('edit').outerHTML=svgFor(l,'edit',{dots,sel,attr:' id="edit" aria-label="עריכת חלקים"'});
-  $('black').outerHTML=svgFor(l,'black',{attr:' id="black" aria-label="תוצאה בשחור"'});
+  $('edit').outerHTML=svgFor(l,'edit',{dots,sel,frame:frame(),attr:' id="edit" aria-label="עריכת חלקים"'});
+  $('black').outerHTML=svgFor(l,'black',{frame:frame(),attr:' id="black" aria-label="תוצאה בשחור"'});
   $('lname').value=l.n;$('lw').value=l.w;
   $('plist').innerHTML=l.p.map((p,i)=>`<li data-i="${i}" class="${i===sel?'sel':''}"><span class="sw" style="${swatch(p)}"></span>${i+1}. ${esc(partLabel(p))}</li>`).join('');
   inspector();
