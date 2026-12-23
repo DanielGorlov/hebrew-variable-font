@@ -2,7 +2,7 @@
 except ו is as wide as ח). The right side keeps its features at fixed
 distances from the right edge (guides R1 wall, R4 counter/mass edge,
 R4-R5 slot); the extra 2 cubes go to the left part of each letter."""
-from glyphs.control import A, C, H, ROOF, SHOULDER_R, FOOT_TOP, FOOT_R, Shape, rect, foot, het_v4, vav
+from glyphs.control import A, C, H, ROOF, SHOULDER_R, FOOT_TOP, FOOT_R, Shape, rect, foot, het_v4, vav, shoulder_stem
 
 W = 11
 
@@ -108,7 +108,46 @@ def alef():
     return w, [stem, arm, mass, foot(1, 4)], []
 
 
+def _hang(x, r=2, name="crotch"):
+    """Hanging foot: white quarter disc under the roof, centred on the
+    roof's underside at x, eating r cubes to the right and r down."""
+    return Shape(name).move(x, ROOF).line(x + r, ROOF).arc((x, ROOF), x, ROOF + r, tension=A).close()
+
+
+def dalet():
+    """ד (page 3, bottom right): full roof; at the right the same body as ו
+    (hanging foot 2 + stem 2)."""
+    w = W
+    return w, [rect("roof", 0, 0, w, ROOF), rect("stem", w - 4, ROOF, w, H)], [_hang(w - 4)]
+
+
+def kaf():
+    """כ (page 3, bottom left): roof; thin right stem with a hanging foot r3
+    on its inner side; the white opens to the left and ends on line 8;
+    a base under it; outer bottom-right corner r3 (like ס)."""
+    w, r = W, 3
+    ink = [rect("roof", 0, 0, w, ROOF), rect("stem", w - 1 - r, ROOF, w, H),
+           rect("stem-base", 0, 8, w - 1 - r, H)]
+    corner = (Shape("corner").move(w, H - 3).line(w, H).line(w - 3, H)
+              .arc((w - 3, H - 3), w, H - 3, tension=A).close())
+    return w, ink, [_hang(w - 1 - r, r), corner]
+
+
+def mem():
+    """מ (page 9, the widest of מנגו): like ח (left stem with the shoulder,
+    white 3, thin right stem) plus a hanging foot on the inner side of the
+    right stem, so the white is 3 at the top and a slot of 1 below."""
+    w = W
+    left, right = 7, 1
+    ink = [rect("roof", 0, 0, w, ROOF), shoulder_stem("stem-left", left, H),
+           rect("stem-right", left + 1, ROOF, w, H)]
+    return w, ink, [_hang(left + 1)]
+
+
 LETTERS = [
+    ("מ", mem, []),
+    ("כ", kaf, []),
+    ("ד", dalet, []),
     ("ת (כמו ח)", tav_like_het, []),
     ("ת (עמ' 6)", tav_page6, [("גג", 5.5, 1, "ink"), ("גזע", 5.5, 5, "ink"), ("גוש", 9, 9, "ink"),
                 ("כף רגל", 2, 13.3, "ink"), ("חריץ", 6.5, 11, "cut")]),

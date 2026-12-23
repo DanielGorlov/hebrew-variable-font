@@ -167,7 +167,7 @@ def main():
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
     axes_legend(sheet)
-    sheet.save(ROOT / "proofs/modules-v10.png")
+    sheet.save(ROOT / "proofs/modules-v11.png")
     print("wrote", sheet.size)
 
 
