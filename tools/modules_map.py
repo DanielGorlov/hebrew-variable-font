@@ -63,6 +63,14 @@ def panel(title, fn, m, s=34, margin=1, black=False):
             cls[mk] = {"roof": 1, "foot": 4, "arm": 6}[role]
     cls[(ys < ROOF)[:, None] & (cls > 0)] = 1
     boxes = arc_boxes(ink + cuts)  # corners are drawn as outlines below
+    # A notch under the roof (ו ת) is a foot hanging from above: the stem
+    # widens from a thin neck through a concave curve, like a foot does.
+    for c in cuts:
+        if c.name in ("neck", "crotch"):
+            xs_c = [c.start[0]] + [seg[-1][0] for seg in c.segments]
+            a, b = min(xs_c), max(xs_c)
+            col = ((xs >= a) & (xs < b))[None, :] & (ys >= ROOF)[:, None]
+            cls[col & (cls == 2)] = 4
     for c in cuts:
         cls[np.array(fill_mask(to_skpath(c, m), m, s, ox, oy, (W, H)).convert("L")) > 127] = 0
     # Fill (השלמה): stem ink in a cube column that is a slot or counter
@@ -138,7 +146,7 @@ def main():
             d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v05.png")
+    sheet.save(ROOT / "proofs/modules-v06.png")
     print("wrote", sheet.size)
 
 
