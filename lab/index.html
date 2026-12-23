@@ -389,15 +389,22 @@ const keepGL=g=>{if(GL().v===g.v)S.gl=g;else{S.gl.at=Date.now();pushSet('guide')
 // Two fixed lines: row 4 (א ג, and the notches of ו ד ר) and row 5 (כ נ, so their opening is 3 like the counter of ס ם). A letter belongs to the line where its lower block, or the notch above its foot, tops out.
 const LINES={up:['--up',()=>4],mid:['--mid',()=>5],low:['--low',()=>GL().v]};
 function lineOf(l){
-  const discs=l.p.filter(p=>p.t==='disc'&&p.mode==='cut'&&p.q[0]==='b');
-  const tops=l.p.filter(p=>p.t==='rect'&&p.mode==='add'&&num(p.y+p.h)===H&&!discs.some(d=>d.y===p.y)).map(p=>p.y).concat(discs.map(d=>num(d.y+d.ry)));
+  const feet=notched(l).flat();
+  const tops=l.p.filter(p=>block(p)&&!feet.includes(p)).map(p=>p.y).concat(l.p.filter(notch).map(d=>num(d.y+d.ry)));
   return !l.n.startsWith('א')&&tops.includes(GL().v)?'low':['up','mid'].find(k=>tops.includes(LINES[k][1]()))||null;
 }
-// Moves what sits on the lower line: blocks, their rounded corners, and feet whose notch ends on it. א has its own right stem, so it stays.
+const block=p=>p.t==='rect'&&p.mode==='add'&&num(p.y+p.h)===H;
+const notch=p=>p.t==='disc'&&p.mode==='cut'&&p.q[0]==='b';
+// Each notch with the block it is cut from. Those that start below the roof are the hanging feet.
+const notched=l=>l.p.filter(notch).map(d=>[d,...l.p.filter(p=>block(p)&&p.y===d.y&&p.x<Math.max(d.x,geo(d).h[0])&&p.x+p.w>Math.min(d.x,geo(d).h[0]))]).filter(f=>f.length>1);
+const footOf=l=>notched(l).filter(([d])=>d.y>2);
+// Every line a letter touches. א touches two: its right stem the upper one, its left foot the lower one.
+const linesOf=l=>[...new Set([lineOf(l),footOf(l).some(([d])=>num(d.y+d.ry)===GL().v)&&'low'])].filter(Boolean);
+// Moves what sits on the lower line: blocks, their rounded corners, and feet whose notch ends on it. In א only the foot of the left stem moves, and it always lands on the line; its right stem stays on the upper line.
 function moveLine(l,a,b){
-  if(l.n.startsWith('א'))return;
-  const block=p=>p.t==='rect'&&p.mode==='add'&&num(p.y+p.h)===H,put=(p,y)=>{p.y=num(y);if(p.t==='rect')p.h=num(H-y)};
-  const feet=l.p.filter(p=>p.t==='disc'&&p.mode==='cut'&&p.q[0]==='b'&&p.y>2&&num(p.y+p.ry)===a).map(d=>[d,...l.p.filter(p=>block(p)&&p.y===d.y&&p.x<Math.max(d.x,geo(d).h[0])&&p.x+p.w>Math.min(d.x,geo(d).h[0]))]).filter(f=>f.length>1);
+  const put=(p,y)=>{p.y=num(y);if(p.t==='rect')p.h=num(H-y)};
+  const feet=footOf(l).filter(([d])=>num(d.y+d.ry)===a);
+  if(l.n.startsWith('א')){footOf(l).flat().forEach((p,i,f)=>put(p,b-f[0].ry));return}
   const flat=l.p.filter(p=>p.y===a&&(block(p)||p.t==='fillet'));
   new Set(feet.flat()).forEach(p=>put(p,p.y+b-a));flat.forEach(p=>put(p,b));
 }
@@ -488,7 +495,7 @@ function drawCanvas(){
   if(under)o+=`<image href="${src}" x="${k.x}" y="${k.y}" width="${skW}" height="${H*k.s}" preserveAspectRatio="none" opacity="${skOp}" style="mix-blend-mode:multiply"/>`;
   if(grid&&!show){o+='<g stroke="#ededeb" stroke-width="0.025">';for(let i=1;i<l.w;i++)o+=`<path d="M${i} 0V${H}"/>`;for(let j=1;j<H;j++)o+=`<path d="M0 ${j}H${l.w}"/>`;o+='</g>'}
   o+=under?`<g opacity="${(1-skOp*0.6).toFixed(2)}">${ink(l,!show,!spaceDown)}</g>`:ink(l,!show,!spaceDown);
-  if(!spaceDown&&lines!=='off'){const mine=lineOf(l);for(const k in LINES)if(lines==='all'||k===mine)o+=`<path d="M${side?-0.75:x0} ${LINES[k][1]()}H${x0+F}" stroke="${css(LINES[k][0])}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="5 4" pointer-events="none"/>`}
+  if(!spaceDown&&lines!=='off'){const mine=linesOf(l);for(const k in LINES)if(lines==='all'||mine.includes(k))o+=`<path d="M${side?-0.75:x0} ${LINES[k][1]()}H${x0+F}" stroke="${css(LINES[k][0])}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="5 4" pointer-events="none"/>`}
   // Black view: same editing, but only the selected part is marked. Holding Space hides that too.
   if(!spaceDown){
     const red=css('--corner'),blue=css('--sel');
@@ -583,7 +590,7 @@ function setLine(ls,gap,colored){
   ls.forEach(l=>{if(l===' '){x+=5;return}const w=l.p?l.w:FAM[l]||6;items.push([l,w,x]);x+=w+gap});
   const total=Math.max(x-gap,1);
   items.forEach(([l,w,x])=>{const X=total-x-w;o+=l.p?`<g transform="translate(${X} 0)" data-t="${S.letters.indexOf(l)}">${ink(l,colored)}</g>`:`<rect x="${X}" y="0" width="${w}" height="${H}" fill="none" stroke="#d5d5d2" stroke-width="0.15" stroke-dasharray="0.6 0.4"/><text x="${X+w/2}" y="${H/2+1.6}" font-size="5" text-anchor="middle" fill="#b9b9b5">${esc(l)}</text>`});
-  if(lines==='own')items.forEach(([l,w,x])=>{const k=l.p&&lineOf(l);if(k)o+=guide(k,total-x-w-gap/2,w+gap)});
+  if(lines==='own')items.forEach(([l,w,x])=>{if(l.p)linesOf(l).forEach(k=>o+=guide(k,total-x-w-gap/2,w+gap))});
   return{total,o};
 }
 // Texts for the previews. The first two are worked out from the letters, so a new letter joins by itself.
