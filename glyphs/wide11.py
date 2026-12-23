@@ -75,24 +75,42 @@ def tav_like_het(corner=False):
     return w, ink, cuts
 
 
+def tav_page6():
+    """ת after the original page-6 sketch, at width 11 (23.12, 17:29): the
+    heavy side is the RIGHT (unlike ח). Left: thin stem 1 with the shared
+    foot (r3, so 3 wide); slot 1; right: a hanging foot (r2) on the inner
+    side, feeding the white from above, then the wide right stem. Only the
+    right stem takes the extra width; foot and corners keep their size."""
+    w, r = W, 2
+    stem_x, slot_x = FOOT_R, FOOT_R + 1  # thin stem x3..4, slot x4..5
+    right = slot_x + 1  # x5..11
+    ink = [
+        rect("roof", 0, 0, w, ROOF),
+        rect("stem-left", stem_x, ROOF, slot_x, H),
+        foot(stem_x, 0),
+        rect("stem-right", right, ROOF, w, H),
+    ]
+    cuts = [Shape("crotch").move(right, ROOF).line(right + r, ROOF).arc((right, ROOF), right, ROOF + r, tension=A).close()]
+    return w, ink, cuts
+
+
 def alef():
     w = W
-    m0, f1 = W - 4, W - 5  # mass from R4, slot R5..R4
+    f1 = 1 + FOOT_R  # foot x1..4 (width = its radius)
+    m0 = f1 + 1  # slot x4..5, right stem from x5 to the edge
     stem = rect("stem", 0, 0, 1, H)
     arm = (Shape("arm").move(1, 3.5).arc((3.5, 3.5), 3.5, 0, tension=C)
            .line(w, 0).line(w, ROOF).line(3.5, ROOF).arc((3.5, 4), 1, 4, tension=A).close())
     mass = (Shape("mass").move(1, 5).line(w - 3, 5).arc((w - 3, 8), w, 8, tension=A)
             .line(w, H).line(m0, H).line(m0, 8).arc((1, 8), 1, 5, tension=A).close())
-    ft = [foot(1, 1 + FOOT_R), rect("foot", 1 + FOOT_R, FOOT_TOP + FOOT_R, f1, H)]
+    ft = [foot(1, f1)]
     return w, [stem, arm, mass, *ft], []
 
 
 LETTERS = [
-    ("ת ב", lambda: tav_like_het(True), []),
-    ("ת א", tav_like_het, []),
-    ("ת", tav, [("גג", 5.5, 1, "ink"), ("גזע", 5.5, 5, "ink"), ("גוש", 9, 9, "ink"),
+    ("ת", tav_page6, [("גג", 5.5, 1, "ink"), ("גזע", 5.5, 5, "ink"), ("גוש", 9, 9, "ink"),
                 ("כף רגל", 2, 13.3, "ink"), ("חריץ", 6.5, 11, "cut")]),
-    ("ו", vav, [("גג", 1, 1, "ink"), ("גזע", 1, 9, "ink"), ("חריץ", -0.6, 3.6, "cut")]),
+    ("ו", lambda: vav(4), [("גג", 1, 1, "ink"), ("גזע", 1, 9, "ink"), ("חריץ", -0.6, 3.6, "cut")]),
     ("ם", mem_final, [("גג", 5.5, 1, "ink"), ("גוש", 3.5, 11, "ink"), ("חלל", 8.5, 5.5, "cut"),
                       ("כתף", 1.3, 3.2, "cut")]),
     ("ח", het_v4, [("גג", 5.5, 1, "ink"), ("גוש", 3.5, 9, "ink"), ("גזע", 10.5, 9, "ink"),

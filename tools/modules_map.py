@@ -124,8 +124,8 @@ def panel(title, fn, m, s=34, margin=1, black=False):
 
 def main():
     m = Metrics()
-    tops = [panel(t, fn, m) for t, fn, _ in wide11.LETTERS if t != "ת"]
-    bottoms = [panel(t, fn, m, black=True) for t, fn, _ in wide11.LETTERS if t != "ת"]
+    tops = [panel(t, fn, m) for t, fn, _ in wide11.LETTERS]
+    bottoms = [panel(t, fn, m, black=True) for t, fn, _ in wide11.LETTERS]
     gap = 30
     W = sum(p.width for p in tops) + gap * (len(tops) + 1)
     h1 = max(p.height for p in tops)
@@ -146,7 +146,7 @@ def main():
             d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v08.png")
+    sheet.save(ROOT / "proofs/modules-v09.png")
     print("wrote", sheet.size)
 
 
