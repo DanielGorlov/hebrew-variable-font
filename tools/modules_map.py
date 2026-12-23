@@ -51,9 +51,7 @@ def panel(title, fn, m, s=34, margin=1):
         else:
             cls[mk] = {"roof": 1, "foot": 4, "arm": 6}[role]
     cls[(ys < ROOF)[:, None] & (cls > 0)] = 1
-    for x0, y0, x1, y1 in arc_boxes(ink + cuts):
-        box = ((xs >= x0) & (xs < x1))[None, :] & ((ys >= y0) & (ys < y1))[:, None]
-        cls[box & (cls > 0) & (cls != 1)] = 5
+    boxes = arc_boxes(ink + cuts)  # corners are drawn as outlines below
     for c in cuts:
         cls[np.array(fill_mask(to_skpath(c, m), m, s, ox, oy, (W, H)).convert("L")) > 127] = 0
     # Fill (השלמה): stem ink in a cube column that is a slot or counter
@@ -64,8 +62,9 @@ def panel(title, fn, m, s=34, margin=1):
     inner = ~ink_any & left_ink & right_ink & (ys > ROOF + 2)[:, None]  # below a notch under the roof
     for c in range(int(w)):
         x0, x1 = int(ox + c * s + 2), int(ox + (c + 1) * s - 2)
+        rows = np.nonzero(inner[:, x0:x1].any(axis=1))[0]
         if inner[:, x0:x1].all(axis=1).any():
-            col = cls[:, int(ox + c * s):int(ox + (c + 1) * s)]
+            col = cls[rows.max():, int(ox + c * s):int(ox + (c + 1) * s)]  # only under the white
             col[col == 2] = 3
     rgb = np.full((H, W, 3), 255, np.uint8)
     for k, col in COLORS.items():
@@ -78,6 +77,9 @@ def panel(title, fn, m, s=34, margin=1):
         edge[dy:, dx:] |= e
     rgb[edge] = 255
     img = Image.fromarray(rgb)
+    d = ImageDraw.Draw(img)
+    for x0, y0, x1, y1 in boxes:
+        d.rectangle([ox + x0 * s, oy + y0 * s, ox + x1 * s, oy + y1 * s], outline=COLORS[5], width=4)
     out = Image.new("RGB", (W, H + 70), "white")
     ImageDraw.Draw(out).text((W / 2, 34), title, font=pm.TITLE, fill="black", anchor="mm")
     out.paste(img, (0, 70))
@@ -98,10 +100,13 @@ def main():
     d = ImageDraw.Draw(sheet)
     x = W - 30
     for k in (1, 2, 3, 5, 4, 6):
-        d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
+        if k == 5:
+            d.rectangle([x - 22, Hh + 14, x, Hh + 36], outline=COLORS[k], width=4)
+        else:
+            d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v02.png")
+    sheet.save(ROOT / "proofs/modules-v03.png")
     print("wrote", sheet.size)
 
 
