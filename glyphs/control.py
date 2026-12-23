@@ -131,6 +131,49 @@ def alef():
     return w, [stem, arm, mass, foot], []
 
 
+MIN_CURVE = 2  # chapter 5.6, closed: no curve smaller than 2 cubes
+INNER_R = 3  # inner counter curve when there is room for it
+
+
+def het_param(left, white, right, r_in=INNER_R, t_in=A):
+    """ח as one recipe driven by weight and balance (notebook page 8).
+
+    Weight = how much white is inside the letter (`white`, the counter
+    width). Balance = where the white sits, i.e. how the ink splits between
+    the `left` and `right` stems. The outer shoulder is there at every
+    weight. The inner top-left corner of the counter is curved only when
+    the counter is wide enough to hold a curve of at least MIN_CURVE;
+    a heavy ח (narrow slot) keeps it square.
+    """
+    w = left + white + right
+    ink = [
+        rect("roof", 0, 0, w, ROOF),
+        shoulder_stem("stem-left", left, H),
+        rect("stem-right", w - right, ROOF, w, H),
+    ]
+    r = min(r_in, white)
+    x0, x1 = left, left + white
+    if r >= MIN_CURVE:
+        # ink that the curve carves the counter's rounded corner out of
+        ink.append(rect("stem-left-fillet", x0, ROOF, x0 + r, ROOF + r))
+        cut = (Shape("counter").move(x0, H).line(x0, ROOF + r)
+               .arc((x0 + r, ROOF + r), x0 + r, ROOF, tension=t_in)
+               .line(x1, ROOF).line(x1, H).close())
+    else:
+        cut = rect("slot", x0, ROOF, x1, H)
+    return w, ink, [cut]
+
+
+# The four page-8 sketches, measured on the dot grid (width ~10.6-11.3,
+# height 14.5-15, normalized to 15 high and 11 wide).
+HET_PAGE8 = {
+    1: ("heaviest, balance at the edge", dict(left=9, white=1, right=1)),
+    2: ("heaviest, weight centre moved", dict(left=4, white=1, right=6)),
+    4: ("medium: like 1, lighter", dict(left=7, white=3, right=1)),
+    3: ("light, almost even", dict(left=2, white=8, right=1)),
+}
+
+
 LETTERS = {
     "alef": (0x05D0, alef, "page-2.jpg"),
     "het": (0x05D7, het, "page-7.jpg"),
