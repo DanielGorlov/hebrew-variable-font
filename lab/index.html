@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
 .brand{font-weight:800;font-size:15px;white-space:nowrap}
 .glyphs{display:flex;gap:2px;overflow-x:auto;flex:1;padding:6px 0;scrollbar-width:thin}
-.grp{flex:none;display:flex;gap:inherit;border-bottom:2px dashed var(--c)}
+.grp{flex:none;display:flex;gap:inherit;border-bottom:1px dashed var(--c)}
 .g{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px 2px;border-radius:8px;min-width:36px}
 .g svg{height:30px;width:auto;display:block}
 .g span{font-size:11px;color:var(--mute)}
@@ -495,7 +495,7 @@ function drawCanvas(){
   if(under)o+=`<image href="${src}" x="${k.x}" y="${k.y}" width="${skW}" height="${H*k.s}" preserveAspectRatio="none" opacity="${skOp}" style="mix-blend-mode:multiply"/>`;
   if(grid&&!show){o+='<g stroke="#ededeb" stroke-width="0.025">';for(let i=1;i<l.w;i++)o+=`<path d="M${i} 0V${H}"/>`;for(let j=1;j<H;j++)o+=`<path d="M0 ${j}H${l.w}"/>`;o+='</g>'}
   o+=under?`<g opacity="${(1-skOp*0.6).toFixed(2)}">${ink(l,!show,!spaceDown)}</g>`:ink(l,!show,!spaceDown);
-  if(!spaceDown&&lines!=='off'){const mine=linesOf(l);for(const k in LINES)if(lines==='all'||mine.includes(k))o+=`<path d="M${side?-0.75:x0} ${LINES[k][1]()}H${x0+F}" stroke="${css(LINES[k][0])}" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="5 4" pointer-events="none"/>`}
+  if(!spaceDown&&lines!=='off'){const mine=linesOf(l);for(const k in LINES)if(lines==='all'||mine.includes(k))o+=`<path d="M${side?-0.75:x0} ${LINES[k][1]()}H${x0+F}" stroke="${css(LINES[k][0])}" stroke-width="0.75" vector-effect="non-scaling-stroke" stroke-dasharray="4 3" pointer-events="none"/>`}
   // Black view: same editing, but only the selected part is marked. Holding Space hides that too.
   if(!spaceDown){
     const red=css('--corner'),blue=css('--sel');
@@ -583,7 +583,7 @@ function warnings(l){
   if(half.length)w.push(`חצאי קוביות בשכבות ${half.join(', ')}`);
   return w;
 }
-const guide=(k,x,w)=>`<path d="M${x} ${LINES[k][1]()}h${w}" stroke="${css(LINES[k][0])}" stroke-width="1.25" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+const guide=(k,x,w)=>`<path d="M${x} ${LINES[k][1]()}h${w}" stroke="${css(LINES[k][0])}" stroke-width="0.75" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
 // Lays letters out from the right and returns the row's width in cubes and its drawing
 function setLine(ls,gap,colored){
   let x=0,o='';const items=[];
