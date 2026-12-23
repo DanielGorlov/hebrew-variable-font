@@ -667,8 +667,17 @@ function adopt(id,t){
 function mergeCloud(){
   if(!cloud||dragging||document.activeElement?.matches?.('#insp input,#lname,#lw,#sksec input[type=number],#json'))return;
   const docs=cloud;cloud=null;giveIds();
+  // A device that has never synced takes the cloud's letters as they are. What it had is kept aside, not merged.
+  let changed=false;const curN=L().n;
+  if(!Object.keys(base).length&&docs.size){
+    if(S.letters.some(l=>text(l)!==START_TXT[l.id])||S.letters.length!==START.length){
+      const old=JSON.stringify(S.letters);try{localStorage.setItem(KEY+'-before-sync',old)}catch(e){}
+      db.doc('backups/'+Date.now().toString(36)).set({at:Date.now(),letters:JSON.parse(old)}).catch(()=>{});
+    }
+    S={letters:clone(START),cur:0,v:4,sk:S.sk};giveIds();sel=-1;changed=true;
+  }
   if(!Object.keys(base).length)S.letters.forEach(l=>{if(START_TXT[l.id])base[l.id]=START_TXT[l.id]});
-  const curId=L().id,curTxt=text(L());let changed=false;
+  const curId=(changed&&S.letters.find(l=>l.n===curN)||L()).id,curTxt=text(L());
   for(const [id,r] of docs){
     const t=now(id),b=base[id]??START_TXT[id];
     if(r===t||r===sent[id]){base[id]=r;continue}
