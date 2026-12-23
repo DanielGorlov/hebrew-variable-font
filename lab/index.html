@@ -134,7 +134,7 @@ const START=[
  {n:'ד',w:11,p:[R(0,0,11,2,'roof'),R(6,2,2,13,'foot'),R(8,2,1,13),DC(6,2,2,'br')]},
  {n:'כ',w:11,p:[R(0,0,11,2,'roof'),R(0,8,10,7),R(10,2,1,13),FA(10,8,3,'tl'),FC(11,15,3,'tl')]},
  {n:'מ',w:11,p:[R(0,0,11,2,'roof'),R(0,2,7,13),R(10,2,1,13),FC(0,2,3,'br'),FA(7,2,3,'br'),R(8,8,2,7,'foot'),DC(8,8,2,'br')]},
- {n:'ג',w:7,p:[R(1,0,6,2,'roof'),R(4,2,3,13),R(1,7,3,8,'foot'),DC(1,7,3,'br')]},
+ {n:'ג',w:7,p:[R(2,0,5,2,'roof'),R(6,2,1,13),R(0,5,5,10),FC(0,5,5,'br',3)]},
  {n:'נ',w:6,p:[R(0,0,6,2,'roof'),R(0,8,5,7),R(5,2,1,13),FA(5,8,3,'tl'),FC(6,15,3,'tl')]},
 ];
 const KEY='hebfont-lab-v1';
@@ -143,9 +143,11 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const hot=window.claude?.hot;
 if(hot?.data?.letters)S=hot.data;
-if(!S||!Array.isArray(S.letters))S={letters:clone(START),cur:0,v:2};
+if(!S||!Array.isArray(S.letters))S={letters:clone(START),cur:0,v:3};
 // v2 (23.12): נ is a narrow כ. Replace the old starting נ only if it was never edited.
 if((S.v|0)<2){const OLD='[{"t":"rect","mode":"add","role":"roof","x":0,"y":0,"w":6,"h":2},{"t":"rect","mode":"add","role":"stem","x":0,"y":2,"w":4,"h":13},{"t":"rect","mode":"add","role":"stem","x":5,"y":2,"w":1,"h":13},{"t":"fillet","mode":"cut","role":"stem","x":0,"y":2,"rx":3,"ry":3,"q":"br"}]';S.letters.forEach((l,i)=>{if(l.n==='נ'&&JSON.stringify(l.p)===OLD&&l.w===6)S.letters[i]=clone(START.find(x=>x.n==='נ'))});S.v=2}
+// v3 (23.12): ג was drawn wrong (נ and ג were swapped). Same rule: replace only if never edited.
+if((S.v|0)<3){const OLD='[{"t":"rect","mode":"add","role":"roof","x":1,"y":0,"w":6,"h":2},{"t":"rect","mode":"add","role":"stem","x":4,"y":2,"w":3,"h":13},{"t":"rect","mode":"add","role":"foot","x":1,"y":7,"w":3,"h":8},{"t":"disc","mode":"cut","role":"stem","x":1,"y":7,"rx":3,"ry":3,"q":"br"}]';S.letters.forEach((l,i)=>{if(l.n==='ג'&&JSON.stringify(l.p)===OLD)S.letters[i]=clone(START.find(x=>x.n==='ג'))});S.v=3}
 let sel=-1,dots=true,past=[],future=[];
 const $=id=>document.getElementById(id);
 const L=()=>S.letters[S.cur];
@@ -261,7 +263,7 @@ $('lw').onchange=e=>{const v=+e.target.value;if(v>0){commit();L().w=v;draw()}};
 $('dup').onclick=()=>{commit();const c=clone(L());c.n+='׳';S.letters.splice(S.cur+1,0,c);S.cur++;sel=-1;draw()};
 $('newl').onclick=()=>{commit();S.letters.push({n:'?',w:9,p:[R(0,0,9,2,'roof'),R(8,2,1,13)]});S.cur=S.letters.length-1;sel=-1;draw()};
 $('dell').onclick=()=>{if(S.letters.length<2)return;commit();S.letters.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);sel=-1;draw()};
-$('reset').onclick=()=>{commit();S={letters:clone(START),cur:0};sel=-1;draw()};
+$('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:3};sel=-1;draw()};
 $('copy').onclick=async()=>{const t=JSON.stringify(S.letters);$('json').value=t;try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק'}catch(e){$('copy').textContent='העתקה ידנית מהתיבה';$('json').select()}setTimeout(()=>$('copy').textContent='העתקה',1800)};
 $('load').onclick=()=>{try{const v=JSON.parse($('json').value);if(!Array.isArray(v)||!v.every(x=>x&&Array.isArray(x.p)))throw 0;commit();S={letters:v,cur:0};sel=-1;draw()}catch(e){$('load').textContent='לא תקין';setTimeout(()=>$('load').textContent='טעינה מהתיבה',1800)}};
 $('insp').addEventListener('change',e=>{
