@@ -96,6 +96,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .links button:hover{color:var(--ink)}
 textarea{width:100%;min-height:70px;margin-top:8px;font:11px/1.4 ui-monospace,Menlo,monospace;direction:ltr;border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:6px;display:none}
 textarea.show{display:block}
+.olrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--mute)}
+.olrow output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.olrow+.olrow{margin-top:6px}.olrow input{flex:1;accent-color:var(--ink);height:28px;margin:0}
+.olrow button{width:28px;height:28px;flex:none;font-size:16px;background:var(--chrome);color:var(--mute)}
 /* text preview */
 .preview{grid-column:1/-1;border-top:1px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:14px;padding:0 16px}
 .preview input{width:180px;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--chrome);font-size:14px;flex:none}
@@ -112,6 +116,7 @@ textarea.show{display:block}
   .fb:active{background:var(--line)}
   .steps{display:flex}
   .layers li{height:44px}
+  .olrow{font-size:14px}.olrow button{width:44px;height:44px;font-size:20px}.olrow input{height:44px}
   .stepper,.name{height:44px}.stepper button{width:44px;height:44px;font-size:20px}.stepper input,.name{font-size:17px}
   .quad{grid-template-columns:repeat(4,44px)}.quad button{height:44px}.lock{width:44px;height:44px}
   .roles button{height:36px;padding:0 12px;font-size:13px}
@@ -205,6 +210,10 @@ textarea.show{display:block}
         <span class="empty" id="wHint">קוביות רוחב</span>
       </div>
     </section>
+    <section class="sec letter" id="olsec">
+      <div class="olrow"><label for="ol">קו מתאר לכל האותיות</label><output id="olv" for="ol"></output></div>
+      <div class="olrow"><button id="olMinus" aria-label="דק יותר">−</button><input type="range" id="ol" min="0" max="0.45" step="0.05"><button id="olPlus" aria-label="עבה יותר">+</button></div>
+    </section>
     <section class="sec" id="addsec"></section>
     <section class="sec" id="skhost"><div class="hrow"></div></section>
     <section class="sec" id="sksec"></section>
@@ -297,6 +306,11 @@ if((S.v|0)<4){const OLD={'ת':{n:'ת',w:11,p:[R(0,0,11,2,'roof'),R(3,2,1,13),R(0
   S.letters.forEach((l,i)=>{const o=OLD[l.n];if(o&&l.w===o.w&&JSON.stringify(l.p)===JSON.stringify(o.p))S.letters[i]=clone(START.find(x=>x.n===l.n))});S.v=4}
 
 const PHONE=matchMedia('(max-width:760px)'),COARSE=matchMedia('(pointer:coarse)');
+// Outline drawn around the ink of every letter, in cubes. One value for all letters; it does not change their parts.
+const OKEY=KEY+'-outline',OMAX=0.45;
+let OL={v:0.2,at:0};
+const cleanOL=o=>o&&typeof o.v==='number'&&o.v>=0&&o.v<=OMAX&&typeof o.at==='number'?{v:o.v,at:o.at}:null;
+try{OL=cleanOL(JSON.parse(localStorage.getItem(OKEY)))||OL}catch(e){}
 let step=1; // cubes per drag step and per +/- tap on touch screens
 let sel=-1,grid=true,skMode='off',skOp=0.5,black=false,spaceDown=false,past=[],future=[];
 const $=id=>document.getElementById(id);
@@ -348,14 +362,16 @@ function outline(l){
   if(GEO.size>400)GEO.clear();GEO.set(key,g);return g;
 }
 let MID=0;
+// Half of the stroke falls inside the ink, so the letter grows by exactly OL.v on each side
+const olAttr=()=>OL.v?` stroke="${css('--glyph')}" stroke-width="${2*OL.v}" stroke-linejoin="miter" stroke-miterlimit="3"`:'';
 function ink(l,colored,attrs){
   let o='',g=null;try{g=outline(l)}catch(e){}
   if(!g)o=l.p.map(p=>`<path d="${shape(p)}" fill="${p.mode==='cut'?'#fff':colored?css(ROLE[p.role]?.[1]||'--stem'):css('--glyph')}"/>`).join('');
-  else if(!colored)o=`<path d="${g.all}" fill="${css('--glyph')}" fill-rule="evenodd"/>`;
+  else if(!colored)o=`<path d="${g.all}" fill="${css('--glyph')}" fill-rule="evenodd"${olAttr()}/>`;
   else{
     // Coloured parts get a 1px stroke to close the joins; the clip keeps it inside the letter
     const id='m'+(++MID);
-    o=`<clipPath id="${id}"><path d="${g.all}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${id})">`+l.p.map((p,i)=>{if(!g.parts[i])return'';const col=css(ROLE[p.role]?.[1]||'--stem');return`<path d="${g.parts[i]}" fill="${col}" fill-rule="evenodd" stroke="${col}" stroke-width="1" vector-effect="non-scaling-stroke"/>`}).join('')+'</g>';
+    o=(OL.v?`<path d="${g.all}" fill="none"${olAttr()}/>`:'')+`<clipPath id="${id}"><path d="${g.all}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${id})">`+l.p.map((p,i)=>{if(!g.parts[i])return'';const col=css(ROLE[p.role]?.[1]||'--stem');return`<path d="${g.parts[i]}" fill="${col}" fill-rule="evenodd" stroke="${col}" stroke-width="1" vector-effect="non-scaling-stroke"/>`}).join('')+'</g>';
   }
   // Click targets: every part, in paint order, invisible
   if(attrs)o+=l.p.map((p,i)=>`<path d="${shape(p)}" fill="transparent" data-i="${i}"/>`).join('');
@@ -461,7 +477,7 @@ function warnings(l){
   return w;
 }
 function drawLine(){
-  const t=[...$('text').value],gap=1.5,svg=$('line');
+  const t=[...$('text').value],gap=1.5+2*OL.v,svg=$('line');
   let x=0,o='';const items=[];
   t.forEach(ch=>{
     if(ch===' '){x+=5;return}
@@ -480,13 +496,16 @@ function draw(){
   if(document.activeElement?.id!=='lw')$('lw').value=l.w;
   {const f=FAM[l.n.replace('׳','')];$('wHint').innerHTML=f?`קוביות · מומלץ <b style="color:${f===l.w?'inherit':'var(--corner)'}">${f}</b>`:'קוביות רוחב'}
   $('layers').innerHTML=l.p.map((p,i)=>({p,i})).reverse().map(({p,i})=>{const [k,name]=kindOf(p);return`<li data-i="${i}" class="${i===sel?'on':''}"><span class="sw">${ICON[k]||''}</span>${esc(name)}<span class="dim">${dim(p)}</span></li>`}).join('');
-  inspector();skPanel();
+  inspector();skPanel();olPanel();
   $('warn').innerHTML=warnings(l).map(w=>`<li>${esc(w)}</li>`).join('');
   $('undo').disabled=!past.length;$('redo').disabled=!future.length;
   $('vParts').classList.toggle('on',!black);$('vBlack').classList.toggle('on',black);$('gridBtn').classList.toggle('on',grid);
   drawLine();save();
 }
+function olPanel(){$('ol').value=OL.v;$('olv').textContent=OL.v?`${OL.v} קוביה`:'בלי'}
 // events
+const setOL=v=>{v=num(Math.min(OMAX,Math.max(0,v)));if(v===OL.v)return;OL={v,at:Date.now()};try{localStorage.setItem(OKEY,JSON.stringify(OL))}catch(e){}draw();pushOL()};
+$('ol').oninput=e=>setOL(+e.target.value);$('olMinus').onclick=()=>setOL(OL.v-0.05);$('olPlus').onclick=()=>setOL(OL.v+0.05);
 $('glyphs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='newl'){commit();S.letters.push({n:'?',w:9,p:[R(0,0,9,2,'roof'),R(8,2,1,13)]});S.cur=S.letters.length-1;sel=-1;setTab('letter');draw();$('glyphs').scrollLeft=-1e5;$('lname').select();return}S.cur=+b.dataset.t;sel=-1;draw()};
 $('adds').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;commit();const l=L();l.p.push(ADDS[+b.dataset.a][2](l));sel=l.p.length-1;setTab('part');draw()};
 $('layers').onclick=e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;draw()}};
@@ -713,6 +732,17 @@ async function push(){
     else status('לא נשמר בענן · נשמר במכשיר',true);
   }finally{busy=false}
 }
+// The outline is one shared setting: the latest change wins
+var olT=0,olReady=false;
+function pushOL(){if(!db||!olReady||!OL.at)return;clearTimeout(olT);olT=setTimeout(()=>db.doc('settings/outline').set({v:OL.v,at:OL.at}).catch(()=>{}),500)}
+function syncOL(){
+  db.doc('settings/outline').onSnapshot(d=>{
+    if(d.metadata?.fromCache||d.metadata?.hasPendingWrites)return;
+    olReady=true;const r=cleanOL(d.data?.());
+    if(r&&r.at>OL.at){OL=r;try{localStorage.setItem(OKEY,JSON.stringify(OL))}catch(e){}if(!dragging)draw()}
+    else if(OL.at>(r?.at||0))pushOL();
+  },()=>{olReady=false});
+}
 async function startSync(){
   if(!window.claude?.use)return;
   try{base=JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){}
@@ -720,6 +750,7 @@ async function startSync(){
   db=await claude.use('db').catch(()=>null);
   if(!db){status('נשמר רק במכשיר הזה');return}
   claude.use('assets').then(a=>{assets=a;if(a)schedulePush()}).catch(()=>{});
+  syncOL();
   const slow=setTimeout(()=>{if(!ready)status('אין חיבור · נשמר במכשיר')},10000);
   db.collection('letters').limit(1000).onSnapshot(q=>{
     if(q.metadata.fromCache||q.metadata.hasPendingWrites)return;
