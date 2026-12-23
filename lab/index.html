@@ -225,12 +225,24 @@ function shape(p){
 }
 const arc=p=>{const g=geo(p);return`M${g.a[0]} ${g.a[1]}A${p.rx} ${p.ry} 0 0 ${sweep(g.c,g.a,g.b)} ${g.b[0]} ${g.b[1]}`};
 const sides=p=>{const g=geo(p);return`M${g.a[0]} ${g.a[1]}L${g.k[0]} ${g.k[1]}L${g.b[0]} ${g.b[1]}`};
-// Ink only, black or coloured, with a hairline stroke that hides seams between touching parts
+// Ink only, black or coloured. Parts paint in order: ink parts are filled (a 1px stroke in the same
+// colour hides seams between touching ink parts; white holes get the same 1px so no hairline is left); white parts are real holes made with a mask,
+// so they never paint white over the ink next to them.
+let MID=0;
 function ink(l,colored,attrs){
-  return l.p.map((p,i)=>{
-    const col=p.mode==='cut'?'#fff':colored?css(ROLE[p.role]?.[1]||'--stem'):css('--glyph');
-    return`<path d="${shape(p)}" fill="${col}" stroke="${col}" stroke-width="${p.mode==='cut'?0.09:0.06}" stroke-linejoin="round"${attrs?` data-i="${i}"`:''}/>`;
-  }).join('');
+  let o='';
+  l.p.forEach(p=>{
+    if(p.mode==='cut'){
+      const id='m'+(++MID);
+      o=`<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="200" height="200"><rect x="-60" y="-60" width="200" height="200" fill="#fff"/><path d="${shape(p)}" fill="#000" stroke="#000" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></mask><g mask="url(#${id})">${o}</g>`;
+    }else{
+      const col=colored?css(ROLE[p.role]?.[1]||'--stem'):css('--glyph');
+      o+=`<path d="${shape(p)}" fill="${col}" stroke="${col}" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+    }
+  });
+  // Click targets: every part, in paint order, invisible
+  if(attrs)o+=l.p.map((p,i)=>`<path d="${shape(p)}" fill="transparent" data-i="${i}"/>`).join('');
+  return o;
 }
 const thumb=(l,h=H)=>`<svg viewBox="-0.5 -0.5 ${l.w+1} ${h+1}" xmlns="http://www.w3.org/2000/svg">${ink(l,false)}</svg>`;
 // Main canvas: one fixed frame so a cube is the same size in every letter
