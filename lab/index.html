@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--chrome:#f3f3f1;--panel:#fbfbfa;--line:#e3e3e0;--ink:#1b1b1b;--mute:#8b8b88;--paper:#fff;--glyph:#151515;--sel:#1f6feb;--sel-soft:#e7f0ff;
---roof:#4878dc;--stem:#3ca05a;--fill:#f5c846;--foot:#965ac8;--arm:#1eaaaf;--corner:#e1553f;--up:#e6007e;--low:#ff8a00}
+--roof:#4878dc;--stem:#3ca05a;--fill:#f5c846;--foot:#965ac8;--arm:#1eaaaf;--corner:#e1553f;--up:#e6007e;--low:#ff8a00;--mid:#00a3d9}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--chrome);color:var(--ink);font:13px/1.4 Heebo,"Segoe UI",Arial,sans-serif;overflow:hidden}
@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel)}
 .brand{font-weight:800;font-size:15px;white-space:nowrap}
 .glyphs{display:flex;gap:2px;overflow-x:auto;flex:1;padding:6px 0;scrollbar-width:thin}
-.grp{flex:none;display:flex;gap:inherit;border-bottom:3px solid var(--c)}.grp+.grp{margin-inline-start:14px}
+.grp{flex:none;display:flex;gap:inherit;border-bottom:2px dashed var(--c)}
 .g{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 6px 2px;border-radius:8px;min-width:36px}
 .g svg{height:30px;width:auto;display:block}
 .g span{font-size:11px;color:var(--mute)}
@@ -214,7 +214,7 @@ textarea.show{display:block}
     </section>
     <section class="sec letter" id="olsec">
       <div class="olrow"><label for="gl"><i class="ldot" style="background:var(--low)"></i>קו עזר תחתון</label><output id="glv" for="gl"></output></div>
-      <div class="olrow gap"><button id="glUp" aria-label="להעלות את הקו">↑</button><input type="range" id="gl" min="5" max="10" step="1"><button id="glDown" aria-label="להוריד את הקו">↓</button></div>
+      <div class="olrow gap"><button id="glUp" aria-label="להעלות את הקו">↑</button><input type="range" id="gl" min="6" max="10" step="1"><button id="glDown" aria-label="להוריד את הקו">↓</button></div>
       <div class="olrow"><label for="ol">קו מתאר לכל האותיות</label><output id="olv" for="ol"></output></div>
       <div class="olrow"><button id="olMinus" aria-label="דק יותר">−</button><input type="range" id="ol" min="0" max="0.45" step="0.05"><button id="olPlus" aria-label="עבה יותר">+</button></div>
     </section>
@@ -316,7 +316,7 @@ let OL={v:0.2,at:0};
 const cleanOL=o=>o&&typeof o.v==='number'&&o.v>=0&&o.v<=OMAX&&typeof o.at==='number'?{v:o.v,at:o.at}:null;
 try{OL=cleanOL(JSON.parse(localStorage.getItem(OKEY)))||OL}catch(e){}
 // The lower guide line: the flat top of the lower blocks of ס ם מ ת sits on it. It lives in S so undo restores it with the letters.
-const GMIN=5,GMAX=10,GL=()=>S.gl||(S.gl={v:8,at:0});
+const GMIN=6,GMAX=10,GL=()=>S.gl||(S.gl={v:8,at:0});
 const cleanGL=o=>o&&Number.isInteger(o.v)&&o.v>=GMIN&&o.v<=GMAX&&typeof o.at==='number'?{v:o.v,at:o.at}:null;
 S.gl=cleanGL(S.gl)||{v:8,at:0};
 let step=1; // cubes per drag step and per +/- tap on touch screens
@@ -336,12 +336,12 @@ const undo=()=>{if(!past.length)return;future.push(JSON.stringify(S));const g=GL
 const redo=()=>{if(!future.length)return;past.push(JSON.stringify(S));const g=GL();S=JSON.parse(future.pop());keepGL(g);if(sel>=L().p.length)sel=-1;draw()};
 // After undo or redo the line may be back at an older height: that is a new change for the other devices
 const keepGL=g=>{if(GL().v===g.v)S.gl=g;else{S.gl.at=Date.now();pushSet('guide')}};
-// The upper line is fixed. A letter belongs to the line where its lower block, or the notch above its foot, tops out.
-const UP=4,LINES={up:['--up',()=>UP],low:['--low',()=>GL().v]};
+// Two fixed lines: row 4 (א ג, and the notches of ו ד ר) and row 5 (כ נ, so their opening is 3 like the counter of ס ם). A letter belongs to the line where its lower block, or the notch above its foot, tops out.
+const LINES={up:['--up',()=>4],mid:['--mid',()=>5],low:['--low',()=>GL().v]};
 function lineOf(l){
   const discs=l.p.filter(p=>p.t==='disc'&&p.mode==='cut'&&p.q[0]==='b');
   const tops=l.p.filter(p=>p.t==='rect'&&p.mode==='add'&&num(p.y+p.h)===H&&!discs.some(d=>d.y===p.y)).map(p=>p.y).concat(discs.map(d=>num(d.y+d.ry)));
-  return !l.n.startsWith('א')&&tops.includes(GL().v)?'low':tops.includes(UP)?'up':null;
+  return !l.n.startsWith('א')&&tops.includes(GL().v)?'low':['up','mid'].find(k=>tops.includes(LINES[k][1]()))||null;
 }
 // Moves what sits on the lower line: blocks, their rounded corners, and feet whose notch ends on it. א has its own right stem, so it stays.
 function moveLine(l,a,b){
@@ -436,7 +436,7 @@ function drawCanvas(){
   if(under)o+=`<image href="${src}" x="${k.x}" y="${k.y}" width="${skW}" height="${H*k.s}" preserveAspectRatio="none" opacity="${skOp}" style="mix-blend-mode:multiply"/>`;
   if(grid&&!show){o+='<g stroke="#ededeb" stroke-width="0.025">';for(let i=1;i<l.w;i++)o+=`<path d="M${i} 0V${H}"/>`;for(let j=1;j<H;j++)o+=`<path d="M0 ${j}H${l.w}"/>`;o+='</g>'}
   o+=under?`<g opacity="${(1-skOp*0.6).toFixed(2)}">${ink(l,!show,!spaceDown)}</g>`:ink(l,!show,!spaceDown);
-  if(!show){const mine=lineOf(l);for(const k in LINES)o+=`<path d="M${side?-0.75:x0} ${LINES[k][1]()}H${x0+F}" stroke="${css(LINES[k][0])}" stroke-width="${k===mine?2:1.25}" opacity="${k===mine?1:.35}" vector-effect="non-scaling-stroke" stroke-dasharray="7 4" pointer-events="none"/>`}
+  if(!show){const mine=lineOf(l);for(const k in LINES)o+=`<path d="M${side?-0.75:x0} ${LINES[k][1]()}H${x0+F}" stroke="${css(LINES[k][0])}" stroke-width="${k===mine?1.5:1}" opacity="${k===mine?1:.35}" vector-effect="non-scaling-stroke" stroke-dasharray="5 4" pointer-events="none"/>`}
   // Black view: same editing, but only the selected part is marked. Holding Space hides that too.
   if(!spaceDown){
     const red=css('--corner'),blue=css('--sel');
@@ -535,13 +535,13 @@ function drawLine(){
   const total=Math.max(x-gap,1);
   items.forEach(([l,w,x])=>{const X=total-x-w;o+=l?`<g transform="translate(${X} 0)">${ink(l,false)}</g>`:`<rect x="${X}" y="0" width="${w}" height="${H}" fill="none" stroke="#d5d5d2" stroke-width="0.15" stroke-dasharray="0.6 0.4"/>`});
   // Each letter shows only the line it sits on
-  if(!black)items.forEach(([l,w,x])=>{const k=l&&lineOf(l);if(k)o+=`<path d="M${total-x-w-gap/2} ${LINES[k][1]()}h${w+gap}" stroke="${css(LINES[k][0])}" stroke-width="2" vector-effect="non-scaling-stroke"/>`});
+  if(!black)items.forEach(([l,w,x])=>{const k=l&&lineOf(l);if(k)o+=`<path d="M${total-x-w-gap/2} ${LINES[k][1]()}h${w+gap}" stroke="${css(LINES[k][0])}" stroke-width="1.25" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`});
   svg.setAttribute('viewBox',`-1 -1 ${total+2} ${H+2}`);svg.setAttribute('preserveAspectRatio','xMaxYMid meet');svg.innerHTML=o;
 }
 function draw(){
   const l=L();if(sel>=l.p.length)sel=-1;
   // Letters that share a guide line stand together, underlined in its colour
-  $('glyphs').innerHTML=['up','low',null].map(k=>{const b=S.letters.map((x,i)=>lineOf(x)===k?`<button class="g${i===S.cur?' on':''}" data-t="${i}" aria-label="${esc(x.n)}">${thumb(x)}<span>${esc(x.n)}</span></button>`:'').join('');return b&&`<div class="grp" style="--c:${k?`var(${LINES[k][0]})`:'transparent'}">${b}</div>`}).join('')+`<button class="g add" id="newl" aria-label="אות חדשה" data-tip="אות חדשה">+</button>`;
+  $('glyphs').innerHTML=['up','mid','low',null].map(k=>{const b=S.letters.map((x,i)=>lineOf(x)===k?`<button class="g${i===S.cur?' on':''}" data-t="${i}" aria-label="${esc(x.n)}">${thumb(x)}<span>${esc(x.n)}</span></button>`:'').join('');return b&&`<div class="grp" style="--c:${k?`var(${LINES[k][0]})`:'transparent'}">${b}</div>`}).join('')+`<button class="g add" id="newl" aria-label="אות חדשה" data-tip="אות חדשה">+</button>`;
   drawCanvas();
   if(document.activeElement?.id!=='lname')$('lname').value=l.n;
   if(document.activeElement?.id!=='lw')$('lw').value=l.w;
