@@ -12,7 +12,7 @@
 --roof:#4878dc;--stem:#3ca05a;--fill:#f5c846;--foot:#965ac8;--arm:#1eaaaf;--corner:#e1553f;--up:#e6007e;--low:#ff8a00;--mid:#00a3d9}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--chrome);color:var(--ink);font:13px/1.4 Heebo,"Segoe UI",Arial,sans-serif;overflow:hidden}
+body{background:var(--chrome);color:var(--ink);font:13px/1.4 Heebo,"Segoe UI",Arial,sans-serif;overflow:hidden auto}
 button,input,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;border-radius:6px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .sync{position:absolute;bottom:8px;inset-inline-end:16px;font-size:12px;color:var(--mute);pointer-events:none}
 .sync.bad{color:var(--corner)}
 /* panel */
-.panel{border-inline-start:1px solid var(--line);background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
+.panel{border-inline-start:1px solid var(--line);background:var(--panel);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
 .sec{padding:12px 14px;border-bottom:1px solid var(--line)}
 .sec h2{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--mute)}
 .sec h3{margin:0 0 8px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
@@ -90,6 +90,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-of
 .warn{color:var(--corner);font-size:12px;margin:6px 0 0;padding:0;list-style:none}
 .stepper{display:flex;align-items:center;background:var(--chrome);border-radius:6px;height:30px}
 .stepper button{width:28px;height:30px;color:var(--mute);font-size:16px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sides span{flex:1;padding-inline-start:10px;font-size:12px;font-weight:500}
 .stepper input{width:40px;text-align:center;border:0;background:none;outline:none;direction:ltr}
 .name{width:46px;height:30px;text-align:center;font-weight:700;font-size:16px;border:0;border-radius:6px;background:var(--chrome)}
 .links{display:flex;flex-wrap:wrap;gap:4px 12px}
@@ -107,6 +108,20 @@ textarea.show{display:block}
 .preview{grid-column:1/-1;border-top:1px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:14px;padding:0 16px}
 .preview input{width:180px;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--chrome);font-size:14px;flex:none}
 #line{height:70px;flex:1;display:block}
+.toBig,.toLab{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:var(--chrome);font-size:13px;font-weight:500}
+.toBig:hover,.toLab:hover{background:var(--line)}
+/* the large preview, below the lab */
+.big{min-height:100%;display:flex;flex-direction:column;background:var(--paper);border-top:1px solid var(--line)}
+.bigbar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bf{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bf>span{color:var(--mute);font-size:12px;font-weight:700}.bf output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;display:inline-block;min-width:2.2em}
+.bf.rng input{width:110px;accent-color:var(--ink);height:28px;margin:0}
+.bf.txt{flex:1 1 380px}
+.bf.txt input{flex:1;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--paper);font-size:14px}
+.bf.txt input:disabled{opacity:.45}
+.toLab{margin-inline-start:auto}
+.bigstage{flex:1;padding:36px 32px 56px}
+.bigstage svg{display:block;width:100%}.bigstage g[data-t]{cursor:pointer}
 .fb,.steps,.tabs,.addl,#addsec,#skhost{display:none}
 .tools{max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
 @media(hover:hover){.tools{overflow:visible}}
@@ -120,7 +135,8 @@ textarea.show{display:block}
   .steps{display:flex}
   .layers li{height:44px}
   .olrow{font-size:14px}.olrow>button{width:44px;height:44px;font-size:20px}.olrow input{height:44px}
-  .stepper,.name{height:44px}.stepper button{width:44px;height:44px;font-size:20px}.stepper input,.name{font-size:17px}
+  .bf.rng input{height:44px;width:130px}.bf.txt input{height:44px;font-size:16px}.toBig,.toLab{height:44px;font-size:14px}
+  .sides span{font-size:14px}.stepper,.name{height:44px}.stepper button{width:44px;height:44px;font-size:20px}.stepper input,.name{font-size:17px}
   .quad{grid-template-columns:repeat(4,44px)}.quad button{height:44px}.lock{width:44px;height:44px}
   .roles button{height:36px;padding:0 12px;font-size:13px}
   .seg button{min-height:36px;padding-inline:14px;font-size:13px}
@@ -152,7 +168,13 @@ textarea.show{display:block}
   .app[data-tab=letter] .letter+.letter,.app[data-tab=letter] #linksec{padding-top:0}
   .preview,.app[data-tab=word] .panel,.app[data-tab=""] .panel{display:none}
   .app[data-tab=word] .preview{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:14px}
-  .preview input{width:100%;height:44px}#line{width:100%;height:120px;flex:none;order:-1}
+  .preview input{width:100%;height:44px}#line{width:100%;height:96px;flex:none;order:-1}
+  .app[data-tab=word] .preview{gap:10px}.toBig{align-self:stretch;justify-content:center}.toBig svg{display:none}
+  .big{display:none;position:fixed;inset:0;z-index:20;border:0}.big.open{display:flex}
+  .bigstage{order:-1;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(20px + env(safe-area-inset-top)) 14px 20px;min-height:0}
+  .bigbar{position:static;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;border:0;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .bf{justify-content:space-between;flex:none!important}.bf.txt{flex-direction:column;align-items:stretch}.bf.txt .seg button{flex:1}.bf.txt input{flex:none}
+  .bf>span{font-size:14px}.bf.rng>span{width:112px;flex:none}.bf.rng input{flex:1}.toLab{order:-1;margin:0;justify-content:center;flex:none;background:var(--ink);color:#fff}
   #addsec #adds{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
   #addsec .tool{width:auto;height:94px;background:var(--chrome);border-radius:10px;align-content:center;gap:4px;padding:4px}
   #addsec .tool:active{background:var(--sel-soft)}
@@ -209,15 +231,19 @@ textarea.show{display:block}
       <h2>אות</h2>
       <div style="display:flex;gap:8px;align-items:center">
         <input class="name" id="lname" aria-label="שם האות">
-        <div class="stepper" aria-label="רוחב"><button id="wMinus" aria-label="צר יותר">−</button><input id="lw" type="number" step="0.5" aria-label="רוחב בקוביות"><button id="wPlus" aria-label="רחב יותר">+</button></div>
+        <div class="stepper"><input id="lw" type="number" step="0.5" aria-label="רוחב בקוביות"></div>
         <span class="empty" id="wHint">קוביות רוחב</span>
+      </div>
+      <div class="sides" id="sides">
+        <div class="stepper" role="group" aria-label="רוחב בצד ימין"><span>מימין</span><button data-side="r" data-d="-1" aria-label="להוריד קובייה מימין">−</button><button data-side="r" data-d="1" aria-label="להוסיף קובייה מימין">+</button></div>
+        <div class="stepper" role="group" aria-label="רוחב בצד שמאל"><span>משמאל</span><button data-side="l" data-d="-1" aria-label="להוריד קובייה משמאל">−</button><button data-side="l" data-d="1" aria-label="להוסיף קובייה משמאל">+</button></div>
       </div>
     </section>
     <section class="sec letter" id="olsec">
-      <div class="olrow swrow"><span>קווי עזר</span><div class="seg" id="lnSeg" role="group" aria-label="קווי עזר"><button data-ln="off">כבוי</button><button data-ln="own">לפי האות</button><button data-ln="all">בכל האותיות</button></div></div>
+      <div class="olrow swrow"><span>קווי עזר</span><div class="seg" role="group" aria-label="קווי עזר"><button data-ln="off">כבוי</button><button data-ln="own">לפי האות</button><button data-ln="all">בכל האותיות</button></div></div>
       <div class="olrow"><label for="gl"><i class="ldot" style="background:var(--low)"></i>קו עזר תחתון</label><output id="glv" for="gl"></output></div>
       <div class="olrow gap"><button id="glUp" aria-label="להעלות את הקו">↑</button><input type="range" id="gl" min="6" max="10" step="1"><button id="glDown" aria-label="להוריד את הקו">↓</button></div>
-      <div id="olBox"><div class="olrow swrow"><span>קו מתאר</span><div class="seg" id="olSeg" role="group" aria-label="קו מתאר"><button data-ol="0">כבוי</button><button data-ol="1">דלוק</button></div></div>
+      <div id="olBox"><div class="olrow swrow"><span>קו מתאר</span><div class="seg" role="group" aria-label="קו מתאר"><button data-ol="0">כבוי</button><button data-ol="1">דלוק</button></div></div>
       <div class="olrow"><label for="ol">עובי</label><output id="olv" for="ol"></output></div>
       <div class="olrow"><button id="olMinus" aria-label="דק יותר">−</button><input type="range" id="ol" min="0" max="0.45" step="0.05"><button id="olPlus" aria-label="עבה יותר">+</button></div></div>
     </section>
@@ -239,11 +265,26 @@ textarea.show{display:block}
   </aside>
 
   <footer class="preview">
-    <input id="text" value="מנגו סח תם אדכ" aria-label="טקסט לתצוגה">
+    <input id="text" autocomplete="off" value="מנגו סח תם אדכ" aria-label="טקסט לתצוגה">
     <svg id="line" aria-label="תצוגת מילה"></svg>
+    <button class="toBig" id="toBig" aria-label="לתצוגה הגדולה">בגדול <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M5 11l5 5 5-5"/></svg></button>
   </footer>
   <nav class="tabs" id="tabs" aria-label="לשוניות"><button data-tab="part"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="12" height="12"/><path d="M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4z" fill="var(--paper)"/></svg><span>חלק</span></button><button data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>הוספה</span></button><button data-tab="layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4 21 9l-9 5-9-5zM3 14l9 5 9-5"/></svg><span>שכבות</span></button><button data-tab="letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7v10M20 7v10M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg><span>אות</span></button><button data-tab="sketch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>סקיצה</span></button><button data-tab="word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16M4 12h16M10 18h10"/></svg><span>מילה</span></button></nav>
 </div>
+<section class="big" id="big" aria-label="תצוגה מקדימה גדולה">
+  <div class="bigbar">
+    <div class="bf txt"><div class="seg" id="srcSeg" role="group" aria-label="מה מציגים"><button data-src="text">הטקסט שלי</button><button data-src="all">כל האותיות</button></div><input id="bigText" autocomplete="off" aria-label="טקסט לתצוגה הגדולה"></div>
+    <label class="bf rng"><span>גודל</span><input type="range" id="bigSize" autocomplete="off" min="4" max="44" step="1"></label>
+    <label class="bf rng"><span>מרווח <output id="bigGapV"></output></span><input type="range" id="bigGap" autocomplete="off" min="0" max="5" step="0.5"></label>
+    <div class="bf"><span>תצוגה</span><div class="seg" id="bigView" role="group" aria-label="תצוגה"><button data-bv="black">שחור</button><button data-bv="parts">חלקים</button></div></div>
+    <div class="bf"><span>קווי עזר</span><div class="seg" role="group" aria-label="קווי עזר"><button data-ln="off">כבוי</button><button data-ln="own">לפי האות</button><button data-ln="all">בכל האותיות</button></div></div>
+    <label class="bf rng"><span><i class="ldot" style="background:var(--low)"></i>קו תחתון <output data-glv></output></span><input type="range" data-gl min="6" max="10" step="1"></label>
+    <div class="bf"><span>קו מתאר</span><div class="seg" role="group" aria-label="קו מתאר"><button data-ol="0">כבוי</button><button data-ol="1">דלוק</button></div></div>
+    <label class="bf rng"><span>עובי <output data-olv></output></span><input type="range" data-olr min="0" max="0.45" step="0.05"></label>
+    <button class="toLab" id="toLab">חזרה לעריכה</button>
+  </div>
+  <div class="bigstage" id="bigStage"></div>
+</section>
 <div class="readout" id="readout"></div>
 <script>/* polygon-clipping 0.15.7, MIT, github.com/mfogel/polygon-clipping */
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define(e):(t="undefined"!=typeof globalThis?globalThis:t||self).polygonClipping=e()}(this,(function(){"use strict";
@@ -533,20 +574,53 @@ function warnings(l){
   if(half.length)w.push(`חצאי קוביות בשכבות ${half.join(', ')}`);
   return w;
 }
-function drawLine(){
-  const t=[...$('text').value],gap=1.5+2*olW(),svg=$('line');
+const guide=(k,x,w)=>`<path d="M${x} ${LINES[k][1]()}h${w}" stroke="${css(LINES[k][0])}" stroke-width="1.25" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+// Lays letters out from the right and returns the row's width in cubes and its drawing
+function setLine(ls,gap,colored){
   let x=0,o='';const items=[];
-  t.forEach(ch=>{
-    if(ch===' '){x+=5;return}
-    const l=S.letters.find(q=>q.n===ch);
-    const w=l?l.w:6;items.push([l,w,x]);x+=w+gap;
-  });
+  ls.forEach(l=>{if(l===' '){x+=5;return}const w=l?l.w:6;items.push([l,w,x]);x+=w+gap});
   const total=Math.max(x-gap,1);
-  items.forEach(([l,w,x])=>{const X=total-x-w;o+=l?`<g transform="translate(${X} 0)">${ink(l,false)}</g>`:`<rect x="${X}" y="0" width="${w}" height="${H}" fill="none" stroke="#d5d5d2" stroke-width="0.15" stroke-dasharray="0.6 0.4"/>`});
-  const guide=(k,x,w)=>`<path d="M${x} ${LINES[k][1]()}h${w}" stroke="${css(LINES[k][0])}" stroke-width="1.25" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+  items.forEach(([l,w,x])=>{const X=total-x-w;o+=l?`<g transform="translate(${X} 0)" data-t="${S.letters.indexOf(l)}">${ink(l,colored)}</g>`:`<rect x="${X}" y="0" width="${w}" height="${H}" fill="none" stroke="#d5d5d2" stroke-width="0.15" stroke-dasharray="0.6 0.4"/>`});
   if(lines==='own')items.forEach(([l,w,x])=>{const k=l&&lineOf(l);if(k)o+=guide(k,total-x-w-gap/2,w+gap)});
-  if(lines==='all')for(const k in LINES)o+=guide(k,-1,total+2);
-  svg.setAttribute('viewBox',`-1 -1 ${total+2} ${H+2}`);svg.setAttribute('preserveAspectRatio','xMaxYMid meet');svg.innerHTML=o;
+  return{total,o};
+}
+const spell=t=>[...t].map(ch=>ch===' '?' ':S.letters.find(q=>q.n===ch)||null);
+function drawLine(){
+  const svg=$('line'),r=setLine(spell($('text').value),1.5+2*olW(),false);
+  if(lines==='all')for(const k in LINES)r.o+=guide(k,-1,r.total+2);
+  svg.setAttribute('viewBox',`-1 -1 ${r.total+2} ${H+2}`);svg.setAttribute('preserveAspectRatio','xMaxYMid meet');svg.innerHTML=r.o;
+  drawBig();
+}
+// The large preview: same text and lines as the lab, broken into rows that fill the width
+const BIGKEY=KEY+'-big';
+let big={src:'text',size:PHONE.matches?8:16,gap:2,view:'black',text:null};
+try{const v=JSON.parse(localStorage.getItem(BIGKEY))||{};
+  if(['text','all'].includes(v.src))big.src=v.src;if(['black','parts'].includes(v.view))big.view=v.view;
+  if(v.size>=4&&v.size<=44)big.size=v.size;if(v.gap>=0&&v.gap<=5)big.gap=v.gap;if(typeof v.text==='string')big.text=v.text.slice(0,2000)}catch(e){}
+if(big.text!==null)$('text').value=big.text;
+const saveBig=()=>{try{localStorage.setItem(BIGKEY,JSON.stringify(big))}catch(e){}};
+function drawBig(){
+  const st=$('bigStage'),cs=getComputedStyle(st),W=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  if(!(W>0))return; // closed on the phone
+  const gap=big.gap+2*olW(),max=W/big.size-2;
+  const words=big.src==='all'?['up','mid','low',null].flatMap(k=>S.letters.filter(l=>l.n!=='?'&&lineOf(l)===k)).map(l=>[l]):$('text').value.split(' ').filter(Boolean).map(spell);
+  const space=big.src==='all'?0:5,rows=[[]];let x=0;
+  const wide=w=>w.reduce((s,l)=>s+(l?l.w:6)+gap,0)-gap;
+  for(const word of words){
+    // A word wider than the row breaks between letters
+    const bits=wide(word)>max?word.map(l=>[l]):[word];
+    bits.forEach((bit,i)=>{
+      const lead=rows.at(-1).length?gap+(i?0:space):0;
+      if(x&&x+lead+wide(bit)>max){rows.push([]);x=0}
+      if(rows.at(-1).length){if(!i&&space)rows.at(-1).push(' ');x+=lead}
+      rows.at(-1).push(...bit);x+=wide(bit);
+    });
+  }
+  const F=Math.max(W/big.size,...rows.map(r=>r.length?setLine(r,gap,false).total+2:0)),px=W/F;
+  st.innerHTML=rows.filter(r=>r.length).map(row=>{
+    const r=setLine(row,gap,big.view==='parts'),x0=r.total+1-F;
+    if(lines==='all')for(const k in LINES)r.o+=guide(k,x0,F);
+    return`<svg viewBox="${x0} -1.5 ${F} ${H+3}" height="${(H+3)*px}" role="img">${r.o}</svg>`}).join('');
 }
 function draw(){
   const l=L();if(sel>=l.p.length)sel=-1;
@@ -564,15 +638,33 @@ function draw(){
   drawLine();save();
 }
 function olPanel(){
-  const on=(id,k,v)=>$(id).querySelectorAll('button').forEach(b=>{const y=b.dataset[k]===v;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
-  on('lnSeg','ln',lines);on('olSeg','ol',olW()?'1':'0');$('olBox').classList.toggle('dim',!olW());
-  $('ol').value=OL.v;$('olv').textContent=`${OL.v} קוביה`;$('gl').value=GL().v;$('glv').textContent=`שורה ${GL().v}`}
+  const on=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>{const y=b.dataset[k]===v;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
+  on('ln',lines);on('ol',olW()?'1':'0');on('src',big.src);on('bv',big.view);$('olBox').classList.toggle('dim',!olW());
+  const put=(q,v,k='textContent')=>document.querySelectorAll(q).forEach(e=>{if(k!=='value'||+e.value!==v)e[k]=v});
+  put('#ol,[data-olr]',OL.v,'value');put('#olv',`${OL.v} קוביה`);put('[data-olv]',olW());
+  put('#gl,[data-gl]',GL().v,'value');put('#glv',`שורה ${GL().v}`);put('[data-glv]',GL().v);
+  put('#bigSize',big.size,'value');put('#bigGap',big.gap,'value');$('bigGapV').textContent=big.gap;
+  $('bigText').disabled=big.src==='all';if($('bigText').value!==$('text').value)$('bigText').value=$('text').value;
+}
 // events
 const setOL=(v,off=false)=>{v=num(Math.min(OMAX,Math.max(0,v)));if(v===OL.v&&off===OL.off)return;OL={v,at:Date.now(),off};try{localStorage.setItem(OKEY,JSON.stringify(OL))}catch(e){}draw();pushSet('outline')};
 const setGL=v=>{const a=GL().v;v=Math.min(GMAX,Math.max(GMIN,Math.round(v)));if(v===a)return;commit();S.letters.forEach(l=>moveLine(l,a,v));S.gl={v,at:Date.now()};draw();pushSet('guide')};
 $('gl').oninput=e=>setGL(+e.target.value);$('glUp').onclick=()=>setGL(GL().v-1);$('glDown').onclick=()=>setGL(GL().v+1);
-$('olSeg').onclick=e=>{const k=e.target.closest('button')?.dataset.ol;if(k)setOL(k==='1'&&!OL.v?0.2:OL.v,k==='0')};
-$('lnSeg').onclick=e=>{const k=e.target.closest('button')?.dataset.ln;if(!k)return;lines=k;try{localStorage.setItem(LKEY,k)}catch(e){}draw()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest?.('button');if(!b)return;const d=b.dataset;
+  if(d.ol)setOL(d.ol==='1'&&!OL.v?0.2:OL.v,d.ol==='0');
+  else if(d.ln){lines=d.ln;try{localStorage.setItem(LKEY,lines)}catch(e){}draw()}
+  else if(d.src||d.bv){if(d.src)big.src=d.src;else big.view=d.bv;saveBig();olPanel();drawBig()}
+});
+document.querySelector('[data-olr]').oninput=e=>setOL(+e.target.value);document.querySelector('[data-gl]').oninput=e=>setGL(+e.target.value);
+$('bigSize').oninput=e=>{big.size=+e.target.value;saveBig();drawBig()};
+$('bigGap').oninput=e=>{big.gap=+e.target.value;saveBig();olPanel();drawBig()};
+const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+$('toBig').onclick=()=>{if(PHONE.matches){$('big').classList.add('open');drawBig()}else $('big').scrollIntoView({behavior:smooth()})};
+const toLab=()=>{$('big').classList.remove('open');if(!PHONE.matches)$('app').scrollIntoView({behavior:smooth()})};
+$('toLab').onclick=toLab;
+// A letter in the large preview opens it for editing
+$('bigStage').onclick=e=>{const g=e.target.closest('g[data-t]');if(!g)return;S.cur=+g.dataset.t;sel=-1;draw();toLab()};
 $('ol').oninput=e=>setOL(+e.target.value);$('olMinus').onclick=()=>setOL(OL.v-0.05);$('olPlus').onclick=()=>setOL(OL.v+0.05);
 $('glyphs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='newl'){commit();S.letters.push({n:'?',w:9,p:[R(0,0,9,2,'roof'),R(8,2,1,13)]});S.cur=S.letters.length-1;sel=-1;setTab('letter');draw();$('glyphs').scrollLeft=-1e5;$('lname').select();return}S.cur=+b.dataset.t;sel=-1;draw()};
 $('adds').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;commit();const l=L();l.p.push(ADDS[+b.dataset.a][2](l));sel=l.p.length-1;setTab('part');draw()};
@@ -604,18 +696,26 @@ function layout(){
 }
 PHONE.addEventListener('change',()=>{layout();draw()});COARSE.addEventListener('change',()=>draw());
 new ResizeObserver(()=>drawCanvas()).observe($('stage'));
+{let w=0;new ResizeObserver(([e])=>{if(Math.abs(e.contentRect.width-w)<1)return;w=e.contentRect.width;drawBig()}).observe($('bigStage'))}
 $('gridBtn').onclick=()=>{grid=!grid;draw()};
 $('lname').onchange=e=>{commit();L().n=e.target.value.trim()||'?';draw()};
 const FAM={'ש':14,'ת':12,'ט':11,'ס':11,'מ':11,'א':11,'ם':11,'ח':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'ד':11,'צ':10,'ף':10,'ץ':10,'כ':10,'ל':9,'ר':9,'ך':9,'ג':7,'ז':6,'נ':6,'י':3,'ן':3,'ו':3};
 const setW=v=>{if(v>0){commit();L().w=num(v);draw()}};
 $('lw').onchange=e=>setW(+e.target.value);
-$('wMinus').onclick=()=>setW(L().w-1);$('wPlus').onclick=()=>setW(L().w+1);
+// Adds or removes empty cubes on one side. The letter itself stays put; on the left that means shifting every part, and the sketch under it, along with the edge.
+const addSide=(side,d)=>{
+  const l=L();if(num(l.w+d)<=0)return;
+  commit();l.w=num(l.w+d);
+  if(side==='l'){l.p.forEach(p=>{p.x=num(p.x+d)});if(skSrc(l)){const o=own()[l.n]=own()[l.n]||{};o.x=num((o.x??0)+d)}}
+  draw()};
+$('sides').onclick=e=>{const b=e.target.closest('button');if(b)addSide(b.dataset.side,+b.dataset.d)};
 $('dup').onclick=()=>{commit();const c=clone(L());delete c.id;delete c.o;c.n+='׳';S.letters.splice(S.cur+1,0,c);S.cur++;sel=-1;draw()};
 $('dell').onclick=()=>{if(S.letters.length<2)return;commit();S.letters.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);sel=-1;draw()};
 $('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:4,sk:S.sk,gl:S.gl};sel=-1;draw()};
 $('copy').onclick=async()=>{const t=JSON.stringify(S.letters);$('json').value=t;try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק ✓'}catch(e){$('json').classList.add('show');$('json').select();$('copy').textContent='העתקה ידנית מהתיבה'}setTimeout(()=>$('copy').textContent='העתקת כל האותיות',1800)};
 $('loadT').onclick=()=>{const ta=$('json');if(!ta.classList.contains('show')||!ta.value.trim()){ta.classList.add('show');ta.value='';ta.focus();return}try{const v=JSON.parse(ta.value);const ls=Array.isArray(v)?v.map(cleanLetter):[];if(!ls.length||ls.some(x=>!x))throw 0;commit();S={letters:ls,cur:0,v:4,sk:S.sk,gl:S.gl};sel=-1;ta.classList.remove('show');draw()}catch(e){$('loadT').textContent='לא תקין';setTimeout(()=>$('loadT').textContent='טעינה',1800)}};
-$('text').oninput=drawLine;
+const setText=v=>{big.text=v;saveBig();for(const id of['text','bigText'])if($(id).value!==v)$(id).value=v;drawLine()};
+$('text').oninput=$('bigText').oninput=e=>setText(e.target.value);
 $('insp').addEventListener('change',e=>{
   const p=L().p[sel],k=e.target.dataset?.k;if(!p||!k)return;commit();
   const v=num(e.target.value);if(k==='r'){p.rx=p.ry=Math.max(0.5,v)}else p[k]=(k==='w'||k==='h'||k==='rx'||k==='ry')?Math.max(0.5,v):v;draw();
