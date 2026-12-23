@@ -111,8 +111,8 @@ def main():
         sheet.paste(p, (x, gap))
         x += p.width + gap
     sheet.paste(legend(W), (0, H))
-    sheet.save(ROOT / "proofs/parts-map-v02.png")
-    print("wrote proofs/parts-map-v02.png")
+    sheet.save(ROOT / "proofs/parts-map-v03.png")
+    print("wrote proofs/parts-map-v03.png")
 
 
 if __name__ == "__main__":

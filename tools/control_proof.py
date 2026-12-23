@@ -44,8 +44,8 @@ def main():
     out = Image.new("RGB", (W, top.height + bot.height), "white")
     out.paste(top, (0, 0))
     out.paste(bot, (0, top.height))
-    out.save(ROOT / "proofs/control-drafts-v02.png")
-    print("wrote proofs/control-drafts-v02.png", out.size)
+    out.save(ROOT / "proofs/control-drafts-v03.png")
+    print("wrote proofs/control-drafts-v03.png", out.size)
 
 
 if __name__ == "__main__":

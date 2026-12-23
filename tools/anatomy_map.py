@@ -39,8 +39,8 @@ def main():
             tw = d.textlength(t, font=FONT)
             d.text((cx - tw / 2, cy - 12), t, font=FONT, fill="white")
         panels.append(panel(img, name, ["", ""]))
-    row(panels).save(ROOT / "proofs/anatomy-map-v02.png")
-    print("wrote proofs/anatomy-map-v02.png")
+    row(panels).save(ROOT / "proofs/anatomy-map-v03.png")
+    print("wrote proofs/anatomy-map-v03.png")
 
 
 if __name__ == "__main__":

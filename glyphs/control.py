@@ -26,6 +26,22 @@ ROOF = 2  # roof thickness
 SHOULDER_R = 3  # roof-to-stem shoulder radius (ח ס ם measured 3 to 3.5)
 
 
+FOOT_TOP = 7  # foot: concave curve starts on the stem at this height (Danny 23.12: same in every letter)
+FOOT_R = 3  # so the foot is full width from FOOT_TOP + FOOT_R down to the baseline
+
+
+def foot(x_stem, x_out):
+    """Foot (כף רגל). The foot is FOOT_R wide (x_out is FOOT_R from x_stem): widens a thin stem toward the baseline through a concave
+    curve. Same height in every letter. `x_stem` is where it meets the
+    stem, `x_out` its outer edge (left or right of the stem)."""
+    y0, y1 = FOOT_TOP, FOOT_TOP + FOOT_R
+    if x_out > x_stem:  # foot to the right of the stem (א)
+        return (Shape("foot").move(x_stem, y0).line(x_stem, H).line(x_out, H).line(x_out, y1)
+                .arc((x_out, y0), x_out - FOOT_R, y0, tension=A).close())
+    return (Shape("foot").move(x_stem, y0).line(x_stem, H).line(x_out, H).line(x_out, y1)
+            .arc((x_out, y0), x_out + FOOT_R, y0, tension=A).close())
+
+
 def shoulder_stem(name, x_inner, bottom, r=SHOULDER_R, t=A):
     """Outer-left stem that leaves the roof with a shoulder curve.
 
@@ -92,19 +108,15 @@ def vav(w=3):
 def tav():
     """ת — page 6, bottom. Drawn ~12 dots high; strokes kept in X, height
     stretched to 15. Measured: roof 2, left stem 1 wide that widens into a
-    foot 4 wide through a concave curve (r3), slot 1, right stem 4 with a
+    foot (shared FOOT_TOP/FOOT_R: same height as in א), slot 1, right stem 4 with a
     crotch r2 at the slot top."""
     w = 9
     ink = [
         rect("roof", 0, 0, w, ROOF),
         rect("stem-left", 3, ROOF, 4, H),
-        Shape("foot").move(0, 8).line(0, H).line(3, H).line(3, 11)
-        .arc((0, 11), 0, 8, tension=A).close(),
+        foot(3, 0),
         rect("stem-right", 5, ROOF, w, H),
     ]
-    # the foot's top edge: concave, white above-left of it
-    ink[2] = (Shape("foot").move(3, 8).line(3, H).line(0, H).line(0, 11)
-              .arc((0, 8), 3, 8, tension=A).close())
     cuts = [Shape("crotch").move(5, ROOF).line(7, ROOF).arc((5, ROOF), 5, ROOF + 2, tension=A).close()]
     return w, ink, cuts
 
@@ -122,9 +134,8 @@ def alef():
            .line(w, 0).line(w, ROOF).line(3.5, ROOF).arc((3.5, 4), 1, 4, tension=A).close())
     mass = (Shape("mass").move(1, 4.5).line(5.5, 4.5).arc((5.5, 8), w, 8, tension=A)
             .line(w, H).line(5, H).line(5, 8).arc((1, 8), 1, 4.5, tension=A).close())
-    foot = (Shape("foot").move(1, 7).line(1, H).line(4, H).line(4, 10)
-            .arc((4, 7), 1, 7, tension=A).close())
-    return w, [stem, arm, mass, foot], []
+    ft = foot(1, 4)
+    return w, [stem, arm, mass, ft], []
 
 
 MIN_CURVE = 2  # chapter 5.6, closed: no curve smaller than 2 cubes
