@@ -33,16 +33,21 @@ def mem_final():
 
 
 def tav():
+    """ת at width 11 (Danny 23.12, 17:13): right stem thin (1) with a hanging
+    foot (notch r2) beside it; slot 1; the left stem widened to the left and
+    1 to the right; its foot curve r2 instead of 3, ending on the foot line."""
     w = W
-    s0, s1, m0 = W - 6, W - 5, W - 4  # thin stem R6..R5, slot R5..R4, mass R4..R0
+    r = 2
+    stem_l, slot, hang = 2, 7, 8  # left stem x2..7, slot x7..8, right part x8..11
+    foot_line = FOOT_TOP + FOOT_R  # same foot line as every other letter
     ink = [
         rect("roof", 0, 0, w, ROOF),
-        rect("stem-left", s0, ROOF, s1, H),
-        foot(s0, s0 - FOOT_R),
-        rect("foot", 0, FOOT_TOP + FOOT_R, s0 - FOOT_R, H),
-        rect("stem-right", m0, ROOF, w, H),
+        rect("stem-left", stem_l, ROOF, slot, H),
+        Shape("foot").move(stem_l, foot_line - r).line(stem_l, H).line(0, H).line(0, foot_line)
+        .arc((0, foot_line - r), r, foot_line - r, tension=A).close(),
+        rect("stem-right", hang, ROOF, w, H),
     ]
-    cuts = [Shape("crotch").move(m0, ROOF).line(m0 + 2, ROOF).arc((m0, ROOF), m0, ROOF + 2, tension=A).close()]
+    cuts = [Shape("crotch").move(hang, ROOF).line(hang + r, ROOF).arc((hang, ROOF), hang, ROOF + r, tension=A).close()]
     return w, ink, cuts
 
 

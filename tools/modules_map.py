@@ -146,7 +146,7 @@ def main():
             d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v06.png")
+    sheet.save(ROOT / "proofs/modules-v07.png")
     print("wrote", sheet.size)
 
 
