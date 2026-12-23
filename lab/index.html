@@ -136,7 +136,7 @@ textarea.show{display:block}
       <div style="display:flex;gap:8px;align-items:center">
         <input class="name" id="lname" aria-label="שם האות">
         <div class="stepper" aria-label="רוחב"><button id="wMinus" aria-label="צר יותר">−</button><input id="lw" type="number" step="0.5" aria-label="רוחב בקוביות"><button id="wPlus" aria-label="רחב יותר">+</button></div>
-        <span class="empty">קוביות רוחב</span>
+        <span class="empty" id="wHint">קוביות רוחב</span>
       </div>
     </section>
     <section class="sec" id="sksec"></section>
@@ -179,9 +179,9 @@ const START=[
  {n:'ח',w:11,p:[R(0,0,11,2,'roof'),R(0,2,7,13),R(10,2,1,13),FC(0,2,3,'br'),FA(7,2,3,'br')]},
  {n:'ם',w:11,p:[R(0,0,11,2,'roof'),R(0,2,7,13),R(7,8,3,7,'fill'),R(10,2,1,13),FC(0,2,3,'br'),FA(7,2,3,'br')]},
  {n:'ו',w:3,p:[R(0,0,3,2,'roof'),R(0,2,2,13,'foot'),R(2,2,1,13),DC(0,2,2,'br')]},
- {n:'ת',w:11,p:[R(0,0,11,2,'roof'),R(3,2,1,13),R(0,7,3,8,'foot'),DC(0,7,3,'br'),R(5,2,2,13,'foot'),R(7,2,4,13),DC(5,2,2,'br')]},
+ {n:'ת',w:12,p:[R(0,0,12,2,'roof'),R(3,2,1,13),R(0,7,3,8,'foot'),DC(0,7,3,'br'),R(5,2,2,13,'foot'),R(7,2,5,13),DC(5,2,2,'br')]},
  {n:'ד',w:11,p:[R(0,0,11,2,'roof'),R(6,2,2,13,'foot'),R(8,2,1,13),DC(6,2,2,'br')]},
- {n:'כ',w:11,p:[R(0,0,11,2,'roof'),R(0,8,10,7),R(10,2,1,13),FA(10,8,3,'tl'),FC(11,15,3,'tl')]},
+ {n:'כ',w:10,p:[R(0,0,10,2,'roof'),R(0,8,9,7),R(9,2,1,13),FA(9,8,3,'tl'),FC(10,15,3,'tl')]},
  {n:'מ',w:11,p:[R(0,0,11,2,'roof'),R(0,2,7,13),R(10,2,1,13),FC(0,2,3,'br'),FA(7,2,3,'br'),R(8,8,2,7,'foot'),DC(8,8,2,'br')]},
  {n:'ג',w:7,p:[R(2,0,5,2,'roof'),R(6,2,1,13),R(0,5,5,10),FC(0,5,5,'br',3)]},
  {n:'נ',w:6,p:[R(0,0,6,2,'roof'),R(0,8,5,7),R(5,2,1,13),FA(5,8,3,'tl'),FC(6,15,3,'tl')]},
@@ -192,11 +192,16 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const hot=window.claude?.hot;
 if(hot?.data?.letters)S=hot.data;
-if(!S||!Array.isArray(S.letters))S={letters:clone(START),cur:0,v:3};
+if(!S||!Array.isArray(S.letters))S={letters:clone(START),cur:0,v:4};
 // v2 (23.12): נ is a narrow כ. Replace the old starting נ only if it was never edited.
 if((S.v|0)<2){const OLD='[{"t":"rect","mode":"add","role":"roof","x":0,"y":0,"w":6,"h":2},{"t":"rect","mode":"add","role":"stem","x":0,"y":2,"w":4,"h":13},{"t":"rect","mode":"add","role":"stem","x":5,"y":2,"w":1,"h":13},{"t":"fillet","mode":"cut","role":"stem","x":0,"y":2,"rx":3,"ry":3,"q":"br"}]';S.letters.forEach((l,i)=>{if(l.n==='נ'&&JSON.stringify(l.p)===OLD&&l.w===6)S.letters[i]=clone(START.find(x=>x.n==='נ'))});S.v=2}
 // v3 (23.12): ג was drawn wrong (נ and ג were swapped). Same rule: replace only if never edited.
 if((S.v|0)<3){const OLD='[{"t":"rect","mode":"add","role":"roof","x":1,"y":0,"w":6,"h":2},{"t":"rect","mode":"add","role":"stem","x":4,"y":2,"w":3,"h":13},{"t":"rect","mode":"add","role":"foot","x":1,"y":7,"w":3,"h":8},{"t":"disc","mode":"cut","role":"stem","x":1,"y":7,"rx":3,"ry":3,"q":"br"}]';S.letters.forEach((l,i)=>{if(l.n==='ג'&&JSON.stringify(l.p)===OLD)S.letters[i]=clone(START.find(x=>x.n==='ג'))});S.v=3}
+
+// v4 (23.12): width families from the research. ת 11→12 and כ 11→10; only the stems change.
+// Same rule: replace only if never edited.
+if((S.v|0)<4){const OLD={'ת':{n:'ת',w:11,p:[R(0,0,11,2,'roof'),R(3,2,1,13),R(0,7,3,8,'foot'),DC(0,7,3,'br'),R(5,2,2,13,'foot'),R(7,2,4,13),DC(5,2,2,'br')]},'כ':{n:'כ',w:11,p:[R(0,0,11,2,'roof'),R(0,8,10,7),R(10,2,1,13),FA(10,8,3,'tl'),FC(11,15,3,'tl')]}};
+  S.letters.forEach((l,i)=>{const o=OLD[l.n];if(o&&l.w===o.w&&JSON.stringify(l.p)===JSON.stringify(o.p))S.letters[i]=clone(START.find(x=>x.n===l.n))});S.v=4}
 
 let sel=-1,grid=true,skMode='off',skOp=0.5,black=false,spaceDown=false,past=[],future=[];
 const $=id=>document.getElementById(id);
@@ -351,6 +356,7 @@ function draw(){
   drawCanvas();
   if(document.activeElement?.id!=='lname')$('lname').value=l.n;
   if(document.activeElement?.id!=='lw')$('lw').value=l.w;
+  {const f=FAM[l.n.replace('׳','')];$('wHint').innerHTML=f?`קוביות · מומלץ <b style="color:${f===l.w?'inherit':'var(--corner)'}">${f}</b>`:'קוביות רוחב'}
   $('layers').innerHTML=l.p.map((p,i)=>({p,i})).reverse().map(({p,i})=>{const [k,name]=kindOf(p);return`<li data-i="${i}" class="${i===sel?'on':''}"><span class="sw">${ICON[k]||''}</span>${esc(name)}<span class="dim">${dim(p)}</span></li>`}).join('');
   inspector();skPanel();
   $('warn').innerHTML=warnings(l).map(w=>`<li>${esc(w)}</li>`).join('');
@@ -375,12 +381,13 @@ $('sksec').addEventListener('input',e=>{if(e.target.id==='skOp'){skOp=+e.target.
 $('sksec').addEventListener('click',e=>{const l=L();if(e.target.id==='skDrop'){commit();delete own()[l.n];draw()}if(e.target.id==='skFitBtn'){commit();const o=own()[l.n];if(o){delete o.x;delete o.y;delete o.s}draw()}});
 $('gridBtn').onclick=()=>{grid=!grid;draw()};
 $('lname').onchange=e=>{commit();L().n=e.target.value.trim()||'?';draw()};
+const FAM={'ש':14,'ת':12,'ט':11,'ס':11,'מ':11,'א':11,'ם':11,'ח':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'ד':11,'צ':10,'ף':10,'ץ':10,'כ':10,'ל':9,'ר':9,'ך':9,'ג':7,'ז':6,'נ':6,'י':3,'ן':3,'ו':3};
 const setW=v=>{if(v>0){commit();L().w=num(v);draw()}};
 $('lw').onchange=e=>setW(+e.target.value);
 $('wMinus').onclick=()=>setW(L().w-1);$('wPlus').onclick=()=>setW(L().w+1);
 $('dup').onclick=()=>{commit();const c=clone(L());c.n+='׳';S.letters.splice(S.cur+1,0,c);S.cur++;sel=-1;draw()};
 $('dell').onclick=()=>{if(S.letters.length<2)return;commit();S.letters.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);sel=-1;draw()};
-$('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:3};sel=-1;draw()};
+$('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:4};sel=-1;draw()};
 $('copy').onclick=async()=>{const t=JSON.stringify(S.letters);$('json').value=t;try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק ✓'}catch(e){$('json').classList.add('show');$('json').select();$('copy').textContent='העתקה ידנית מהתיבה'}setTimeout(()=>$('copy').textContent='העתקת כל האותיות',1800)};
 $('loadT').onclick=()=>{const ta=$('json');if(!ta.classList.contains('show')||!ta.value.trim()){ta.classList.add('show');ta.value='';ta.focus();return}try{const v=JSON.parse(ta.value);if(!Array.isArray(v)||!v.every(x=>x&&Array.isArray(x.p)))throw 0;commit();S={letters:v,cur:0,v:3};sel=-1;ta.classList.remove('show');draw()}catch(e){$('loadT').textContent='לא תקין';setTimeout(()=>$('loadT').textContent='טעינה',1800)}};
 $('text').oninput=drawLine;
