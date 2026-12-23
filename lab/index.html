@@ -106,6 +106,8 @@ textarea.show{display:block}
 .swrow>span{color:var(--ink)}.swrow .seg button{font-weight:500}.dim .olrow:not(.swrow){opacity:.4}
 /* text preview */
 .preview{grid-column:1/-1;border-top:1px solid var(--line);background:var(--paper);display:flex;align-items:center;gap:14px;padding:0 16px}
+.pick{display:flex;flex-direction:column;gap:6px;flex:none;width:190px}.preview .pick>*{width:100%}
+select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--paper);color:var(--ink);font:500 13px Heebo,"Segoe UI",Arial,sans-serif;cursor:pointer}
 .preview input{width:180px;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--chrome);font-size:14px;flex:none}
 #line{height:70px;flex:1;display:block}
 .toBig,.toLab{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:var(--chrome);font-size:13px;font-weight:500}
@@ -118,7 +120,7 @@ textarea.show{display:block}
 .bf.rng input{width:110px;accent-color:var(--ink);height:28px;margin:0}
 .bf.txt{flex:1 1 380px}
 .bf.txt input{flex:1;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--paper);font-size:14px}
-.bf.txt input:disabled{opacity:.45}
+.bf.txt select{flex:none}
 .toLab{margin-inline-start:auto}
 .bigstage{flex:1;padding:36px 32px 56px}
 .bigstage svg{display:block;width:100%}.bigstage g[data-t]{cursor:pointer}
@@ -142,7 +144,7 @@ textarea.show{display:block}
   .seg button{min-height:36px;padding-inline:14px;font-size:13px}
   .links{gap:8px}.links button,.links label{min-height:44px;padding:0 14px!important;background:var(--chrome);border-radius:8px;font-size:14px!important;color:var(--ink)!important;display:inline-flex;align-items:center}
   .ib{width:44px;height:44px}
-  .preview input,textarea{font-size:16px}
+  .preview input,textarea,select{font-size:16px}select{height:44px}
 }
 @media(max-height:500px){.app{grid-template-rows:56px minmax(0,1fr) 52px}#line{height:40px}}
 /* phone: canvas on top, one sheet below it, tabs at the thumb */
@@ -168,12 +170,12 @@ textarea.show{display:block}
   .app[data-tab=letter] .letter+.letter,.app[data-tab=letter] #linksec{padding-top:0}
   .preview,.app[data-tab=word] .panel,.app[data-tab=""] .panel{display:none}
   .app[data-tab=word] .preview{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:14px}
-  .preview input{width:100%;height:44px}#line{width:100%;height:96px;flex:none;order:-1}
-  .app[data-tab=word] .preview{gap:10px}.toBig{align-self:stretch;justify-content:center}.toBig svg{display:none}
+  .preview input{width:100%;height:44px}#line{width:100%;height:60px;flex:none;order:-1}.pick{width:100%}
+  .app[data-tab=word] .preview{gap:8px;padding:10px 14px}.toBig{align-self:stretch;justify-content:center}.toBig svg{display:none}
   .big{display:none;position:fixed;inset:0;z-index:20;border:0}.big.open{display:flex}
   .bigstage{order:-1;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(20px + env(safe-area-inset-top)) 14px 20px;min-height:0}
   .bigbar{position:static;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;border:0;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
-  .bf{justify-content:space-between;flex:none!important}.bf.txt{flex-direction:column;align-items:stretch}.bf.txt .seg button{flex:1}.bf.txt input{flex:none}
+  .bf{justify-content:space-between;flex:none!important}.bf.txt{flex-direction:column;align-items:stretch}.bf.txt input{flex:none}
   .bf>span{font-size:14px}.bf.rng>span{width:112px;flex:none}.bf.rng input{flex:1}.toLab{order:-1;margin:0;justify-content:center;flex:none;background:var(--ink);color:#fff}
   #addsec #adds{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
   #addsec .tool{width:auto;height:94px;background:var(--chrome);border-radius:10px;align-content:center;gap:4px;padding:4px}
@@ -265,7 +267,7 @@ textarea.show{display:block}
   </aside>
 
   <footer class="preview">
-    <input id="text" autocomplete="off" value="מנגו סח תם אדכ" aria-label="טקסט לתצוגה">
+    <div class="pick"><select data-set aria-label="איזה טקסט להציג"></select><input id="text" autocomplete="off" aria-label="טקסט לתצוגה"></div>
     <svg id="line" aria-label="תצוגת מילה"></svg>
     <button class="toBig" id="toBig" aria-label="לתצוגה הגדולה">בגדול <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M5 11l5 5 5-5"/></svg></button>
   </footer>
@@ -273,7 +275,7 @@ textarea.show{display:block}
 </div>
 <section class="big" id="big" aria-label="תצוגה מקדימה גדולה">
   <div class="bigbar">
-    <div class="bf txt"><div class="seg" id="srcSeg" role="group" aria-label="מה מציגים"><button data-src="text">הטקסט שלי</button><button data-src="all">כל האותיות</button></div><input id="bigText" autocomplete="off" aria-label="טקסט לתצוגה הגדולה"></div>
+    <div class="bf txt"><select data-set aria-label="איזה טקסט להציג"></select><input id="bigText" autocomplete="off" aria-label="טקסט לתצוגה הגדולה"></div>
     <label class="bf rng"><span>גודל</span><input type="range" id="bigSize" autocomplete="off" min="4" max="44" step="1"></label>
     <label class="bf rng"><span>מרווח <output id="bigGapV"></output></span><input type="range" id="bigGap" autocomplete="off" min="0" max="5" step="0.5"></label>
     <div class="bf"><span>תצוגה</span><div class="seg" id="bigView" role="group" aria-label="תצוגה"><button data-bv="black">שחור</button><button data-bv="parts">חלקים</button></div></div>
@@ -578,34 +580,46 @@ const guide=(k,x,w)=>`<path d="M${x} ${LINES[k][1]()}h${w}" stroke="${css(LINES[
 // Lays letters out from the right and returns the row's width in cubes and its drawing
 function setLine(ls,gap,colored){
   let x=0,o='';const items=[];
-  ls.forEach(l=>{if(l===' '){x+=5;return}const w=l?l.w:6;items.push([l,w,x]);x+=w+gap});
+  ls.forEach(l=>{if(l===' '){x+=5;return}const w=l.p?l.w:FAM[l]||6;items.push([l,w,x]);x+=w+gap});
   const total=Math.max(x-gap,1);
-  items.forEach(([l,w,x])=>{const X=total-x-w;o+=l?`<g transform="translate(${X} 0)" data-t="${S.letters.indexOf(l)}">${ink(l,colored)}</g>`:`<rect x="${X}" y="0" width="${w}" height="${H}" fill="none" stroke="#d5d5d2" stroke-width="0.15" stroke-dasharray="0.6 0.4"/>`});
-  if(lines==='own')items.forEach(([l,w,x])=>{const k=l&&lineOf(l);if(k)o+=guide(k,total-x-w-gap/2,w+gap)});
+  items.forEach(([l,w,x])=>{const X=total-x-w;o+=l.p?`<g transform="translate(${X} 0)" data-t="${S.letters.indexOf(l)}">${ink(l,colored)}</g>`:`<rect x="${X}" y="0" width="${w}" height="${H}" fill="none" stroke="#d5d5d2" stroke-width="0.15" stroke-dasharray="0.6 0.4"/><text x="${X+w/2}" y="${H/2+1.6}" font-size="5" text-anchor="middle" fill="#b9b9b5">${esc(l)}</text>`});
+  if(lines==='own')items.forEach(([l,w,x])=>{const k=l.p&&lineOf(l);if(k)o+=guide(k,total-x-w-gap/2,w+gap)});
   return{total,o};
 }
-const spell=t=>[...t].map(ch=>ch===' '?' ':S.letters.find(q=>q.n===ch)||null);
+// Texts for the previews. The first two are worked out from the letters, so a new letter joins by itself.
+const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת';
+const drawn=()=>[...ABC].filter(c=>S.letters.some(l=>l.n===c));
+const SETS_T=[
+  ['ours','האותיות שעיצבנו',()=>drawn().join('')],
+  ['lines','האותיות לפי קווי עזר',()=>{const k=c=>['up','mid','low',null].indexOf(lineOf(S.letters.find(l=>l.n===c)));return drawn().sort((a,b)=>k(a)-k(b)).join('')}],
+  ['have','משפט רק מהאותיות שיש',()=>'סוחר נחמד מוכר מנגו אדום תמורת סוכר'],
+  ['abc','אלפבית מלא',()=>'אבגדהוזחטיכלמנסעפצקרשת ךםןףץ'],
+  ['dag','דג סקרן',()=>'דג סקרן שט בים מאוכזב ולפתע מצא חברה'],
+  ['atalef','עטלף אבק',()=>'עטלף אבק נס דרך מזגן שהתפוצץ כי חם'],
+  ['adam','כל בני האדם',()=>'כל בני האדם נולדו בני חורין ושווים בערכם ובזכויותיהם'],
+  ['free','טקסט חופשי',()=>big.text],
+];
+const curText=()=>SETS_T.find(t=>t[0]===big.set)[2]();
+const spell=t=>[...t].map(ch=>ch===' '?' ':S.letters.find(q=>q.n===ch)||ch);
 function drawLine(){
-  const svg=$('line'),r=setLine(spell($('text').value),1.5+2*olW(),false);
+  const svg=$('line'),r=setLine(spell(curText()),1.5+2*olW(),false);
   if(lines==='all')for(const k in LINES)r.o+=guide(k,-1,r.total+2);
   svg.setAttribute('viewBox',`-1 -1 ${r.total+2} ${H+2}`);svg.setAttribute('preserveAspectRatio','xMaxYMid meet');svg.innerHTML=r.o;
   drawBig();
 }
 // The large preview: same text and lines as the lab, broken into rows that fill the width
 const BIGKEY=KEY+'-big';
-let big={src:'text',size:PHONE.matches?8:16,gap:2,view:'black',text:null};
+let big={set:'ours',size:PHONE.matches?8:16,gap:2,view:'black',text:''};
 try{const v=JSON.parse(localStorage.getItem(BIGKEY))||{};
-  if(['text','all'].includes(v.src))big.src=v.src;if(['black','parts'].includes(v.view))big.view=v.view;
+  if(SETS_T.some(t=>t[0]===v.set))big.set=v.set;if(['black','parts'].includes(v.view))big.view=v.view;
   if(v.size>=4&&v.size<=44)big.size=v.size;if(v.gap>=0&&v.gap<=5)big.gap=v.gap;if(typeof v.text==='string')big.text=v.text.slice(0,2000)}catch(e){}
-if(big.text!==null)$('text').value=big.text;
 const saveBig=()=>{try{localStorage.setItem(BIGKEY,JSON.stringify(big))}catch(e){}};
 function drawBig(){
   const st=$('bigStage'),cs=getComputedStyle(st),W=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   if(!(W>0))return; // closed on the phone
   const gap=big.gap+2*olW(),max=W/big.size-2;
-  const words=big.src==='all'?['up','mid','low',null].flatMap(k=>S.letters.filter(l=>l.n!=='?'&&lineOf(l)===k)).map(l=>[l]):$('text').value.split(' ').filter(Boolean).map(spell);
-  const space=big.src==='all'?0:5,rows=[[]];let x=0;
-  const wide=w=>w.reduce((s,l)=>s+(l?l.w:6)+gap,0)-gap;
+  const words=curText().split(' ').filter(Boolean).map(spell),space=5,rows=[[]];let x=0;
+  const wide=w=>w.reduce((s,l)=>s+(l.p?l.w:FAM[l]||6)+gap,0)-gap;
   for(const word of words){
     // A word wider than the row breaks between letters
     const bits=wide(word)>max?word.map(l=>[l]):[word];
@@ -639,12 +653,12 @@ function draw(){
 }
 function olPanel(){
   const on=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>{const y=b.dataset[k]===v;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
-  on('ln',lines);on('ol',olW()?'1':'0');on('src',big.src);on('bv',big.view);$('olBox').classList.toggle('dim',!olW());
-  const put=(q,v,k='textContent')=>document.querySelectorAll(q).forEach(e=>{if(k!=='value'||+e.value!==v)e[k]=v});
+  on('ln',lines);on('ol',olW()?'1':'0');on('bv',big.view);$('olBox').classList.toggle('dim',!olW());
+  const put=(q,v,k='textContent')=>document.querySelectorAll(q).forEach(e=>{if(k!=='value'||e.value!==String(v))e[k]=v});
   put('#ol,[data-olr]',OL.v,'value');put('#olv',`${OL.v} קוביה`);put('[data-olv]',olW());
   put('#gl,[data-gl]',GL().v,'value');put('#glv',`שורה ${GL().v}`);put('[data-glv]',GL().v);
   put('#bigSize',big.size,'value');put('#bigGap',big.gap,'value');$('bigGapV').textContent=big.gap;
-  $('bigText').disabled=big.src==='all';if($('bigText').value!==$('text').value)$('bigText').value=$('text').value;
+  put('[data-set]',big.set,'value');const t=curText();for(const id of['text','bigText'])if($(id).value!==t)$(id).value=t;
 }
 // events
 const setOL=(v,off=false)=>{v=num(Math.min(OMAX,Math.max(0,v)));if(v===OL.v&&off===OL.off)return;OL={v,at:Date.now(),off};try{localStorage.setItem(OKEY,JSON.stringify(OL))}catch(e){}draw();pushSet('outline')};
@@ -654,7 +668,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;const d=b.dataset;
   if(d.ol)setOL(d.ol==='1'&&!OL.v?0.2:OL.v,d.ol==='0');
   else if(d.ln){lines=d.ln;try{localStorage.setItem(LKEY,lines)}catch(e){}draw()}
-  else if(d.src||d.bv){if(d.src)big.src=d.src;else big.view=d.bv;saveBig();olPanel();drawBig()}
+  else if(d.bv){big.view=d.bv;saveBig();olPanel();drawBig()}
 });
 document.querySelector('[data-olr]').oninput=e=>setOL(+e.target.value);document.querySelector('[data-gl]').oninput=e=>setGL(+e.target.value);
 $('bigSize').oninput=e=>{big.size=+e.target.value;saveBig();drawBig()};
@@ -714,8 +728,11 @@ $('dell').onclick=()=>{if(S.letters.length<2)return;commit();S.letters.splice(S.
 $('reset').onclick=()=>{commit();S={letters:clone(START),cur:0,v:4,sk:S.sk,gl:S.gl};sel=-1;draw()};
 $('copy').onclick=async()=>{const t=JSON.stringify(S.letters);$('json').value=t;try{await navigator.clipboard.writeText(t);$('copy').textContent='הועתק ✓'}catch(e){$('json').classList.add('show');$('json').select();$('copy').textContent='העתקה ידנית מהתיבה'}setTimeout(()=>$('copy').textContent='העתקת כל האותיות',1800)};
 $('loadT').onclick=()=>{const ta=$('json');if(!ta.classList.contains('show')||!ta.value.trim()){ta.classList.add('show');ta.value='';ta.focus();return}try{const v=JSON.parse(ta.value);const ls=Array.isArray(v)?v.map(cleanLetter):[];if(!ls.length||ls.some(x=>!x))throw 0;commit();S={letters:ls,cur:0,v:4,sk:S.sk,gl:S.gl};sel=-1;ta.classList.remove('show');draw()}catch(e){$('loadT').textContent='לא תקין';setTimeout(()=>$('loadT').textContent='טעינה',1800)}};
-const setText=v=>{big.text=v;saveBig();for(const id of['text','bigText'])if($(id).value!==v)$(id).value=v;drawLine()};
-$('text').oninput=$('bigText').oninput=e=>setText(e.target.value);
+document.querySelectorAll('[data-set]').forEach(e=>{
+  e.innerHTML=SETS_T.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+  e.onchange=()=>{if(e.value==='free'&&!big.text)big.text=curText();big.set=e.value;saveBig();olPanel();drawLine();if(big.set==='free')(e.closest('.big')?$('bigText'):$('text')).focus()}});
+// Typing over any of the texts makes it a free text
+$('text').oninput=$('bigText').oninput=e=>{big.set='free';big.text=e.target.value.slice(0,2000);saveBig();olPanel();drawLine()};
 $('insp').addEventListener('change',e=>{
   const p=L().p[sel],k=e.target.dataset?.k;if(!p||!k)return;commit();
   const v=num(e.target.value);if(k==='r'){p.rx=p.ry=Math.max(0.5,v)}else p[k]=(k==='w'||k==='h'||k==='rx'||k==='ry')?Math.max(0.5,v):v;draw();
