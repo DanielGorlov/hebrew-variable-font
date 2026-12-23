@@ -46,15 +46,8 @@ def panel(title, fn, m, s=34, margin=1):
         mk = np.array(fill_mask(to_skpath(p, m), m, s, ox, oy, (W, H)).convert("L")) > 127
         role = pm.role_of(p.name)
         if role in ("stem", "mass"):
-            if w < 5:
-                cls[mk] = 2
-                continue
-            r = w - xs  # distance from the right edge
-            stem = np.zeros(W, bool)
-            for a, b in STEM_COLS:
-                stem |= (r > a) & (r <= b)
-            cls[mk & stem[None, :]] = 2
-            cls[mk & ~stem[None, :]] = 3
+            cls[mk] = 2  # stem by default; fills are found below
+            continue
         else:
             cls[mk] = {"roof": 1, "foot": 4, "arm": 6}[role]
     cls[(ys < ROOF)[:, None] & (cls > 0)] = 1
@@ -63,6 +56,17 @@ def panel(title, fn, m, s=34, margin=1):
         cls[box & (cls > 0) & (cls != 1)] = 5
     for c in cuts:
         cls[np.array(fill_mask(to_skpath(c, m), m, s, ox, oy, (W, H)).convert("L")) > 127] = 0
+    # Fill (השלמה): stem ink in a cube column that is a slot or counter
+    # somewhere, i.e. holds white with ink on both sides in the same row.
+    ink_any = cls > 0
+    left_ink = np.maximum.accumulate(ink_any, axis=1)
+    right_ink = np.maximum.accumulate(ink_any[:, ::-1], axis=1)[:, ::-1]
+    inner = ~ink_any & left_ink & right_ink & (ys > ROOF + 2)[:, None]  # below a notch under the roof
+    for c in range(int(w)):
+        x0, x1 = int(ox + c * s + 2), int(ox + (c + 1) * s - 2)
+        if inner[:, x0:x1].all(axis=1).any():
+            col = cls[:, int(ox + c * s):int(ox + (c + 1) * s)]
+            col[col == 2] = 3
     rgb = np.full((H, W, 3), 255, np.uint8)
     for k, col in COLORS.items():
         rgb[cls == k] = col
@@ -97,7 +101,7 @@ def main():
         d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v01.png")
+    sheet.save(ROOT / "proofs/modules-v02.png")
     print("wrote", sheet.size)
 
 
