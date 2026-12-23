@@ -23,6 +23,17 @@ COLORS = {1: (70, 120, 220), 2: (60, 160, 90), 3: (245, 200, 70), 4: (150, 90, 2
 NAMES = {1: "גג", 2: "גזע", 3: "השלמה", 4: "כף רגל", 6: "זרוע", 5: "פינה"}
 
 
+def dashed(d, a, b, dash=8, gap=6):
+    (x0, y0), (x1, y1) = a, b
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    t = 0
+    while t < n:
+        e = min(t + dash, n)
+        d.line([(x0 + (x1 - x0) * t / n, y0 + (y1 - y0) * t / n),
+                (x0 + (x1 - x0) * e / n, y0 + (y1 - y0) * e / n)], fill=COLORS[5], width=3)
+        t += dash + gap
+
+
 def arc_boxes(shapes):
     boxes = []
     for sh in shapes:
@@ -86,6 +97,14 @@ def panel(title, fn, m, s=34, margin=1):
             pts.append((ox + s * (a * p0[0] + b * c1[0] + c * c2[0] + e * p3[0]),
                         oy + s * (a * p0[1] + b * c1[1] + c * c2[1] + e * p3[1])))
         d.line(pts, fill=COLORS[5], width=5, joint="curve")
+        # the corner piece's straight sides run inside the ink: dashed
+        cx, cy = (p0[0] + p3[0]) / 2, (p0[1] + p3[1]) / 2
+        for q in ((p0[0], p3[1]), (p3[0], p0[1])):
+            tx, ty = q[0] + 0.15 * (cx - q[0]), q[1] + 0.15 * (cy - q[1])
+            if cls[int(oy + ty * s), int(ox + tx * s)] == 0:
+                continue
+            for e in (p0, p3):
+                dashed(d, (ox + e[0] * s, oy + e[1] * s), (ox + q[0] * s, oy + q[1] * s))
     out = Image.new("RGB", (W, H + 70), "white")
     ImageDraw.Draw(out).text((W / 2, 34), title, font=pm.TITLE, fill="black", anchor="mm")
     out.paste(img, (0, 70))
@@ -112,7 +131,7 @@ def main():
             d.rectangle([x - 22, Hh + 14, x, Hh + 36], fill=COLORS[k])
         d.text((x - 30, Hh + 25), NAMES[k], font=pm.FONT, fill=(40, 40, 40), anchor="rm")
         x -= d.textlength(NAMES[k], font=pm.FONT) + 80
-    sheet.save(ROOT / "proofs/modules-v03.png")
+    sheet.save(ROOT / "proofs/modules-v04.png")
     print("wrote", sheet.size)
 
 
