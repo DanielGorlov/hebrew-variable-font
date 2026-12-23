@@ -135,7 +135,7 @@ const START=[
  {n:'כ',w:11,p:[R(0,0,11,2,'roof'),R(0,8,10,7),R(10,2,1,13),FA(10,8,3,'tl'),FC(11,15,3,'tl')]},
  {n:'מ',w:11,p:[R(0,0,11,2,'roof'),R(0,2,7,13),R(10,2,1,13),FC(0,2,3,'br'),FA(7,2,3,'br'),R(8,8,2,7,'foot'),DC(8,8,2,'br')]},
  {n:'ג',w:7,p:[R(1,0,6,2,'roof'),R(4,2,3,13),R(1,7,3,8,'foot'),DC(1,7,3,'br')]},
- {n:'נ',w:6,p:[R(0,0,6,2,'roof'),R(0,2,4,13),R(5,2,1,13),FC(0,2,3,'br')]},
+ {n:'נ',w:6,p:[R(0,0,6,2,'roof'),R(0,8,5,7),R(5,2,1,13),FA(5,8,3,'tl'),FC(6,15,3,'tl')]},
 ];
 const KEY='hebfont-lab-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -143,7 +143,9 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const hot=window.claude?.hot;
 if(hot?.data?.letters)S=hot.data;
-if(!S||!Array.isArray(S.letters))S={letters:clone(START),cur:0};
+if(!S||!Array.isArray(S.letters))S={letters:clone(START),cur:0,v:2};
+// v2 (23.12): נ is a narrow כ. Replace the old starting נ only if it was never edited.
+if((S.v|0)<2){const OLD='[{"t":"rect","mode":"add","role":"roof","x":0,"y":0,"w":6,"h":2},{"t":"rect","mode":"add","role":"stem","x":0,"y":2,"w":4,"h":13},{"t":"rect","mode":"add","role":"stem","x":5,"y":2,"w":1,"h":13},{"t":"fillet","mode":"cut","role":"stem","x":0,"y":2,"rx":3,"ry":3,"q":"br"}]';S.letters.forEach((l,i)=>{if(l.n==='נ'&&JSON.stringify(l.p)===OLD&&l.w===6)S.letters[i]=clone(START.find(x=>x.n==='נ'))});S.v=2}
 let sel=-1,dots=true,past=[],future=[];
 const $=id=>document.getElementById(id);
 const L=()=>S.letters[S.cur];
