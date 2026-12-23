@@ -135,7 +135,22 @@ MIN_CURVE = 2  # chapter 5.6, closed: no curve smaller than 2 cubes
 INNER_R = 3  # inner counter curve when there is room for it
 
 
-def het_param(left, white, right, r_in=INNER_R, t_in=A):
+def inner_radius(stem, white):
+    """Radius of the inner counter curve next to a stem of width `stem`.
+
+    0 (square corner) when the counter has no room for a MIN_CURVE curve.
+    When the stem is thinner than the shoulder radius, the stroke bends
+    around both the shoulder (outside) and this curve (inside); a big inner
+    curve would pinch it, so the smaller radius is used (Danny, 23.12,
+    on page-8 variant 3). Otherwise INNER_R.
+    """
+    if white < MIN_CURVE:
+        return 0
+    r = MIN_CURVE if stem < SHOULDER_R else INNER_R
+    return min(r, white)
+
+
+def het_param(left, white, right, r_in=None, t_in=A):
     """ח as one recipe driven by weight and balance (notebook page 8).
 
     Weight = how much white is inside the letter (`white`, the counter
@@ -151,7 +166,7 @@ def het_param(left, white, right, r_in=INNER_R, t_in=A):
         shoulder_stem("stem-left", left, H),
         rect("stem-right", w - right, ROOF, w, H),
     ]
-    r = min(r_in, white)
+    r = inner_radius(left, white) if r_in is None else r_in
     x0, x1 = left, left + white
     if r >= MIN_CURVE:
         # ink that the curve carves the counter's rounded corner out of
