@@ -30,7 +30,7 @@ def arc_boxes(shapes):
         for seg in sh.segments:
             p = seg[-1]
             if seg[0] == "C":
-                boxes.append((min(cur[0], p[0]), min(cur[1], p[1]), max(cur[0], p[0]), max(cur[1], p[1])))
+                boxes.append((cur, seg[1], seg[2], p))
             cur = p
     return boxes
 
@@ -78,8 +78,14 @@ def panel(title, fn, m, s=34, margin=1):
     rgb[edge] = 255
     img = Image.fromarray(rgb)
     d = ImageDraw.Draw(img)
-    for x0, y0, x1, y1 in boxes:
-        d.rectangle([ox + x0 * s, oy + y0 * s, ox + x1 * s, oy + y1 * s], outline=COLORS[5], width=4)
+    for p0, c1, c2, p3 in boxes:  # trace each curve itself
+        pts = []
+        for i in range(41):
+            t = i / 40
+            a, b, c, e = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t ** 2, t ** 3
+            pts.append((ox + s * (a * p0[0] + b * c1[0] + c * c2[0] + e * p3[0]),
+                        oy + s * (a * p0[1] + b * c1[1] + c * c2[1] + e * p3[1])))
+        d.line(pts, fill=COLORS[5], width=5, joint="curve")
     out = Image.new("RGB", (W, H + 70), "white")
     ImageDraw.Draw(out).text((W / 2, 34), title, font=pm.TITLE, fill="black", anchor="mm")
     out.paste(img, (0, 70))
