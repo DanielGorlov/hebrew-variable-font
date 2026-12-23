@@ -232,6 +232,12 @@ function inspector(){
   <div class="row" style="margin-top:6px"><button id="up">למעלה</button><button id="down">למטה</button><button id="pdup">שכפול</button><button id="pdel">מחיקה</button></div>`;
   $('insp').innerHTML=o;
 }
+function drawViews(){
+  const l=L();
+  $('edit').outerHTML=svgFor(l,'edit',{dots,sel,attr:' id="edit" aria-label="עריכת חלקים"'});
+  $('black').outerHTML=svgFor(l,'black',{attr:' id="black" aria-label="תוצאה בשחור"'});
+  bindStage();
+}
 function draw(){
   const l=L();
   if(sel>=l.p.length)sel=-1;
@@ -293,7 +299,8 @@ addEventListener('keydown',e=>{
 const snap=v=>Math.round(v*2)/2;
 function bindStage(){
   const svg=$('edit');
-  const pt=e=>{const m=svg.getScreenCTM().inverse();const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]};
+  const pt=e=>{const m=$('edit').getScreenCTM().inverse();// the svg is redrawn while dragging: always measure the live one
+const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]};
   svg.onpointerdown=e=>{
     const h=e.target.dataset?.h,i=e.target.dataset?.i;
     if(h===undefined&&i===undefined){sel=-1;draw();return}
@@ -316,9 +323,9 @@ function bindStage(){
         if(lock&&!ev.shiftKey){const r=Math.abs(sx*dx)>=Math.abs(sy*dy)?rx:ry;rx=ry=r}
         p.rx=num(rx);p.ry=num(ry);
       }
-      draw();
+      drawViews();
     };
-    const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);if(!moved){past.pop()}};
+    const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);if(!moved)past.pop();else draw()};
     addEventListener('pointermove',move);addEventListener('pointerup',up);
     e.preventDefault();
   };
