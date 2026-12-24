@@ -66,6 +66,12 @@ function stops(T,L,k){if(L[k])return L[k];const ks=Object.keys(L).map(Number).so
   return bs.map(b=>({b,v:b===0?n0:b===1?n1:mix(b).map((x,j)=>num(x+(1-b)*(n0[j]-e0[j])+b*(n1[j]-e1[j])))}))}
 const shape=(T,L,t,b)=>{const x=1+8*t,k=Math.min(9,Math.floor(x+1e-6)),p=along(stops(T,L,k),b);return x-k<1e-5?p:lerp(p,along(stops(T,L,k+1),b),x-k)};
 
+/* the balances of a weight stand half a cube of stem apart: the one nearest to b, and the same for a weight by its number */
+const snapB=(t,b)=>t<=0?0:to01((8*t+1-half(8*t+1-b*8*t))/(8*t)),ownB=(k,b)=>snapB((k-1)/8,b);
+const onCubes=v=>v.every(x=>Math.abs(2*x-Math.round(2*x))<1e-6);
+/* a weight the way it is kept when it is locked: at balances of its own, on whole and half cubes */
+function kept(T,L,k){if(L[k])return L[k];const st=stops(T,L,k),bs=k<2?st.map(s=>s.b):[...new Set(st.map(s=>ownB(k,s.b)))].sort((p,q)=>p-q);return bs.map(b=>({b,v:neat(T,along(st,b))}))}
+
 const areaOf=l=>Math.abs(l.reduce((s,p,i)=>{const q=l[(i+1)%l.length];return s+p.x*q.y-q.x*p.y},0))/2;
 /* one path for each shape, empty for a shape that is not used here */
 function paths(T,v){const out=[];for(const g of T.rings){out[g.s]??='';const l=nodes(T,v,g),n=l.length;if(n<3||areaOf(l)<1e-6&&!l.some(q=>q.a))continue;
@@ -78,8 +84,8 @@ function paths(T,v){const out=[];for(const g of T.rings){out[g.s]??='';const l=n
   return out}
 
 /* change a shape in the weight and balance on the screen. where = {w: all weights, b: only this balance} */
-const lock=(T,L,k)=>{if(!L[k])L[k]=stops(T,L,k).map(s=>({b:s.b,v:s.v.slice()}))};
-function stopAt(st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=along(st,b).slice();if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
+const lock=(T,L,k)=>{L[k]=kept(T,L,k)};
+function stopAt(T,st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=neat(T,along(st,b));if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
 /* the states a change lands on */
-function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(L[j],b))}}return out}
-function change(T,L,k,b,op,where){for(const s of reached(T,L,k,b,where))s.v=fix(T,op(s.v))}
+function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(T,L[j],ownB(j,b)))}}return out}
+function change(T,L,k,b,op,where){for(const s of reached(T,L,k,b,where)){const v=fix(T,op(s.v));s.v=onCubes(s.v)?neat(T,v):v}}

@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), path = require('path'), assert = req
       const rest = (n, o0, k) => opts(n).flatMap(o => Object.keys(o.L).map(Number).filter(j => o.i !== o0 || j !== k).flatMap(j => [0, .5, 1].map(b => picture(n, o, j, b)))).join();
       while (performance.now() - t0 < ms && bad.length < 4) {
         N++; const n = pick(Object.keys(M)); if (S.n !== n) { S.n = n; S.o = 'font'; } S.sel = null; S.shp = -1; pen = null; S.o = pick(opts()).i; setT(pick([0, 1, 2, 3, 4, 5, 6, 7, 8]) / 8); setB(rnd()); S.allW = rnd() < .15; S.oneB = rnd() < .25; S.on = true;
-        const st = T[n], v = now(), blank = !hasInk(), a = rnd(), i = Math.floor(rnd() * st.N), k = K(), o0 = S.o; let what = '', local = false; const before = S.allW ? '' : rest(n, o0, k), locked = !!opt().L[k];
+        const st = T[n], v = now(), blank = !hasInk(), a = rnd(), i = Math.floor(rnd() * st.N), k = K(), o0 = S.o; let what = '', local = false; /* a point that waits on a slanted line cannot stand on the cubes */ const tilted = v => v.some((_, q) => q < T[n].N && !T[n].arc[q] && Math.abs(X(v, q) - X(v, T[n].p[q])) > 1e-6 && Math.abs(Y(v, q) - Y(v, T[n].p[q])) > 1e-6), kept_ = () => opts(n).flatMap(o => Object.values(o.L).flat()), slant0 = kept_().some(s => tilted(s.v)), offGrid = () => kept_().filter(s => !tilted(s.v)).flatMap(s => s.v).filter(x => Math.abs(2 * x - Math.round(2 * x)) > 1e-6).length, off0 = offGrid(); const before = S.allW ? '' : rest(n, o0, k), locked = !!opt().L[k];
         const seg = () => { const e = [...edgeOf(n, v, -1).e].filter(i => !slanted(st, v, i) && !st.arc[i]); return e.length ? pick(e) : -1; };
         if (a < .2) { what = 'line'; if (!st.arc[i] && !slanted(st, v, i)) { const d = pick([-1, 1]); edit(u => moveEdge(st, u, i, d)); local = true; } }
         else if (a < .27) { what = 'point'; edit(u => movePoint(st, u, i, pick([-1, 0, 1]), 1)); local = true; }
@@ -29,7 +29,9 @@ const { chromium } = require('playwright'), path = require('path'), assert = req
         else if (a < .95) { what = 'undo'; back(past, next); } else if (a < .97) { what = 'redo'; back(next, past); } else if (a < .985) { what = 'copy'; dup(); } else { what = 'remove'; if (S.o.startsWith('u')) drop(); }
         count[what] = (count[what] || 0) + 1; most = Math.max(most, past.length); const l = M[n]; if (!l) { bad.push(['gone', what]); break; }
         // the first ink of an empty letter is meant for all the weights
-        if (local && !S.allW && !blank && before !== rest(n, o0, k)) bad.push(['another weight changed', what, n, o0, k, S.b, locked]);
+        if (local && !S.allW && !blank && before !== rest(n, o0, k)) bad.push(['another weight changed', what, n, o0, k, S.b, locked, slant0]);
+        // whatever he does, all that is kept stands on whole and half cubes
+        if (offGrid() > off0) bad.push(['off the cubes', what, n, o0, k, S.b, offGrid() - off0]);
         if (T[n].N !== mkST(l.w, l.sh, l.q).N) bad.push(['points', what, n]); if (!sound(l)) bad.push(['not sound', what, n]);
         for (const o of l.o) for (let j = 1; j <= 9; j++) { const q = val(n, o, (j - 1) / 8, bAt(j)); if (q.length !== 3 * T[n].N || q.some(x => !Number.isFinite(x)) || /NaN|undefined/.test(paths(T[n], q).join(''))) { bad.push(['broken', what, n, o.i, j]); break; } }
         if (what !== 'lock') for (let j = 1; j < 9; j++) { const u = val(n, opts(n)[0], (j - 1) / 8 + .12499, S.b), w = val(n, opts(n)[0], j / 8, S.b); if (u.some((x, y) => Math.abs(x - w[y]) > .02)) { bad.push(['jump', what, n, j]); break; } }

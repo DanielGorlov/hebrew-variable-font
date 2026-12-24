@@ -26,11 +26,13 @@ function marked(){const s=S.sel,n=S.n;if(!s||!M[n])return[];const st=T[n];if(s.t
   const v=now();if(slanted(st,v,s.i))return[];const k=flat(st,v,s.i)?1:0;return[at(k,v=>v[2*s.i+k],(v,x)=>moveEdge(st,v,s.i,x-v[2*s.i+k]))]}
 
 const mine=o=>{if(o.i==='font'){o.fr??={};if(S.allW){o.from='';o.fr={}}else o.fr[K()]=''}},where=()=>({w:S.allW,b:S.oneB&&K()>1});
+/* the state a change starts from: when only this balance is to change, the way it will be kept */
+const base=()=>{const w=where();return w.b?reached(T[S.n],copy(opt().L),K(),S.b,{b:true})[0].v:now()};
 /* one change, at the weight and balance on the screen, or wider if he asked for it */
 function edit(op,key){stop();onStep();remember(key);const o=opt();change(T[S.n],o.L,K(),S.b,op,where());mine(o);save();go()}
 /* a change of the points themselves. f gets the letter and the states that are to look different */
-function reshape(f,{wide,all}={}){stop();onStep();remember('');const l=M[S.n],o=opt(),r=f(l,new Set(all?[]:reached(T[S.n],o.L,K(),S.b,wide?{w:true}:where())));
-  if(r===false){const x=past.pop();M[S.n]=JSON.parse(x.j);tie(S.n);return false}tie(S.n);if(!all)mine(o);save();return r}
+function reshape(f,{wide,all}={}){stop();onStep();remember('');const l=M[S.n],o=opt(),good=new Set;everyState(l,s=>{if(onCubes(s.v))good.add(s)});const r=f(l,new Set(all?[]:reached(T[S.n],o.L,K(),S.b,wide?{w:true}:where())));
+  if(r===false){const x=past.pop();M[S.n]=JSON.parse(x.j);tie(S.n);return false}tie(S.n);everyState(l,s=>{const st=T[S.n],v=neat(st,s.v);if(good.has(s)&&String(paths(st,v))===String(paths(st,s.v)))s.v=v});if(!all)mine(o);save();return r}
 const hasInk=()=>paths(T[S.n],now()).some(d=>d);
 
 /* where a new shape waits, with no size, in the states that do not use it: a corner of a cube that touches the ink, nearest to its place */
@@ -42,7 +44,7 @@ function newShape(pts){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),box=[Math.m
   const white=all>0&&inside===all,s=reshape((l,m)=>addShape(l,pts,white,m,waiter(l,box,white)),{wide:!hasInk()});if(s===false)return false;S.tool='move';S.on=true;S.shp=s;S.sel={t:'s',i:s};S.open.shapes=1;go();toast(white?'צורה לבנה, חותכת את הדיו.':'צורה חדשה של דיו.');return true}
 /* the actions on what is marked */
 const ACT={
-  step(){const i=S.sel.i,n=reshape((l,m)=>addStep(l,i,m));if(n!==false){S.sel={t:'e',i:n};go()}},
+  step(){const i=S.sel.i,l=base();if(apart(l,T[S.n].p[i],i)<1){toast('הקו קצר מקובייה אחת, ואין בו מקום למדרגה.');return}const n=reshape((l,m)=>addStep(l,i,m));if(n!==false){S.sel={t:'e',i:n};go()}},
   del(){const s=S.sel;if(!s)return;if(s.t==='s'){ACT.dropS(s.i);return}const v=now(),st=T[S.n],w=erase(st,v,s.t,s.i);if(String(w)===String(v)){toast('אי אפשר למחוק את זה בלי לשבור את הצורה.');return}
     reshape((l,m)=>{for(const x of m)x.v=fix(st,erase(st,x.v,s.t,s.i));tidy(l)});S.sel=null;if(S.shp>=M[S.n].sh.length)S.shp=-1;go()},
   level(){const i=S.sel.i,st=T[S.n],k=flat(st,now(),i)?1:0;edit(v=>{v=v.slice();v[2*i+k]=v[2*st.p[i]+k];return v},'')},
@@ -71,12 +73,12 @@ function moveLow(d){const a=S.low,b=Math.max(6,Math.min(10,a+d));if(a===b)return
 
 /* options: the font is one of them, and any weight can be taken from another one */
 const same=(p,q)=>p.length===q.length&&p.every((s,i)=>Math.abs(s.b-q[i].b)<.001&&s.v.every((x,j)=>Math.abs(x-q[i].v[j])<.001));
-const inFont=(o,k)=>same(stops(T[S.n],o.L,k),stops(T[S.n],opt('font').L,k));
-function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(stops(T[S.n],o.L,k));(f.fr??={})[k]=o.n;toast(`משקל ${k}00 של ${o.n} נכנס לפונט.`)}else{f.L=copy(o.L);f.fr={};f.from=o.n;toast(`${o.n} נכנסה לפונט, בכל המשקלים.`)}save();go()}
+const inFont=(o,k)=>same(kept(T[S.n],o.L,k),kept(T[S.n],opt('font').L,k));
+function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(kept(T[S.n],o.L,k));(f.fr??={})[k]=o.n;toast(`משקל ${k}00 של ${o.n} נכנס לפונט.`)}else{f.L=copy(o.L);f.fr={};f.from=o.n;toast(`${o.n} נכנסה לפונט, בכל המשקלים.`)}save();go()}
 function dup(){const o=opt(),i='u'+Date.now().toString(36),base=o.i==='font'?'מהפונט':o.n;let k=2,name=base+' '+k;while(opts().some(x=>x.n===name))name=base+' '+ ++k;remember('');const l=opts();l.splice(l.indexOf(o)+1,0,{i,n:name,L:copy(o.L)});S.o=i;if(S.view==='one')S.view='opts';save();go()}
 function drop(){const l=opts(),o=opt();if(o.i==='font')return;remember('');l.splice(l.indexOf(o),1);S.o='font';save();go();toast(`${o.n} הוסרה. אפשר להחזיר עם החץ למעלה.`)}
 function toggleLock(o=opt(),k=K()){onStep();remember('');if(o.L[k]){if(Object.keys(o.L).length<2){past.pop();toast('צריך לפחות משקל נעול אחד.');return}delete o.L[k];if(o.fr)delete o.fr[k]}else lock(T[S.n],o.L,k);save();go()}
-function step(m,x){const v=now(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(!isFinite(d)||Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},S.n+S.o+K()+m.id)}
+function step(m,x){const v=base(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(!isFinite(d)||Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},S.n+S.o+K()+m.id)}
 /* the notebook sketch */
 function setSk(o){remember('sk');const l=M[S.n];l.sk={x:0,y:0,s:1,...l.sk,...o};save();go()}
 async function addSketch(file){if(!assets){toast('כדי להעלות תמונה צריך חיבור לענן, וכרגע אין.');return}

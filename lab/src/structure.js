@@ -14,9 +14,12 @@ const ringAt=(T,i)=>T.rings.find(g=>i>=g.o&&i<g.o+g.n);
 
 /* a step in the middle of a line: the second half moves by one cube, to the side that takes ink or white away from the shape */
 function addStep(l,i,mine){const T=bare(l),g=ringAt(T,i),list=[];for(let j=0;j<g.n;j++){const k=g.o+j;if(k===i)list.push([-1,[0,0]],[-1,[0,0]]);list.push([k,bend(T,k)])}
-  const{sh,from}=withRing(l,T,g,list),n=from.indexOf(i),mid=v=>[0,1].map(k=>{const a=v[2*T.p[i]+k],b=v[2*i+k];return Math.abs(b-a)>1?Math.round((a+b)/2):(a+b)/2});
+  const{sh,from}=withRing(l,T,g,list),n=from.indexOf(i),skew=[];everyState(l,s=>{if(slanted(T,s.v,i))skew.push(s)});
+  // on a slanted line in any state the middle stays exact, so nothing bends there or on the way to it
+  const mid=v=>[0,1].map(k=>{const a=v[2*T.p[i]+k],b=v[2*i+k];return Math.abs(b-a)>1&&!skew.length?Math.round((a+b)/2):(a+b)/2});
   const T2=rebuild(l,{sh,from,at:v=>from.map(j=>j<0?[...mid(v),0]:keep(T,v,j))}),ring=ringAt(T2,n),A=v=>areaOf(nodes(T2,v,ring));
-  for(const s of mine){const k=flat(T2,s.v,n)?1:0,v0=s.v,push=d=>{const v=moveEdge(T2,v0,n,d,1);v[2*(n-1)+k]=num(v0[2*(n-1)+k]+d);return v};const c=[push(1),push(-1)].sort((a,b)=>A(a)-A(b));s.v=c[0]}
+  // a line shorter than a cube has no room for a step
+  for(const s of mine){if(apart(s.v,T2.p[n-1],n)<1-1e-6)continue;const k=flat(T2,s.v,n)?1:0,v0=s.v,push=d=>{const v=moveEdge(T2,v0,n,d,1);v[2*(n-1)+k]=num(v0[2*(n-1)+k]+d);return v};const c=[push(1),push(-1)].sort((a,b)=>A(a)-A(b));s.v=c[0]}
   return n}
 
 /* points that no state needs any more */

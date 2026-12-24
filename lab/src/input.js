@@ -36,15 +36,15 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   if(S.tool==='rect'){const a=inside(p,fine(e));pen={box:[a,a]};S.on=true;B.setPointerCapture(e.pointerId);e.preventDefault();penDraw();return}
   if(S.tool==='pen'){S.on=true;e.preventDefault();if(!pen){const l=nearLine(v,p,touch?1.2:.6,fine(e));pen={pts:[l?l.p:inside(p,fine(e))],ring:l?ringAt(T[S.n],l.i):null}}else if(penAdd(p,fine(e)))return;pen.from=p;B.setPointerCapture(e.pointerId);penDraw();return}
   const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,Math.max(.4,tol));if(!h){letGo();return}S.sel=h;
-  if(h){S.open.sel=1;D={m,p,v,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
+  if(h){S.open.sel=1;D={m,p,v:base(),many:S.allW||!where().b&&kept(T[S.n],opt().L,K()).length>1,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
  B.addEventListener('pointermove',e=>{
   if(S.tool==='rect'&&pen?.box){const q=here(e);if(!q)return;pen.box[1]=inside(q,fine(e));const[a,b]=pen.box;hint(`${r1(Math.abs(b[0]-a[0]))} רוחב, ${r1(Math.abs(b[1]-a[1]))} גובה`);penDraw();return}
   if(S.tool==='pen'&&pen&&!pen.box){const q=here(e);if(!q)return;pen.see=penTo(q,fine(e)).pts;penDraw();return}
-  if(!D)return;const st=T[S.n],s=S.sel,q=at(D.m,e),g=fine(e),v=D.v,still=(k)=>Math.abs(q[k]-D.p[k])<.3&&D.d==='0,0';let op,d;
-  if(s.t==='p'){const dx=num(g(q[0])-X(v,s.i)),dy=num(g(q[1])-Y(v,s.i));if(still(0)&&still(1))return;d=dx+','+dy;op=u=>movePoint(st,u,s.i,dx,dy)}
-  else if(s.t==='s'){if(still(0)&&still(1))return;const c=boxOf(st,v,s.i),dx=num(g(c[0]+q[0]-D.p[0])-c[0]),dy=num(g(c[1]+q[1]-D.p[1])-c[1]),ids=ofShape(st,s.i);d=dx+','+dy;op=u=>mv(mv(u,ids,0,dx),ids,1,dy)}
-  else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=num(g(x+q[k]-D.p[k])-x);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
-  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*k))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
+  if(!D)return;const st=T[S.n],s=S.sel,q=at(D.m,e),g=fine(e),v=D.v,to=(x,z)=>D.many?g(z-x):num(g(z)-x),still=(k)=>Math.abs(q[k]-D.p[k])<.3&&D.d==='0,0';let op,d;
+  if(s.t==='p'){const dx=to(X(v,s.i),q[0]),dy=to(Y(v,s.i),q[1]);if(still(0)&&still(1))return;d=dx+','+dy;op=u=>movePoint(st,u,s.i,dx,dy)}
+  else if(s.t==='s'){if(still(0)&&still(1))return;const c=boxOf(st,v,s.i),dx=to(c[0],c[0]+q[0]-D.p[0]),dy=to(c[1],c[1]+q[1]-D.p[1]),ids=ofShape(st,s.i);d=dx+','+dy;op=u=>mv(mv(u,ids,0,dx),ids,1,dy)}
+  else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=to(x,x+q[k]-D.p[k]);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
+  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),D.many?D.r+half((f(q)-f(D.p))*k):half(D.r+(f(q)-f(D.p))*k))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
   if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')change(st,o.L,K(),S.b,op,where());go()});
  const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
   if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}

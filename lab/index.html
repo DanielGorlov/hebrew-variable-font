@@ -275,6 +275,12 @@ function stops(T,L,k){if(L[k])return L[k];const ks=Object.keys(L).map(Number).so
   return bs.map(b=>({b,v:b===0?n0:b===1?n1:mix(b).map((x,j)=>num(x+(1-b)*(n0[j]-e0[j])+b*(n1[j]-e1[j])))}))}
 const shape=(T,L,t,b)=>{const x=1+8*t,k=Math.min(9,Math.floor(x+1e-6)),p=along(stops(T,L,k),b);return x-k<1e-5?p:lerp(p,along(stops(T,L,k+1),b),x-k)};
 
+/* the balances of a weight stand half a cube of stem apart: the one nearest to b, and the same for a weight by its number */
+const snapB=(t,b)=>t<=0?0:to01((8*t+1-half(8*t+1-b*8*t))/(8*t)),ownB=(k,b)=>snapB((k-1)/8,b);
+const onCubes=v=>v.every(x=>Math.abs(2*x-Math.round(2*x))<1e-6);
+/* a weight the way it is kept when it is locked: at balances of its own, on whole and half cubes */
+function kept(T,L,k){if(L[k])return L[k];const st=stops(T,L,k),bs=k<2?st.map(s=>s.b):[...new Set(st.map(s=>ownB(k,s.b)))].sort((p,q)=>p-q);return bs.map(b=>({b,v:neat(T,along(st,b))}))}
+
 const areaOf=l=>Math.abs(l.reduce((s,p,i)=>{const q=l[(i+1)%l.length];return s+p.x*q.y-q.x*p.y},0))/2;
 /* one path for each shape, empty for a shape that is not used here */
 function paths(T,v){const out=[];for(const g of T.rings){out[g.s]??='';const l=nodes(T,v,g),n=l.length;if(n<3||areaOf(l)<1e-6&&!l.some(q=>q.a))continue;
@@ -287,11 +293,11 @@ function paths(T,v){const out=[];for(const g of T.rings){out[g.s]??='';const l=n
   return out}
 
 /* change a shape in the weight and balance on the screen. where = {w: all weights, b: only this balance} */
-const lock=(T,L,k)=>{if(!L[k])L[k]=stops(T,L,k).map(s=>({b:s.b,v:s.v.slice()}))};
-function stopAt(st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=along(st,b).slice();if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
+const lock=(T,L,k)=>{L[k]=kept(T,L,k)};
+function stopAt(T,st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=neat(T,along(st,b));if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
 /* the states a change lands on */
-function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(L[j],b))}}return out}
-function change(T,L,k,b,op,where){for(const s of reached(T,L,k,b,where))s.v=fix(T,op(s.v))}
+function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(T,L[j],ownB(j,b)))}}return out}
+function change(T,L,k,b,op,where){for(const s of reached(T,L,k,b,where)){const v=fix(T,op(s.v));s.v=onCubes(s.v)?neat(T,v):v}}
 
 /* ---- the points themselves: adding and removing them. All the options and weights of a letter share the same points in the same order,
    so what is new in one state waits in the others with no size, and nothing there looks different ----
@@ -309,9 +315,12 @@ const ringAt=(T,i)=>T.rings.find(g=>i>=g.o&&i<g.o+g.n);
 
 /* a step in the middle of a line: the second half moves by one cube, to the side that takes ink or white away from the shape */
 function addStep(l,i,mine){const T=bare(l),g=ringAt(T,i),list=[];for(let j=0;j<g.n;j++){const k=g.o+j;if(k===i)list.push([-1,[0,0]],[-1,[0,0]]);list.push([k,bend(T,k)])}
-  const{sh,from}=withRing(l,T,g,list),n=from.indexOf(i),mid=v=>[0,1].map(k=>{const a=v[2*T.p[i]+k],b=v[2*i+k];return Math.abs(b-a)>1?Math.round((a+b)/2):(a+b)/2});
+  const{sh,from}=withRing(l,T,g,list),n=from.indexOf(i),skew=[];everyState(l,s=>{if(slanted(T,s.v,i))skew.push(s)});
+  // on a slanted line in any state the middle stays exact, so nothing bends there or on the way to it
+  const mid=v=>[0,1].map(k=>{const a=v[2*T.p[i]+k],b=v[2*i+k];return Math.abs(b-a)>1&&!skew.length?Math.round((a+b)/2):(a+b)/2});
   const T2=rebuild(l,{sh,from,at:v=>from.map(j=>j<0?[...mid(v),0]:keep(T,v,j))}),ring=ringAt(T2,n),A=v=>areaOf(nodes(T2,v,ring));
-  for(const s of mine){const k=flat(T2,s.v,n)?1:0,v0=s.v,push=d=>{const v=moveEdge(T2,v0,n,d,1);v[2*(n-1)+k]=num(v0[2*(n-1)+k]+d);return v};const c=[push(1),push(-1)].sort((a,b)=>A(a)-A(b));s.v=c[0]}
+  // a line shorter than a cube has no room for a step
+  for(const s of mine){if(apart(s.v,T2.p[n-1],n)<1-1e-6)continue;const k=flat(T2,s.v,n)?1:0,v0=s.v,push=d=>{const v=moveEdge(T2,v0,n,d,1);v[2*(n-1)+k]=num(v0[2*(n-1)+k]+d);return v};const c=[push(1),push(-1)].sort((a,b)=>A(a)-A(b));s.v=c[0]}
   return n}
 
 /* points that no state needs any more */
@@ -394,11 +403,13 @@ function marked(){const s=S.sel,n=S.n;if(!s||!M[n])return[];const st=T[n];if(s.t
   const v=now();if(slanted(st,v,s.i))return[];const k=flat(st,v,s.i)?1:0;return[at(k,v=>v[2*s.i+k],(v,x)=>moveEdge(st,v,s.i,x-v[2*s.i+k]))]}
 
 const mine=o=>{if(o.i==='font'){o.fr??={};if(S.allW){o.from='';o.fr={}}else o.fr[K()]=''}},where=()=>({w:S.allW,b:S.oneB&&K()>1});
+/* the state a change starts from: when only this balance is to change, the way it will be kept */
+const base=()=>{const w=where();return w.b?reached(T[S.n],copy(opt().L),K(),S.b,{b:true})[0].v:now()};
 /* one change, at the weight and balance on the screen, or wider if he asked for it */
 function edit(op,key){stop();onStep();remember(key);const o=opt();change(T[S.n],o.L,K(),S.b,op,where());mine(o);save();go()}
 /* a change of the points themselves. f gets the letter and the states that are to look different */
-function reshape(f,{wide,all}={}){stop();onStep();remember('');const l=M[S.n],o=opt(),r=f(l,new Set(all?[]:reached(T[S.n],o.L,K(),S.b,wide?{w:true}:where())));
-  if(r===false){const x=past.pop();M[S.n]=JSON.parse(x.j);tie(S.n);return false}tie(S.n);if(!all)mine(o);save();return r}
+function reshape(f,{wide,all}={}){stop();onStep();remember('');const l=M[S.n],o=opt(),good=new Set;everyState(l,s=>{if(onCubes(s.v))good.add(s)});const r=f(l,new Set(all?[]:reached(T[S.n],o.L,K(),S.b,wide?{w:true}:where())));
+  if(r===false){const x=past.pop();M[S.n]=JSON.parse(x.j);tie(S.n);return false}tie(S.n);everyState(l,s=>{const st=T[S.n],v=neat(st,s.v);if(good.has(s)&&String(paths(st,v))===String(paths(st,s.v)))s.v=v});if(!all)mine(o);save();return r}
 const hasInk=()=>paths(T[S.n],now()).some(d=>d);
 
 /* where a new shape waits, with no size, in the states that do not use it: a corner of a cube that touches the ink, nearest to its place */
@@ -410,7 +421,7 @@ function newShape(pts){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),box=[Math.m
   const white=all>0&&inside===all,s=reshape((l,m)=>addShape(l,pts,white,m,waiter(l,box,white)),{wide:!hasInk()});if(s===false)return false;S.tool='move';S.on=true;S.shp=s;S.sel={t:'s',i:s};S.open.shapes=1;go();toast(white?'צורה לבנה, חותכת את הדיו.':'צורה חדשה של דיו.');return true}
 /* the actions on what is marked */
 const ACT={
-  step(){const i=S.sel.i,n=reshape((l,m)=>addStep(l,i,m));if(n!==false){S.sel={t:'e',i:n};go()}},
+  step(){const i=S.sel.i,l=base();if(apart(l,T[S.n].p[i],i)<1){toast('הקו קצר מקובייה אחת, ואין בו מקום למדרגה.');return}const n=reshape((l,m)=>addStep(l,i,m));if(n!==false){S.sel={t:'e',i:n};go()}},
   del(){const s=S.sel;if(!s)return;if(s.t==='s'){ACT.dropS(s.i);return}const v=now(),st=T[S.n],w=erase(st,v,s.t,s.i);if(String(w)===String(v)){toast('אי אפשר למחוק את זה בלי לשבור את הצורה.');return}
     reshape((l,m)=>{for(const x of m)x.v=fix(st,erase(st,x.v,s.t,s.i));tidy(l)});S.sel=null;if(S.shp>=M[S.n].sh.length)S.shp=-1;go()},
   level(){const i=S.sel.i,st=T[S.n],k=flat(st,now(),i)?1:0;edit(v=>{v=v.slice();v[2*i+k]=v[2*st.p[i]+k];return v},'')},
@@ -439,12 +450,12 @@ function moveLow(d){const a=S.low,b=Math.max(6,Math.min(10,a+d));if(a===b)return
 
 /* options: the font is one of them, and any weight can be taken from another one */
 const same=(p,q)=>p.length===q.length&&p.every((s,i)=>Math.abs(s.b-q[i].b)<.001&&s.v.every((x,j)=>Math.abs(x-q[i].v[j])<.001));
-const inFont=(o,k)=>same(stops(T[S.n],o.L,k),stops(T[S.n],opt('font').L,k));
-function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(stops(T[S.n],o.L,k));(f.fr??={})[k]=o.n;toast(`משקל ${k}00 של ${o.n} נכנס לפונט.`)}else{f.L=copy(o.L);f.fr={};f.from=o.n;toast(`${o.n} נכנסה לפונט, בכל המשקלים.`)}save();go()}
+const inFont=(o,k)=>same(kept(T[S.n],o.L,k),kept(T[S.n],opt('font').L,k));
+function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(kept(T[S.n],o.L,k));(f.fr??={})[k]=o.n;toast(`משקל ${k}00 של ${o.n} נכנס לפונט.`)}else{f.L=copy(o.L);f.fr={};f.from=o.n;toast(`${o.n} נכנסה לפונט, בכל המשקלים.`)}save();go()}
 function dup(){const o=opt(),i='u'+Date.now().toString(36),base=o.i==='font'?'מהפונט':o.n;let k=2,name=base+' '+k;while(opts().some(x=>x.n===name))name=base+' '+ ++k;remember('');const l=opts();l.splice(l.indexOf(o)+1,0,{i,n:name,L:copy(o.L)});S.o=i;if(S.view==='one')S.view='opts';save();go()}
 function drop(){const l=opts(),o=opt();if(o.i==='font')return;remember('');l.splice(l.indexOf(o),1);S.o='font';save();go();toast(`${o.n} הוסרה. אפשר להחזיר עם החץ למעלה.`)}
 function toggleLock(o=opt(),k=K()){onStep();remember('');if(o.L[k]){if(Object.keys(o.L).length<2){past.pop();toast('צריך לפחות משקל נעול אחד.');return}delete o.L[k];if(o.fr)delete o.fr[k]}else lock(T[S.n],o.L,k);save();go()}
-function step(m,x){const v=now(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(!isFinite(d)||Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},S.n+S.o+K()+m.id)}
+function step(m,x){const v=base(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(!isFinite(d)||Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},S.n+S.o+K()+m.id)}
 /* the notebook sketch */
 function setSk(o){remember('sk');const l=M[S.n];l.sk={x:0,y:0,s:1,...l.sk,...o};save();go()}
 async function addSketch(file){if(!assets){toast('כדי להעלות תמונה צריך חיבור לענן, וכרגע אין.');return}
@@ -467,12 +478,12 @@ const K=()=>Math.round(1+8*S.t),opts=(n=S.n)=>M[n]?.o||[],opt=(i=S.o,n=S.n)=>opt
 const val=(n,o,t,b)=>shape(T[n],o.L,t,b),now=()=>val(S.n,opt(),S.t,S.b);
 
 /* moving on the axes: whole cubes in the weight, half cubes in the balance, and the white stays centred where it is */
-const snapB=(t,b)=>t<=0?0:to01((8*t+1-half(8*t+1-b*8*t))/(8*t)),keepB=t=>{const[u,b]=S.want;return t===0?0:b===0||b===1?b:to01((1-u*(1-2*b)/t)/2)},bAt=k=>snapB((k-1)/8,keepB((k-1)/8));
+const keepB=t=>{const[u,b]=S.want;return t===0?0:b===0||b===1?b:to01((1-u*(1-2*b)/t)/2)},bAt=k=>snapB((k-1)/8,keepB((k-1)/8));
 /* the marked line stays marked from weight to weight, its points do not */
 const rest=()=>{if(S.tool==='move')S.on=false};
 const setT=v=>{stop();rest();S.t=Math.round(to01(v)*8)/8;S.b=snapB(S.t,keepB(S.t));go()},setB=v=>{stop();rest();S.b=snapB(S.t,to01(v));S.want=[S.t,S.b];go()};
 /* a place between the steps, only by typing a number. An edit goes back to the nearest step */
-const typeT=v=>{stop();rest();S.t=to01((v-100)/800);S.b=keepB(S.t);go()},typeB=v=>{stop();rest();S.b=S.t?to01(v/100):0;S.want=[S.t,S.b];go()},onStep=()=>{const t=Math.round(S.t*8)/8;if(t!==S.t){S.t=t;S.b=snapB(t,S.b)}};
+const typeT=v=>{stop();rest();S.t=to01((v-100)/800);S.b=keepB(S.t);go()},typeB=v=>{stop();rest();S.b=S.t?to01(v/100):0;S.want=[S.t,S.b];go()},onStep=()=>{const t=Math.round(S.t*8)/8;if(t!==S.t||S.oneB){S.t=t;S.b=snapB(t,S.b)}};
 const balances=t=>t?[...new Set([0,.17,.33,.5,.67,.83,1].map(b=>snapB(t,b)))]:[0];
 
 /* undo */
@@ -733,15 +744,15 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   if(S.tool==='rect'){const a=inside(p,fine(e));pen={box:[a,a]};S.on=true;B.setPointerCapture(e.pointerId);e.preventDefault();penDraw();return}
   if(S.tool==='pen'){S.on=true;e.preventDefault();if(!pen){const l=nearLine(v,p,touch?1.2:.6,fine(e));pen={pts:[l?l.p:inside(p,fine(e))],ring:l?ringAt(T[S.n],l.i):null}}else if(penAdd(p,fine(e)))return;pen.from=p;B.setPointerCapture(e.pointerId);penDraw();return}
   const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,Math.max(.4,tol));if(!h){letGo();return}S.sel=h;
-  if(h){S.open.sel=1;D={m,p,v,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
+  if(h){S.open.sel=1;D={m,p,v:base(),many:S.allW||!where().b&&kept(T[S.n],opt().L,K()).length>1,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
  B.addEventListener('pointermove',e=>{
   if(S.tool==='rect'&&pen?.box){const q=here(e);if(!q)return;pen.box[1]=inside(q,fine(e));const[a,b]=pen.box;hint(`${r1(Math.abs(b[0]-a[0]))} רוחב, ${r1(Math.abs(b[1]-a[1]))} גובה`);penDraw();return}
   if(S.tool==='pen'&&pen&&!pen.box){const q=here(e);if(!q)return;pen.see=penTo(q,fine(e)).pts;penDraw();return}
-  if(!D)return;const st=T[S.n],s=S.sel,q=at(D.m,e),g=fine(e),v=D.v,still=(k)=>Math.abs(q[k]-D.p[k])<.3&&D.d==='0,0';let op,d;
-  if(s.t==='p'){const dx=num(g(q[0])-X(v,s.i)),dy=num(g(q[1])-Y(v,s.i));if(still(0)&&still(1))return;d=dx+','+dy;op=u=>movePoint(st,u,s.i,dx,dy)}
-  else if(s.t==='s'){if(still(0)&&still(1))return;const c=boxOf(st,v,s.i),dx=num(g(c[0]+q[0]-D.p[0])-c[0]),dy=num(g(c[1]+q[1]-D.p[1])-c[1]),ids=ofShape(st,s.i);d=dx+','+dy;op=u=>mv(mv(u,ids,0,dx),ids,1,dy)}
-  else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=num(g(x+q[k]-D.p[k])-x);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
-  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*k))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
+  if(!D)return;const st=T[S.n],s=S.sel,q=at(D.m,e),g=fine(e),v=D.v,to=(x,z)=>D.many?g(z-x):num(g(z)-x),still=(k)=>Math.abs(q[k]-D.p[k])<.3&&D.d==='0,0';let op,d;
+  if(s.t==='p'){const dx=to(X(v,s.i),q[0]),dy=to(Y(v,s.i),q[1]);if(still(0)&&still(1))return;d=dx+','+dy;op=u=>movePoint(st,u,s.i,dx,dy)}
+  else if(s.t==='s'){if(still(0)&&still(1))return;const c=boxOf(st,v,s.i),dx=to(c[0],c[0]+q[0]-D.p[0]),dy=to(c[1],c[1]+q[1]-D.p[1]),ids=ofShape(st,s.i);d=dx+','+dy;op=u=>mv(mv(u,ids,0,dx),ids,1,dy)}
+  else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=to(x,x+q[k]-D.p[k]);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
+  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),D.many?D.r+half((f(q)-f(D.p))*k):half(D.r+(f(q)-f(D.p))*k))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
   if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')change(st,o.L,K(),S.b,op,where());go()});
  const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
   if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}
