@@ -17,7 +17,7 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
   const s0 = await S(), log = {}, T = Date.now();
   let r = seed;
   const R = n => (r = (r * 16807) % 2147483647) % n;
-  const ops = ['pick', 'pick', 'key', 'key', 'key', 'drag', 'split', 'round', 'drop', 'arc', 'arc', 'add', 'del', 'go', 'map', 'pen', 'pen', 'pen', 'rnd', 'rnd', 'bk', 'bk'];
+  const ops = ['pick', 'pick', 'key', 'key', 'key', 'drag', 'split', 'round', 'drop', 'arc', 'arc', 'add', 'del', 'go', 'map', 'pen', 'pen', 'pen', 'rnd', 'rnd', 'bk', 'bk', 'turn'];
   const vis = async q => {
     const v = [];
     for (const x of await p.$$(q)) if (await x.isVisible()) v.push(x);
@@ -47,7 +47,8 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
         for (let z = 0; z < 1 + R(3); z++) await p.mouse.click(...at(R(14) - 1, R(16)));
         await p.mouse.click(...node());
         await p.keyboard.press('Escape'); await p.keyboard.press('KeyV');
-      } else if (o === 'bk') await p.keyboard.press('Delete');
+      } else if (o === 'turn') await p.keyboard.press('KeyF');
+      else if (o === 'bk') await p.keyboard.press('Delete');
       else if (o === 'arc') { const e = (await isLive()) ? null : await vis('[data-ar]'); if (e) await e.click(); }
       else if (o === 'split' || o === 'round' || o === 'drop') { const e = await vis(`[data-xa=${o}]`); if (e) await e.click(); }
       else if (o === 'add') { const e = await vis('#mAdd'); if (e) await e.click(); }

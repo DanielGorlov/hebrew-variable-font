@@ -242,7 +242,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
     </div>
     <svg id="canvas" aria-label="עריכת האות"></svg>
     <div class="sync" id="sync" role="status"></div>
-    <div class="hint"><kbd>רווח</kbd> החזקה לתצוגה בשחור · <span class="ha"><kbd>V</kbd> הזזה · <kbd>P</kbd> עט · <kbd>C</kbd> עיגול פינה · <kbd>⌫</kbd> מחיקה · </span><kbd>חצים</kbd> הזזה · <kbd>⌥</kbd> בגרירה חצי קובייה<span class="ha"> · <kbd>⇧</kbd> קווים ישרים</span><span class="hl"> · <kbd>⌫</kbd> מחיקה · <kbd>⌘D</kbd> שכפול</span></div>
+    <div class="hint"><kbd>רווח</kbd> החזקה לתצוגה בשחור · <span class="ha"><kbd>V</kbd> הזזה · <kbd>P</kbd> עט · <kbd>C</kbd> עיגול פינה · <kbd>F</kbd> להפוך עיגול · <kbd>⌫</kbd> מחיקה · </span><kbd>חצים</kbd> הזזה · <kbd>⌥</kbd> בגרירה חצי קובייה<span class="ha"> · <kbd>⇧</kbd> קווים ישרים</span><span class="hl"> · <kbd>⌫</kbd> מחיקה · <kbd>⌘D</kbd> שכפול</span></div>
   </main>
 
   <aside class="panel">
@@ -422,6 +422,7 @@ const mName=k=>MS[k]?.[0]||`נוסף ${k.slice(1)}`;
 // A master is one closed outline. K holds what all the masters share: how each point is reached from the one before it.
 // 'h' and 'v' are straight lines. A curve is a quarter circle in a corner: 'H' leaves the point before it sideways, 'V' up or down,
 // and the two signs say on which side of the corner its ends are (x, then y). A sharp corner is a curve of size 0.
+// '~' after them means the curve is turned over: it bends around the corner itself, so a bump becomes a hollow and a hollow a bump.
 // A master itself holds only numbers: x0,y0,x1,y1... Lines may overlap inside the ink; that is still ink.
 const K0=['v','h','v','h','v','h','H++','v','h','v','V++','h'];
 // left stem, white, right stem, shoulder, top corner of the white
@@ -430,23 +431,39 @@ const draft=(k,n,a,c,b,s,r)=>({n,t:MS[k][1],b:MS[k][2],w:a+c+b,p:[],c:[0,0,a+c+b
 const DRAFT={h:draft('h','ח כבד',9,1,1,3,0),c:draft('c','ח מוזז',4,1,6,3,0),f:draft('f','ח הפוך',1,1,9,3,3.5),m:draft('m','ח',7,3,1,3,2),l:draft('l','ח קל',1,9,1,3,3.5)};
 // A line that is not quite upright or level (an earlier version of the lab could leave one) is put right; the end that belongs to a curve moves
 function upright(c0,K){
-  const c=c0.slice(),n=K.length,round=k=>K[(k+n)%n].length===3;
-  K.forEach((k,i)=>{if(k.length===3)return;const x=k==='v'?0:1,a=2*((i+n-1)%n)+x,b=2*i+x;if(c[a]!==c[b]){if(round(i-1))c[a]=c[b];else c[b]=c[a]}});
+  const c=c0.slice(),n=K.length,round=k=>K[(k+n)%n].length>1;
+  K.forEach((k,i)=>{if(k.length>1)return;const x=k==='v'?0:1,a=2*((i+n-1)%n)+x,b=2*i+x;if(c[a]!==c[b]){if(round(i-1))c[a]=c[b];else c[b]=c[a]}});
   return c;
 }
+// Paths drawn with the first version of the pen waited in one point in the other masters. This lays them along their line, once.
+function layFlat(K,m){
+  const n=K.length,at=(c,i)=>{i=(i+n)%n;return[c[2*i],c[2*i+1]]},same=(p,q)=>p[0]===q[0]&&p[1]===q[1];
+  for(const l of Object.values(m))for(let i=0;i<n;i++){
+    if(same(at(l.c,i-1),at(l.c,i)))continue;let j=i;while(j-i<n-2&&same(at(l.c,j+1),at(l.c,i)))j++;
+    if(j-i<3)continue;const g=(j+1)%n;if(K[g].length>1)continue;const x=K[g]==='v'?1:0;
+    for(const s of Object.values(m)){
+      if(s===l)continue;const a=at(s.c,i)[x],b=at(s.c,g)[x];if(a===b)continue;
+      // Both ends of a curve wait where its corner is
+      const v=[];for(let q=i;q<=j;q++){const h=q%n,t=(q+1)%n,A=K[h].length>1,B=K[t].length>1;v.push(A||B?(()=>{const e=A?h:t,hi=K[e][0]==='H'?e-1:e,vi=K[e][0]==='H'?e:e-1;return x?at(s.c,hi)[1]:at(s.c,vi)[0]})():at(s.c,h)[x])}
+      const f=[...v,b].map(y=>(y-a)/(b-a));if(f.some((y,q)=>y<(q?f[q-1]:0)||y>1)||f[f.length-2]===0)continue;
+      const P=at(l.c,i)[x],Q=at(l.c,g)[x];for(let q=i;q<=j;q++)l.c[2*(q%n)+x]=Math.min(Math.max(P,Q),Math.max(Math.min(P,Q),v[q-i]));break;
+    }
+  }
+}
 function cleanAx(o){
-  if(!o||typeof o.at!=='number'||!o.m||!Array.isArray(o.k)||o.k.length<4||o.k.length>200||!o.k.every(k=>/^([hv]|[HV][+-][+-])$/.test(k)))return null;
+  if(!o||typeof o.at!=='number'||!o.m||!Array.isArray(o.k)||o.k.length<4||o.k.length>200||!o.k.every(k=>/^([hv]|[HV][+-][+-]~?)$/.test(k)))return null;
   const m={},ks=Object.keys(o.m),seen=new Set();
   if(ks.length>MMAX||!ENDS.every(k=>ks.includes(k)))return null;
   for(const k of ks){
     const l=o.m[k];if(!DRAFT[k]&&!/^x[1-9]\d?$/.test(k)||!l||!fin(l.w)||l.w<=0||!Array.isArray(l.c)||l.c.length!==o.k.length*2||!l.c.every(fin)||!fin(l.t)||!fin(l.b))return null;
     const t=ENDS.includes(k)?MS[k][1]:qT(l.t),b=ENDS.includes(k)?MS[k][2]:qB(l.b);
     if(seen.has(t+','+b)||t===0&&k!=='l')return null;seen.add(t+','+b);
-    m[k]={n:DRAFT[k]?.n||'ח '+mName(k),t,b,w:l.w,p:[],c:o.v===2?l.c.slice():upright(l.c,o.k)};
+    m[k]={n:DRAFT[k]?.n||'ח '+mName(k),t,b,w:l.w,p:[],c:o.v>=2?l.c.slice():upright(l.c,o.k)};
   }
-  return{v:2,at:o.at,k:o.k.slice(),m};
+  if(!(o.v>=3))layFlat(o.k,m);
+  return{v:3,at:o.at,k:o.k.slice(),m};
 }
-const newAx=()=>({v:2,at:0,k:K0.slice(),m:clone(DRAFT)});
+const newAx=()=>({v:3,at:0,k:K0.slice(),m:clone(DRAFT)});
 const AXKEY=KEY+'-axes';
 const AX={on:false,at:'m',t:0.75,b:0};
 try{const v=JSON.parse(localStorage.getItem(AXKEY));if(v&&v.t>=0&&v.t<=1&&v.b>=0&&v.b<=1){AX.on=v.on===true;AX.t=v.t;AX.b=v.b}}catch(e){}
@@ -564,11 +581,11 @@ function tips(m){
 }
 // The outline of an axes-mode letter: its curves, and the ring of points it encloses
 const PT=(c,i)=>{const n=c.length/2;i=(i+n)%n;return[c[2*i],c[2*i+1]]};
-const isArc=k=>k.length===3;
+const isArc=k=>k.length>1;
 // A curve i runs between points i-1 and i. Its corner, the end on the horizontal line (hi) and the end on the vertical one (vi)
 function curve(c,i,K=S.ax.k){
   const n=K.length,k=K[i],j=(i+n-1)%n,[hi,vi]=k[0]==='H'?[j,i]:[i,j],H1=PT(c,hi),V1=PT(c,vi);
-  return{hi,vi,sx:k[1]==='+'?1:-1,sy:k[2]==='+'?1:-1,x:V1[0],y:H1[1],rx:num(Math.abs(H1[0]-V1[0])),ry:num(Math.abs(V1[1]-H1[1])),cx:H1[0],cy:V1[1]};
+  return{hi,vi,sx:k[1]==='+'?1:-1,sy:k[2]==='+'?1:-1,x:V1[0],y:H1[1],rx:num(Math.abs(H1[0]-V1[0])),ry:num(Math.abs(V1[1]-H1[1])),...(k[3]?{cx:V1[0],cy:H1[1]}:{cx:H1[0],cy:V1[1]})};
 }
 function ringOf(c,K=S.ax.k){
   const out=[],put=(x,y)=>{const z=out.at(-1);if(!z||Math.abs(z[0]-x)>1e-6||Math.abs(z[1]-y)>1e-6)out.push([x,y])};
@@ -1107,6 +1124,8 @@ function addArc(i){
   for(const k of MK()){const c=S.ax.m[k].c;c.splice(2*i,0,...PT(c,i))}
   K.splice(i+1,0,t);setR(L().c,i+1,r);yieldTo(L().c,i+1);return i+1;
 }
+// The masters share the kind of every curve, so it turns over in each of them where it has a size
+function turnOver(i){if(live()||!isArc(S.ax.k[i]))return;commit();S.ax.k[i]=S.ax.k[i][3]?S.ax.k[i].slice(0,3):S.ax.k[i]+'~';pick=['g',i];draw()}
 function roundCorner(i){commit();pick=['g',addArc(i)];draw()}
 // Lines that have size 0 in every master, between two lines of the same kind, are not needed any more
 function tidy(){
@@ -1200,8 +1219,8 @@ function joint(a,b){const pre=k=>k[0]==='H'?'h':'v',post=k=>k[0]==='H'?'v':'h';
   if(!isArc(a))return a===pre(b)?[]:[pre(b)];if(!isArc(b))return b===post(a)?[]:[post(a)];
   return post(a)===pre(b)?[post(a)]:[post(a),pre(b)];
 }
-// Puts a path from A to B into the outline of this master. What it replaces shrinks to one point here, and the path itself is one point
-// in the other masters, so every master keeps its own shape and they all still match.
+// Puts a path from A to B into the outline of this master. What it replaces shrinks to one point here, and in the other masters the path
+// has no area, so every master keeps its own shape and they all still match.
 function drawPath(path){
   const K=S.ax.k,n=K.length,me=AX.at,keys=MK(),C=k=>S.ax.m[k].c,cur=C(me),opts=[];
   const side=(p,d)=>{const l=linesAt(p);return l.find(i=>K[i]!==d)??l[0]};
@@ -1211,9 +1230,10 @@ function drawPath(path){
     let from;
     if(e1===e2){
       const ax=K[e1]==='v'?1:0,a=PT(cur,e1-1)[ax],b=PT(cur,e1)[ax],w=Math.sign(b-a)||1;if((B[ax]-A[ax])*w<0)return;
-      // In the other masters the path waits as one point: at the end of the line if it reaches that end, otherwise in the same part of it
-      const f=B[ax]===b&&A[ax]!==a?1:A[ax]===a&&B[ax]!==b?0:((A[ax]+B[ax])/2-a)/((b-a)||1),spot=k=>{const u=PT(C(k),e1-1),v=PT(C(k),e1),o=u.slice();o[ax]=Math.round(u[ax]+(v[ax]-u[ax])*f);if((o[ax]-u[ax])*(o[ax]-v[ax])>0)o[ax]=u[ax];return o};
-      add(K[e1],A,spot);news(spot);add(K[e1],PT(cur,e1),k=>PT(C(k),e1),e1);from=e1+1;
+      // In the other masters the path lies flat on the same line, each point at its own height as far as the line reaches
+      const spot=q=>k=>{const u=PT(C(k),e1-1),v=PT(C(k),e1),o=u.slice();o[ax]=Math.min(Math.max(u[ax],v[ax]),Math.max(Math.min(u[ax],v[ax]),q[ax]));return o};
+      add(K[e1],A,spot(A));p.slice(1).forEach((q,i)=>add(dirOf(p[i],q),q,spot(q)));
+      add(K[e1],PT(cur,e1),k=>PT(C(k),e1),e1);from=e1+1;
       for(let i=0;i<n-1;i++){const r=(from+i)%n;add(K[r],PT(cur,r),k=>PT(C(k),r),r)}
     }else{
       const stay=k=>PT(C(k),e1);add(K[e1],A,stay,e1);news(stay);
@@ -1237,9 +1257,9 @@ const penArt=(u)=>{const blue=css('--sel'),dot=(p,f)=>`<circle cx="${p[0]}" cy="
   return(pen.see?line(pen.see,true):'')+(pen.pts.length>1?line(pen.pts):'')+pen.pts.map(p=>dot(p,blue)).join('')+(pen.see?dot(pen.see.at(-1),'#fff'):'')};
 // Names of the curves: a shoulder cuts under the line above it, the others round a corner of the ink or of the white
 function arcName(i){
-  const K=S.ax.k,n=K.length,cap=c=>{const g=curve(c,i),next=q=>PT(c,q===i?i+1:(q-1+n)%n),f=next(g.hi),u=next(g.vi);return(f[0]-g.cx)*g.sx<0||(u[1]-g.cy)*g.sy<0};
+  const K=S.ax.k,n=K.length,cap=c=>{const g=curve(c,i),next=q=>PT(c,q===i?i+1:(q-1+n)%n),f=next(g.hi),u=next(g.vi);return(f[0]-g.x-g.sx*g.rx)*g.sx<0||(u[1]-g.y-g.sy*g.ry)*g.sy<0};
   // In a flipped letter a line may turn back inside the ink, so most of the masters decide
-  const ms=MK();return ms.filter(k=>cap(S.ax.m[k].c)).length*2>ms.length?'כתף':'פינה פנימית';
+  const ms=MK();return(ms.filter(k=>cap(S.ax.m[k].c)).length*2>ms.length?'כתף':'פינה פנימית')+(K[i][3]?' הפוכה':'');
 }
 function grips(l,F,FH,lines){
   const c=l.c,K=S.ax.k,blue=css('--sel'),bx=$('canvas').getBoundingClientRect(),u=Math.min(bx.width/F,bx.height/FH)||20,touch=COARSE.matches,r=(touch?7:4.5)/u,hit=(touch?20:9)/u;
@@ -1291,6 +1311,7 @@ function roundDrag(e,{at,arc}){
 const says=(c,[what,i])=>{const k=S.ax.k[i];if(what==='n')return`x ${PT(c,i)[0]}  y ${PT(c,i)[1]}`;if(isArc(k)){const g=curve(c,i);return g.rx===g.ry?`r ${g.rx}`:`${g.rx} × ${g.ry}`}return k==='v'?`x ${PT(c,i)[0]}`:`y ${PT(c,i)[1]}`};
 function axKey(e){
   const t={KeyV:'move',KeyP:'pen',KeyC:'round'}[e.code];if(t&&!e.ctrlKey&&!e.metaKey){setTool(t);return}
+  if(e.code==='KeyF'&&!e.ctrlKey&&!e.metaKey&&pick){const a=cornerOf(pick)?.arc;if(a!==undefined)turnOver(a);return}
   if(pen&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();if(pen.pts.length>1)pen.pts.pop();else pen=null;if(pen)pen.see=null;draw();return}
   if(!pick||live())return;
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -1308,7 +1329,7 @@ function axTools(){
   if(live())o=`<p class="empty">זה מצב ביניים, והוא מחושב. כדי לצייר בוחרים מאסטר, או מוסיפים אחד כאן.</p>${AX.t>0&&MK().length<MMAX?`<div class="axacts here">${btn('here','להוסיף מאסטר כאן')}</div>`:''}`;
   else if(pick){const [what,i]=pick,[x,y]=PT(l.c,i),k=K[i],co=what==='n'?cornerOf(pick):{},corner=co.at!==undefined;
     if(what==='n')o=`<b>${corner?co.arc!==undefined?'פינה וקצה של עיגול':'פינה':'קצה של עיגול'}</b><div class="fields two" style="margin-top:8px">${val('x','X',x)}${val('y','Y',y)}</div><div class="axacts">${corner?btn('round','לעגל את הפינה'):''}${btn('del','למחוק')}</div>`;
-    else if(isArc(k)){const g=curve(l.c,i);o=`<b>${arcName(i)}</b><div class="fields two" style="margin-top:8px">${g.rx===g.ry?val('r','R',g.rx):val('rx','RX',g.rx)+val('ry','RY',g.ry)}</div><div class="axacts">${g.rx||g.ry?btn('sharp','פינה חדה, רק כאן'):btn('open','לעגל את הפינה')}${btn('drop','למחוק בכל המאסטרים')}</div>`}
+    else if(isArc(k)){const g=curve(l.c,i);o=`<b>${arcName(i)}</b><div class="fields two" style="margin-top:8px">${g.rx===g.ry?val('r','R',g.rx):val('rx','RX',g.rx)+val('ry','RY',g.ry)}</div><div class="axacts">${g.rx||g.ry?btn('turn','להפוך את העיגול')+btn('sharp','פינה חדה, רק כאן'):btn('open','לעגל את הפינה')}${btn('drop','למחוק בכל המאסטרים')}</div>`}
     else o=`<b>${k==='v'?'צלע אנכית':'צלע אופקית'}</b><div class="fields two" style="margin-top:8px">${k==='v'?val('x','X',x):val('y','Y',y)}</div><div class="axacts">${slanted(l.c,i)?btn('level','ליישר את הקו'):btn('split','להוסיף מדרגה')}${btn('del','למחוק')}</div>`;
   }
   $('axsel').innerHTML=o;
@@ -1318,7 +1339,7 @@ $('axed').addEventListener('click',e=>{
   const s=e.target.closest('[data-arc]');if(s){pick=['g',+s.dataset.arc];draw();return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.ar){const [i,v]=d.ar.split(',').map(Number);pick=['g',i];axEdit(c=>{const g=curve(c,i);setR(c,i,Math.max(0,nudge(g.rx,v)),Math.max(0,nudge(g.ry,v)));yieldTo(c,i);return c});axTools();drawCanvas()}
-  else if(d.xa==='round')roundCorner(cornerOf(pick).at);else if(d.xa==='del')remove();else if(d.xa==='level')level(pick[1]);else if(d.xa==='here')$('mAdd').onclick();
+  else if(d.xa==='round')roundCorner(cornerOf(pick).at);else if(d.xa==='del')remove();else if(d.xa==='level')level(pick[1]);else if(d.xa==='turn')turnOver(pick[1]);else if(d.xa==='here')$('mAdd').onclick();
   else if(d.xa==='open')axEdit(c=>{const i=pick[1],n=S.ax.k.length;setR(c,i,Math.max(1,Math.min(2,lenSeg(c,(i+n-1)%n),lenSeg(c,(i+1)%n))));yieldTo(c,i);return c});else if(d.xa==='split')split(pick[1]);else if(d.xa==='drop')dropArc(pick[1]);
   else if(d.xa==='sharp')axEdit(c=>{setR(c,pick[1],0);return c});
   else if(d.d){e.preventDefault();const i=b.parentElement.querySelector('input');axField(i.dataset.xf,nudge(+i.value,+d.d))}

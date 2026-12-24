@@ -50,10 +50,20 @@ await d([7,4],[5,4]);await cl(6,9.5);await p.click('[data-xa=level]');assert(!/×
 c=await d([7,4],[5,4],'Shift');assert.deepEqual(c.slice(10,16),[7,2,5,4,5,15]);await p.keyboard.press('Control+z');
 await p.click('.solo [data-so="0"]');c=await d([7,4],[5,4]);assert.deepEqual(c.slice(10,16),[7,2,5,4,5,15]);c=await d([5,4],[5,5]);assert.deepEqual(c.slice(10,16),[8,2,5,5,5,15]);c=await d([5,5],[6,4]);assert.deepEqual(c.slice(10,16),[8,2,6,4,6,15]);
 c=await d([0,5],[-1,5]);assert.equal((await S()).m.m.w,12);for(let i=0;i<4;i++)await p.keyboard.press('Control+z');await p.click('.solo [data-so="1"]');console.log('points ok')}
+// 8c a curve turns over and back; the others keep their shape
+{const g1=await shapes();await p.keyboard.press('KeyP');await cl(7,5);await cl(9,5);await cl(9,8);await cl(7,8);await p.keyboard.press('KeyC');await cl(9,5);await p.keyboard.press('KeyV');assert(await inkAt('m',8.3,5.7)&&!await inkAt('m',8.8,5.2));
+await p.click('[data-xa=turn]');assert(!await inkAt('m',8.3,5.7)&&await inkAt('m',7.3,6.5));await others('m',g1);const k=(await S()).k;assert(k.some(x=>x[3]==='~'));
+// between the masters the block keeps its heights
+const mid=await p.evaluate(()=>{const c=inst(.9,0).c;return Math.min(...c.filter((v,i)=>i%2&&v>4))});assert(mid>=4.9&&mid<=5.1,'block slides: '+mid);
+await p.keyboard.press('KeyF');assert(await inkAt('m',8.3,5.7));for(let i=0;i<4;i++)await p.keyboard.press('Control+z');const z=await shapes();assert.deepEqual(z,g1);console.log('turn ok')}
 // 9 blank state
 await p.evaluate(()=>{const a=document.getElementById('axT');a.value=500;a.oninput({target:a})});console.log('live:',await p.textContent('#axsel'));await p.click('#mAdd');assert.equal(Object.keys((await S()).m).length,6);
 // a slanted line left by an earlier version is put right when it loads
 await p.evaluate(()=>{const k='hebfont-lab-v1',s=JSON.parse(localStorage.getItem(k));s.ax={at:1,k:['v','h','v','h','v','h','H++','v','h','v','V++','h'],m:{f:{t:1,b:1,w:11,c:[0,0,11,0,11,15,7,15,7,2,5,2,3,5,1,15,0,15,0,5,3,2,0,2]},h:{t:1,b:0,w:11,c:[0,0,11,0,11,15,10,15,10,2,9,2,9,2,9,15,0,15,0,5,3,2,0,2]},l:{t:0,b:0,w:11,c:[0,0,11,0,11,15,10,15,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2]}}};window.__s=JSON.stringify(s)});
 const st=await p.evaluate(()=>window.__s);const q=await b.newPage();await q.addInitScript(t=>{if(!localStorage.getItem('x')){localStorage.setItem('hebfont-lab-v1',t);localStorage.setItem('x','1')}},st);await q.goto('file://'+require('path').resolve(__dirname,'../lab/index.html'));await q.waitForTimeout(400);
 assert.deepEqual((await q.evaluate(()=>JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax.m.f.c)).slice(8,16),[7,2,5,2,1,5,1,15]);console.log('upright ok');
+// a path from the first version of the pen, waiting in one point, is laid along its line; no shape changes
+const old={v:2,at:5,k:["v","h","v","h","v","h","H--","v","h","H++","v","h","v","V++","h"],m:{f:{b:1,t:1,w:11,c:[0,0,11,0,11,15,2,15,2,5,4,5,5,4,5,2,3,2,1,4,1,15,0,15,0,5,3,2,0,2]},h:{b:0,t:1,w:11,c:[0,0,11,0,11,15,10,15,10,15,10,15,10,15,10,2,9,2,9,2,9,15,0,15,0,5,3,2,0,2]},l:{b:0,t:0,w:11,c:[0,0,11,0,11,15,10,15,10,15,10,15,10,15,10,2,5,2,1,5,1,15,0,15,0,5,3,2,0,2]}}};
+const r=await(await b.newContext()).newPage();r.on('pageerror',e=>er.push(e.message));await r.addInitScript(o=>{if(!localStorage.getItem('x')){localStorage.setItem('hebfont-lab-v1',o);localStorage.setItem('x','1')}},JSON.stringify({...JSON.parse(st),ax:old}));await r.goto('file://'+require('path').resolve(__dirname,'../lab/index.html'));await r.waitForTimeout(400);
+{const a=await r.evaluate(()=>JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax);assert.deepEqual(a.m.f.c,old.m.f.c);for(const k of 'hl')assert.deepEqual(a.m[k].c.slice(6,16),[10,15,10,5,10,5,10,5,10,2]);assert.deepEqual(a.m.h.c.slice(16),old.m.h.c.slice(16));console.log('flat ok')}
 assert.deepEqual(er,[]);console.log('pen ok');await b.close()})().catch(e=>{console.log(String(e.stack).slice(0,700));process.exit(1)})
