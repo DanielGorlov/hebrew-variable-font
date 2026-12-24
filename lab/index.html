@@ -251,9 +251,9 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
       <div class="axtop"><svg id="axmap" viewBox="0 0 264 186" role="img" aria-label="מפת המרחב: למעלה כבד, למטה קל. ימין ושמאל: איפה נמצא הלבן"></svg>
       <div><div class="axv"><b id="axnum"></b><span id="axname"></span></div><ul class="axw" id="axw" aria-live="polite"></ul></div></div>
       <div class="olrow"><label for="axT">משקל</label><output id="axTv" for="axT"></output></div>
-      <div class="olrow"><button data-axd="t,-1" aria-label="קל יותר">−</button><input type="range" id="axT" min="100" max="900" step="25" title="קופץ בקובייה שלמה, ובאיזון גם לאמצע המדויק. עם Alt זזים חופשי"><button data-axd="t,1" aria-label="כבד יותר">+</button></div>
+      <div class="olrow"><button data-axd="t,-1" aria-label="קל יותר">−</button><input type="range" id="axT" min="100" max="900" step="25" title="קופץ בקובייה שלמה. עם Alt זזים חופשי"><button data-axd="t,1" aria-label="כבד יותר">+</button></div>
       <div class="olrow"><label for="axB">איזון</label><output id="axBv" for="axB"></output></div>
-      <div class="olrow"><button data-axd="b,-1" aria-label="משקל שמאלה">−</button><input type="range" id="axB" min="0" max="100" step="any" title="קופץ בקובייה שלמה, ובאיזון גם לאמצע המדויק. עם Alt זזים חופשי"><button data-axd="b,1" aria-label="משקל ימינה">+</button></div>
+      <div class="olrow"><button data-axd="b,-1" aria-label="משקל שמאלה">−</button><input type="range" id="axB" min="0" max="100" step="any" title="קופץ בחצי קובייה. עם Alt זזים חופשי"><button data-axd="b,1" aria-label="משקל ימינה">+</button></div>
       <div class="olrow swrow mrow"><span>במפה</span><div class="seg" role="group" aria-label="מה עושה גרירה במפה"><button data-mm="0">מסתכלים</button><button data-mm="1">מזיזים מאסטרים</button></div></div>
       <div class="olrow swrow mrow"><span>מאסטר בכל קובייה</span><div class="seg" role="group" aria-label="מאסטרים מחושבים בכל קפיצה של קובייה"><button data-mg="0">כבוי</button><button data-mg="1">דלוק</button></div></div>
       <p class="msay" id="mSay" aria-live="polite"></p>
@@ -1027,10 +1027,10 @@ function setAx(t,b,want=b,mid){
   const at=masterAt(AX.t,AX.b);if(at!==AX.at){AX.at=at;pick=null;sh=-1;editing=tool!=='move'}
   draw();
 }
-// The axes jump by whole cubes, so that every stop sits on the grid (Danny, 24.12, 03:53). With Alt they move freely.
-// Weight: a cube of white, an eighth of the axis. Balance: a cube that goes from stem to stem, so the lighter the letter, the fewer stops.
-// The stops are found from the letter itself: the places where the right stem is a whole number of cubes.
-// The exact middle, where both stems are the same, is always a stop too, also when it takes half a cube (Danny, 24.12, 04:03).
+// The axes jump along the grid (Danny, 24.12, 03:53 and 04:09). With Alt they move freely.
+// Weight: a cube of white, an eighth of the axis. Balance: half a cube that goes from stem to stem, so the lighter the letter, the fewer stops.
+// The stops are found from the letter itself: the places where the right stem is a whole number of half cubes.
+// The exact middle, where both stems are the same, is always a stop too. In a weight between two cubes (Alt) it can be a quarter.
 let stopFor='',stopAt={};
 // Where f, which is u at one end of the balance and w at the other, passes zero
 function cross(f,u,w){
@@ -1041,8 +1041,8 @@ function cross(f,u,w){
 function stopsOf(t){
   const key=axText();if(key!==stopFor){stopFor=key;stopAt={}}if(stopAt[t])return stopAt[t];
   const R=b=>runs(inst(t,b)).at(-1),D=b=>{const r=runs(inst(t,b));return r.at(-1)-r[0]},a=R(0),z=R(1),o=[0,1];let mid=null;
-  if(!fin(a)||!fin(z))return{o:Array.from({length:9},(_,i)=>i/8),mid}; // no stem to measure
-  for(let n=Math.floor(Math.min(a,z)+1.01);n<Math.max(a,z)-.01;n++)o.push(cross(b=>R(b)-n,a-n,z-n));
+  if(!fin(a)||!fin(z))return{o:Array.from({length:17},(_,i)=>i/16),mid}; // no stem to measure
+  for(let n=Math.floor(2*Math.min(a,z)+1.02)/2;n<Math.max(a,z)-.01;n+=.5)o.push(cross(b=>R(b)-n,a-n,z-n));
   if(D(0)*D(1)<0){const m=cross(D,D(0),D(1));mid=o.find(b=>Math.abs(b-m)<.004)??m;o.push(mid)}
   return stopAt[t]={o:[...new Set(o)].sort((x,y)=>x-y),mid};
 }
@@ -1088,13 +1088,13 @@ let placing=false; // on: a drag on the map moves a master instead of only looki
 const canMove=k=>!!S.ax.m[k]&&!S.ax.m[k].g&&!ENDS.includes(k);
 // A place is free when no other master sits there. At the light end all the balances are one place, and it is taken.
 function place(k,t,b){const m=S.ax.m[k];t=Math.max(1/32,qT(t));if(b!==m.b)b=qB(b);const o=masterAt(t,b);if(!canMove(k)||o!=='live'&&!S.ax.m[o].g||t===m.t&&b===m.b)return false;m.t=t;m.b=b;AX.at=k;return true}
-// A new master starts as the letter that is already there, put on whole cubes. In the exact middle a stem may take half a cube (half)
+// A new master starts as the letter that is already there, put on whole cubes, or on halves where a stem stands on half a cube (half)
 function whole(c,K,half){
   const o=c.map((v,i)=>i%2?Math.min(H,Math.max(0,Math.round(v))):half?Math.round(2*v)/2:Math.round(v));K.forEach((k,i)=>{if(isArc(k)){const g=curve(c,i,K);if(Math.abs(g.rx-g.ry)<0.01){const y=curve(o,i,K).y;setR(o,i,Math.min(Math.round(g.rx),g.sy>0?H-y:y),undefined,K)}}});return o;
 }
 $('mAdd').onclick=()=>{
   if(!live()||AX.t===0||HK().length>=MMAX)return;
-  let i=1;while(S.ax.m['x'+i])i++;const id='x'+i,l=inst(AX.t,AX.b),half=isMid(AX.t,AX.b);commit();
+  let i=1;while(S.ax.m['x'+i])i++;const id='x'+i,l=inst(AX.t,AX.b),half=runs(l).some(v=>Math.abs(v%1-.5)<.02);commit();
   const m={n:'ח',t:AX.t,b:AX.b,w:l.w,p:[],x:l.x.map((c,i)=>whole(c,S.ax.x[i].k,half)),c:whole(l.c,S.ax.k,half)};S.ax.m[id]=m;settle(m);AX.at=id;pick=null;draw();
 };
 $('mDel').onclick=()=>{if(!canMove(AX.at))return;commit();delete S.ax.m[AX.at];AX.at='live';pick=null;draw()};

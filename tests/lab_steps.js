@@ -16,8 +16,8 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
   await go(.25, 0); assert.equal(await p.$$eval('#glyphs [data-m^=g]', x => x.length), 1); await p.screenshot({ path: '/tmp/steps.png' }); // only the computed one on screen is in the strip
   assert(await off() < .02);
   for (let w = 1; w <= 9; w++) for (let l = 1; l <= 10 - w; l++) { const t = (9 - w) / 8, h = await p.evaluate(([t, b]) => { const l = inst(t, b), h = health(l); return [h.bad, runs(l).map(v => +v.toFixed(2)).join()]; }, [t, t ? (10 - w - l) / (8 * t) : 0]); assert.equal(h[1], [l, w, 11 - l - w].join()); assert(!h[0], `${l}|${w}: ${h[0]}`); }
-  // the buttons go from cube to cube: along the weight, and along the balance of the heavy letter
-  const walk = async (k, n) => { const o = [await num()]; for (let i = 0; i < 9; i++) { await p.click(`[data-axd="${k},${n}"]`); o.push(await num()); } return o.map(v => v.replace(/ /g, '')).join(' '); };
+  // the buttons go from cube to cube: along the weight, and along the balance of the heavy letter, two half cubes at a time
+  const walk = async (k, n) => { const o = [await num()]; for (let i = 0; i < 9; i++) { for (let j = 0; j < (k === 'b' ? 2 : 1); j++) await p.click(`[data-axd="${k},${n}"]`); o.push(await num()); } return o.map(v => v.replace(/ /g, '')).join(' '); };
   await go(1, 0); assert.equal(await walk('b', 1), '9|1|1 8|1|2 7|1|3 6|1|4 5|1|5 4|1|6 3|1|7 2|1|8 1|1|9 1|1|9'); await go(1, 0); assert.equal(await walk('t', -1), '9|1|1 8|2|1 7|3|1 6|4|1 5|5|1 4|6|1 3|7|1 2|8|1 1|9|1 1|9|1');
   await go(1, 1); assert.equal(await walk('t', -1), '1|1|9 1|2|8 1|3|7 1|4|6 1|5|5 1|6|4 1|7|3 1|8|2 1|9|1 1|9|1'); await go(.7, 0); await p.click('[data-axd="t,1"]'); assert.equal(await num(), '7 | 3 | 1');
   // the scale is 100 to 900, and a cube of white is 100
