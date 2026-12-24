@@ -251,9 +251,9 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
       <div class="axtop"><svg id="axmap" viewBox="0 0 264 186" role="img" aria-label="מפת המרחב: למעלה כבד, למטה קל. ימין ושמאל: איפה נמצא הלבן"></svg>
       <div><div class="axv"><b id="axnum"></b><span id="axname"></span></div><ul class="axw" id="axw" aria-live="polite"></ul></div></div>
       <div class="olrow"><label for="axT">משקל</label><output id="axTv" for="axT"></output></div>
-      <div class="olrow"><button data-axd="t,-1" aria-label="קל יותר">−</button><input type="range" id="axT" min="100" max="900" step="25" title="קופץ בקובייה שלמה. עם Alt זזים חופשי"><button data-axd="t,1" aria-label="כבד יותר">+</button></div>
+      <div class="olrow"><button data-axd="t,-1" aria-label="קל יותר">−</button><input type="range" id="axT" min="100" max="900" step="25" title="קופץ בקובייה שלמה, ובאיזון גם לאמצע המדויק. עם Alt זזים חופשי"><button data-axd="t,1" aria-label="כבד יותר">+</button></div>
       <div class="olrow"><label for="axB">איזון</label><output id="axBv" for="axB"></output></div>
-      <div class="olrow"><button data-axd="b,-1" aria-label="משקל שמאלה">−</button><input type="range" id="axB" min="0" max="100" step="any" title="קופץ בקובייה שלמה. עם Alt זזים חופשי"><button data-axd="b,1" aria-label="משקל ימינה">+</button></div>
+      <div class="olrow"><button data-axd="b,-1" aria-label="משקל שמאלה">−</button><input type="range" id="axB" min="0" max="100" step="any" title="קופץ בקובייה שלמה, ובאיזון גם לאמצע המדויק. עם Alt זזים חופשי"><button data-axd="b,1" aria-label="משקל ימינה">+</button></div>
       <div class="olrow swrow mrow"><span>במפה</span><div class="seg" role="group" aria-label="מה עושה גרירה במפה"><button data-mm="0">מסתכלים</button><button data-mm="1">מזיזים מאסטרים</button></div></div>
       <div class="olrow swrow mrow"><span>מאסטר בכל קובייה</span><div class="seg" role="group" aria-label="מאסטרים מחושבים בכל קפיצה של קובייה"><button data-mg="0">כבוי</button><button data-mg="1">דלוק</button></div></div>
       <p class="msay" id="mSay" aria-live="polite"></p>
@@ -474,7 +474,7 @@ function cleanAx(o){
 }
 const newAx=()=>({v:3,at:0,k:K0.slice(),x:[],m:clone(DRAFT),g:false});
 const AXKEY=KEY+'-axes';
-const AX={on:false,at:'m',t:0.75,b:0,want:0}; // want: the balance that was asked for last, before it was moved to a whole cube
+const AX={on:false,at:'m',t:0.75,b:0,want:0,mid:false}; // want: the balance that was asked for last, before it was moved to a stop. mid: the exact middle was asked for
 try{const v=JSON.parse(localStorage.getItem(AXKEY));if(v&&v.t>=0&&v.t<=1&&v.b>=0&&v.b<=1){AX.on=v.on===true;AX.t=v.t;AX.b=v.b}}catch(e){}
 // What lies between the masters. The rule (Danny, 24.12: what is the same in the masters around a place stays the same there):
 // - each side of the map, usual (balance 0) and flipped (balance 1), is worked out from its own masters only;
@@ -823,7 +823,7 @@ function drawBig(){
     return`<svg viewBox="${x0} -1.5 ${F} ${H+3}" height="${(H+3)*px}" role="img">${r.o}</svg>`}).join('');
 }
 // After undo, or masters that came from another device, the marked master may have moved or be gone
-function axFollow(){const m=S.ax.m[AX.at];if(m){if(m.t&&AX.b!==m.b)AX.want=AX.b=m.b;AX.t=m.t}else AX.at=masterAt(AX.t,AX.b)}
+function axFollow(){const m=S.ax.m[AX.at];if(m){if(m.t&&AX.b!==m.b){AX.want=AX.b=m.b;AX.mid=false}AX.t=m.t}else AX.at=masterAt(AX.t,AX.b)}
 function draw(){
   if(AX.on)follow();axFollow();
   const l=L();if(sel>=l.p.length)sel=-1;
@@ -1021,30 +1021,36 @@ canvas.addEventListener('pointerdown',e=>{
   e.preventDefault();
 });
 // ---- axes mode: moving in the space, the map, and the check for breaks ----
-function setAx(t,b,want=b){
+function setAx(t,b,want=b,mid){
   // A master that was placed on the older grid, of 24 steps, keeps its place
-  AX.want=want;[AX.t,AX.b]=masterAt(t,b)==='live'?[qT(t),fB(b)]:[t,b];
+  AX.want=want;[AX.t,AX.b]=masterAt(t,b)==='live'?[qT(t),fB(b)]:[t,b];AX.mid=mid??isMid(AX.t,AX.b);
   const at=masterAt(AX.t,AX.b);if(at!==AX.at){AX.at=at;pick=null;sh=-1;editing=tool!=='move'}
   draw();
 }
 // The axes jump by whole cubes, so that every stop sits on the grid (Danny, 24.12, 03:53). With Alt they move freely.
 // Weight: a cube of white, an eighth of the axis. Balance: a cube that goes from stem to stem, so the lighter the letter, the fewer stops.
 // The stops are found from the letter itself: the places where the right stem is a whole number of cubes.
+// The exact middle, where both stems are the same, is always a stop too, also when it takes half a cube (Danny, 24.12, 04:03).
 let stopFor='',stopAt={};
-function stops(t){
-  if(t===0)return[0];const key=axText();if(key!==stopFor){stopFor=key;stopAt={}}if(stopAt[t])return stopAt[t];
-  const R=b=>runs(inst(t,b)).at(-1),a=R(0),z=R(1),o=[0,1];
-  if(!fin(a)||!fin(z))return Array.from({length:9},(_,i)=>i/8); // no stem to measure
-  for(let n=Math.floor(Math.min(a,z)+1.01);n<Math.max(a,z)-.01;n++){
-    let p=0,q=1,u=a-n,w=z-n,b=.5;
-    for(let i=0;i<24;i++){b=i%3===2?(p+q)/2:p-u*(q-p)/(w-u);const v=R(b)-n;if(Math.abs(v)<.0006)break;if((v>0)===(u>0)){p=b;u=v}else{q=b;w=v}}
-    o.push(fB(b));
-  }
-  return stopAt[t]=[...new Set(o)].sort((x,y)=>x-y);
+// Where f, which is u at one end of the balance and w at the other, passes zero
+function cross(f,u,w){
+  let p=0,q=1,b=.5;
+  for(let i=0;i<24;i++){b=i%3===2?(p+q)/2:p-u*(q-p)/(w-u);const v=f(b);if(Math.abs(v)<.0006)break;if((v>0)===(u>0)){p=b;u=v}else{q=b;w=v}}
+  return fB(b);
 }
+function stopsOf(t){
+  const key=axText();if(key!==stopFor){stopFor=key;stopAt={}}if(stopAt[t])return stopAt[t];
+  const R=b=>runs(inst(t,b)).at(-1),D=b=>{const r=runs(inst(t,b));return r.at(-1)-r[0]},a=R(0),z=R(1),o=[0,1];let mid=null;
+  if(!fin(a)||!fin(z))return{o:Array.from({length:9},(_,i)=>i/8),mid}; // no stem to measure
+  for(let n=Math.floor(Math.min(a,z)+1.01);n<Math.max(a,z)-.01;n++)o.push(cross(b=>R(b)-n,a-n,z-n));
+  if(D(0)*D(1)<0){const m=cross(D,D(0),D(1));mid=o.find(b=>Math.abs(b-m)<.004)??m;o.push(mid)}
+  return stopAt[t]={o:[...new Set(o)].sort((x,y)=>x-y),mid};
+}
+const stops=t=>t===0?[0]:stopsOf(t).o,isMid=(t,b)=>t>0&&b===stopsOf(t).mid;
 const jumpB=(t,b)=>t===0?b:stops(t).reduce((x,y)=>Math.abs(y-b)<Math.abs(x-b)?y:x),to01=v=>Math.min(1,Math.max(0,v));
-// When the weight changes, the balance goes to the stop nearest to what was asked for, so going there and back returns to the same place
-function goT(v,free){const t=free?qT(v):Math.round(to01(v)*8)/8;setAx(t,free?AX.b:jumpB(t,AX.want),AX.want)}
+// When the weight changes, a balanced letter stays balanced. Any other balance goes to the stop nearest to what was asked for,
+// so going there and back returns to the same place.
+function goT(v,free){const t=free?qT(v):Math.round(to01(v)*8)/8,m=AX.mid&&t>0?stopsOf(t).mid:null;setAx(t,free?AX.b:m??jumpB(t,AX.want),AX.want,!free&&AX.mid)}
 function goB(v,free){setAx(AX.t,free?qB(v):jumpB(AX.t,to01(v)))}
 function axStep(k,n,free){
   if(k==='t')goT(free?AX.t+n/32:(n>0?Math.floor(AX.t*8+1e-6)+1:Math.ceil(AX.t*8-1e-6)-1)/8,free);
@@ -1082,14 +1088,14 @@ let placing=false; // on: a drag on the map moves a master instead of only looki
 const canMove=k=>!!S.ax.m[k]&&!S.ax.m[k].g&&!ENDS.includes(k);
 // A place is free when no other master sits there. At the light end all the balances are one place, and it is taken.
 function place(k,t,b){const m=S.ax.m[k];t=Math.max(1/32,qT(t));if(b!==m.b)b=qB(b);const o=masterAt(t,b);if(!canMove(k)||o!=='live'&&!S.ax.m[o].g||t===m.t&&b===m.b)return false;m.t=t;m.b=b;AX.at=k;return true}
-// A new master starts as the letter that is already there, put on whole cubes
-function whole(c,K){
-  const o=c.map((v,i)=>i%2?Math.min(H,Math.max(0,Math.round(v))):Math.round(v));K.forEach((k,i)=>{if(isArc(k)){const g=curve(c,i,K);if(Math.abs(g.rx-g.ry)<0.01){const y=curve(o,i,K).y;setR(o,i,Math.min(Math.round(g.rx),g.sy>0?H-y:y),undefined,K)}}});return o;
+// A new master starts as the letter that is already there, put on whole cubes. In the exact middle a stem may take half a cube (half)
+function whole(c,K,half){
+  const o=c.map((v,i)=>i%2?Math.min(H,Math.max(0,Math.round(v))):half?Math.round(2*v)/2:Math.round(v));K.forEach((k,i)=>{if(isArc(k)){const g=curve(c,i,K);if(Math.abs(g.rx-g.ry)<0.01){const y=curve(o,i,K).y;setR(o,i,Math.min(Math.round(g.rx),g.sy>0?H-y:y),undefined,K)}}});return o;
 }
 $('mAdd').onclick=()=>{
   if(!live()||AX.t===0||HK().length>=MMAX)return;
-  let i=1;while(S.ax.m['x'+i])i++;const id='x'+i,l=inst(AX.t,AX.b);commit();
-  const m={n:'ח',t:AX.t,b:AX.b,w:l.w,p:[],x:l.x.map((c,i)=>whole(c,S.ax.x[i].k)),c:whole(l.c,S.ax.k)};S.ax.m[id]=m;settle(m);AX.at=id;pick=null;draw();
+  let i=1;while(S.ax.m['x'+i])i++;const id='x'+i,l=inst(AX.t,AX.b),half=isMid(AX.t,AX.b);commit();
+  const m={n:'ח',t:AX.t,b:AX.b,w:l.w,p:[],x:l.x.map((c,i)=>whole(c,S.ax.x[i].k,half)),c:whole(l.c,S.ax.k,half)};S.ax.m[id]=m;settle(m);AX.at=id;pick=null;draw();
 };
 $('mDel').onclick=()=>{if(!canMove(AX.at))return;commit();delete S.ax.m[AX.at];AX.at='live';pick=null;draw()};
 for(const [id,f] of[['mT',(v,m)=>[toT(v),m.b]],['mB',(v,m)=>[m.t,v/100]]])$(id).onchange=e=>{
@@ -1789,7 +1795,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 addEventListener('online',()=>push());
 // The computed masters are put in before the first look, so filling them in does not count as a change of his
 follow(true);axTxt=axText();
-if(masterAt(AX.t,AX.b)==='live'){AX.t=Math.round(AX.t*8)/8;AX.b=jumpB(AX.t,AX.b);AX.at=masterAt(AX.t,AX.b)}AX.want=AX.b;
+if(masterAt(AX.t,AX.b)==='live'){AX.t=Math.round(AX.t*8)/8;AX.b=jumpB(AX.t,AX.b);AX.at=masterAt(AX.t,AX.b)}AX.want=AX.b;AX.mid=isMid(AX.t,AX.b);
 layout();tabName();draw();startSync();
 }
 </script>
