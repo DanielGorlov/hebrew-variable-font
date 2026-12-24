@@ -16,6 +16,10 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
   await go(.25, 0); assert.equal(await p.$$eval('#glyphs [data-m^=g]', x => x.length), 1); await p.screenshot({ path: '/tmp/steps.png' }); // only the computed one on screen is in the strip
   assert(await off() < .02);
   for (let w = 1; w <= 9; w++) for (let l = 1; l <= 10 - w; l++) { const t = (9 - w) / 8, h = await p.evaluate(([t, b]) => { const l = inst(t, b), h = health(l); return [h.bad, runs(l).map(v => +v.toFixed(2)).join()]; }, [t, t ? (10 - w - l) / (8 * t) : 0]); assert.equal(h[1], [l, w, 11 - l - w].join()); assert(!h[0], `${l}|${w}: ${h[0]}`); }
+  // the buttons go from cube to cube: along the weight, and along the balance of the heavy letter
+  const walk = async (k, n) => { const o = [await num()]; for (let i = 0; i < 9; i++) { await p.click(`[data-axd="${k},${n}"]`); o.push(await num()); } return o.map(v => v.replace(/ /g, '')).join(' '); };
+  await go(1, 0); assert.equal(await walk('b', 1), '9|1|1 8|1|2 7|1|3 6|1|4 5|1|5 4|1|6 3|1|7 2|1|8 1|1|9 1|1|9'); await go(1, 0); assert.equal(await walk('t', -1), '9|1|1 8|2|1 7|3|1 6|4|1 5|5|1 4|6|1 3|7|1 2|8|1 1|9|1 1|9|1');
+  await go(1, 1); assert.equal(await walk('t', -1), '1|1|9 1|2|8 1|3|7 1|4|6 1|5|5 1|6|4 1|7|3 1|8|2 1|9|1 1|9|1'); await go(.7, 0); await p.click('[data-axd="t,1"]'); assert.equal(await num(), '7 | 3 | 1');
   // a computed master follows a drawn one, and what Danny changes becomes his
   await go(.5, 0); assert.equal(await num(), '5 | 5 | 1'); assert.match(await p.textContent('#axname'), /מחושב/);
   const mid = () => S().then(a => a.m.gw4 && a.m.gw4.c.join()), w0 = await mid(), arc = await p.evaluate(() => [...document.querySelectorAll('#axarcs [data-arc]')].map(e => +e.dataset.arc));
@@ -38,6 +42,13 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
   a = await S(); await p.reload(); await p.waitForTimeout(300); assert.deepEqual((await S()).m, a.m);
   const ms = await p.evaluate(() => { const t = performance.now(); for (let i = 0; i < 20; i++) draw(); return (performance.now() - t) / 20; }); console.log('draw', ms.toFixed(1), 'ms');
   await p.click('[data-mg="0"]'); a = await S(); assert(!a.g); assert.equal(count(a, true), 0); assert.equal(count(a, false), hand);
+  // a letter saved before the switch existed gets them by itself, nothing is written, and the drawn ones stay
+  a = await S(); delete a.g; const c = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); c.on('pageerror', e => er.push('saved ' + e.message)); c.setDefaultTimeout(3000);
+  await c.addInitScript(o => { if (!localStorage.getItem('x')) { localStorage.setItem('hebfont-lab-v1', o); localStorage.setItem('x', '1'); } }, await p.evaluate(a => { const s = JSON.parse(localStorage.getItem('hebfont-lab-v1')); s.ax = a; return JSON.stringify(s); }, a)); await c.goto(U); await c.click('[data-md=axes]'); await c.waitForTimeout(300);
+  const r = await c.evaluate(() => JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax); assert.equal(count(r, false), hand); assert.equal(Object.keys(r.m).length, 24); assert.equal(r.at, a.at); for (const k in a.m) assert.deepEqual(r.m[k], a.m[k]);
+  await c.click('[data-mg="0"]'); await c.evaluate(() => localStorage.setItem('probe', '1')); await c.reload(); await c.waitForTimeout(300);
+  // over file:// the browser sometimes drops the whole storage on a reload; then there is nothing to check here
+  if (await c.evaluate(() => localStorage.getItem('probe'))) assert.equal(Object.keys((await c.evaluate(() => JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax)).m).length, hand); else console.log('storage lost, not checked');
   // a phone: the switch is within reach
   const q = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); q.on('pageerror', e => er.push('phone ' + e.message)); q.setDefaultTimeout(3000);
   await q.goto(U); await q.tap('[data-md=axes]'); await q.waitForTimeout(300); await q.tap('[data-mg="1"]'); await q.waitForTimeout(200); await q.screenshot({ path: '/tmp/stepsm.png' }); assert.equal(await q.evaluate(() => document.documentElement.scrollWidth), 390);

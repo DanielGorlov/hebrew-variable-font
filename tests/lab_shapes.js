@@ -87,7 +87,7 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
   { // the letter in three parts: the inner corner of the left stem can grow along the roof, and the masters of one side do not pull the other
     const n = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); n.on('pageerror', e => er.push('sides ' + e.message)); n.setDefaultTimeout(3000);
     const roof = [0, 0, 11, 0, 11, 2, 0, 2], m = (n, t, b, right, left) => ({ n, t, b, w: 11, p: [], c: roof, x: [right, left] }), thin = [4, 2, 1, 5, 1, 15, 0, 15, 0, 5, 3, 2], one = [10, 2, 11, 2, 11, 15, 10, 15, 10, 2];
-    const ax = { v: 3, at: 1, k: ['v', 'h', 'v', 'h'], x: [{ q: 'ink', k: ['V++', 'h', 'v', 'h', 'v'] }, { q: 'ink', k: ['h', 'H++', 'v', 'h', 'v', 'V++'] }], m: {
+    const ax = { v: 3, at: 1, g: false, k: ['v', 'h', 'v', 'h'], x: [{ q: 'ink', k: ['V++', 'h', 'v', 'h', 'v'] }, { q: 'ink', k: ['h', 'H++', 'v', 'h', 'v', 'V++'] }], m: {
       l: m('a', 0, 0, one, thin), h: m('b', 1, 0, one, [9, 2, 9, 2, 9, 15, 0, 15, 0, 5, 3, 2]), x2: m('c', .75, 0, one, [9, 2, 7, 4, 7, 15, 0, 15, 0, 5, 3, 2]),
       f: m('d', 1, 1, [4, 2, 11, 2, 11, 15, 2, 15, 2, 5], thin), x1: m('e', .875, 1, [6, 2, 11, 2, 11, 15, 3, 15, 3, 5], thin) } };
     await n.goto(U); await n.click('[data-md=axes]'); await n.waitForTimeout(300);

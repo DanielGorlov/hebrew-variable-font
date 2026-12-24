@@ -1,8 +1,8 @@
 // Random edits of every kind on random masters: nothing may throw, all masters keep the same points,
 // lines stay straight and take turns, and undo returns to the start.
 const { chromium } = require('playwright');
-// Usage: node tests/lab_random.js <seed> [solo]   solo: points move alone, so slanted lines are allowed
-const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
+// Usage: node tests/lab_random.js <seed> [solo] [cubes]   solo: points move alone, so slanted lines are allowed. cubes: with a master at every cube
+const seed = +process.argv[2] || 11, solo = process.argv.includes('solo'), cubes = process.argv.includes('cubes');
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -14,7 +14,8 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
   await p.waitForTimeout(300);
   await p.click(`.solo [data-so="${solo ? 1 : 0}"]`);
   const S = () => p.evaluate(() => JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax);
-  const s0 = await S(), log = {}, T = Date.now();
+  const s0 = await S(); if (cubes) await p.click('[data-mg="1"]'); // undo goes back past the switch too
+  const log = {}, T = Date.now();
   let r = seed;
   const R = n => (r = (r * 16807) % 2147483647) % n;
   const ops = ['pick', 'pick', 'key', 'key', 'key', 'drag', 'split', 'round', 'drop', 'arc', 'arc', 'add', 'del', 'go', 'map', 'pen', 'pen', 'pen', 'rnd', 'rnd', 'bk', 'bk', 'turn', 'box', 'box', 'xs', 'xs', 'free'];

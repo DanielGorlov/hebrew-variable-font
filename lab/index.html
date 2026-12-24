@@ -469,9 +469,9 @@ function cleanAx(o){
     m[k]={n:DRAFT[k]?.n||'ח',t,b,...(k[0]==='g'&&{g:true}),w:l.w,p:[],x:X.map((s,i)=>l.x[i].slice()),c:o.v>=2?l.c.slice():upright(l.c,o.k)};
   }
   if(!(o.v>=3))layFlat(o.k,m);
-  return{v:3,at:o.at,k:o.k.slice(),x:X.map(s=>({q:s.q,k:s.k.slice()})),m,...(o.g===true&&{g:true})};
+  return{v:3,at:o.at,k:o.k.slice(),x:X.map(s=>({q:s.q,k:s.k.slice()})),m,g:o.g!==false}; // Danny asked for the masters at every cube (24.12, 02:47), so a letter saved before the switch gets them
 }
-const newAx=()=>({v:3,at:0,k:K0.slice(),x:[],m:clone(DRAFT)});
+const newAx=()=>({v:3,at:0,k:K0.slice(),x:[],m:clone(DRAFT),g:false});
 const AXKEY=KEY+'-axes';
 const AX={on:false,at:'m',t:0.75,b:0};
 try{const v=JSON.parse(localStorage.getItem(AXKEY));if(v&&v.t>=0&&v.t<=1&&v.b>=0&&v.b<=1){AX.on=v.on===true;AX.t=v.t;AX.b=v.b}}catch(e){}
@@ -871,7 +871,7 @@ document.addEventListener('click',e=>{
   if(d.ol)setOL(d.ol==='1'&&!OL.v?0.2:OL.v,d.ol==='0');
   else if(d.ln){lines=d.ln;try{localStorage.setItem(LKEY,lines)}catch(e){}draw()}
   else if(d.md){AX.on=d.md==='axes';sel=-1;tabName();draw()}
-  else if(d.axd){const [k,n]=d.axd.split(',');setAx(k==='t'?AX.t+n/24:AX.t,k==='b'?AX.b+n/40:AX.b)}
+  else if(d.axd){const [k,n]=d.axd.split(',');axStep(k,+n)}
   else if(d.mm){placing=d.mm==='1';draw()}
   else if(d.to)setTool(d.to)
   else if(d.mg)setSteps(d.mg==='1');
@@ -1037,6 +1037,12 @@ function setAx(t,b){
   const at=masterAt(AX.t,AX.b);if(at!==AX.at){AX.at=at;pick=null;sh=-1;editing=tool!=='move'}
   draw();
 }
+// The buttons beside the sliders. With a master at every cube they go from cube to cube (an eighth of the axis); the sliders stay fine.
+// Below the heaviest weight an eighth of the balance is less than a cube, so there the balance keeps its small step.
+function axStep(k,n){
+  const cube=S.ax.g&&(k==='t'||AX.t===1),v=AX[k],w=cube?(n>0?Math.floor(v*8+1e-6)+1:Math.ceil(v*8-1e-6)-1)/8:v+n/(k==='t'?24:40);
+  setAx(k==='t'?w:AX.t,k==='b'?w:AX.b);
+}
 // ---- a master at every cube (Danny, 24.12: the stem goes by steps of one cube, and between them the font fills in) ----
 // They are worked out, not drawn: what the font gives there between Danny's own masters, put on the cubes. When he changes one of his,
 // its neighbours follow, and what is the same in all his masters stays the same in these. One that he changes becomes his.
@@ -1055,7 +1061,7 @@ function follow(load){
   const was={...M};for(const id in M)if(M[id].g)delete M[id];
   for(const [id,t,b] of STEPS)if(masterAt(t,b)==='live')M[id]=Object.assign(was[id]||{n:'ח',t,b,g:true,p:[]},f(t,b));
 }
-function setSteps(on){if(on===!!S.ax.g)return;commit();if(on)S.ax.g=true;else delete S.ax.g;pick=null;draw()}
+function setSteps(on){if(on===!!S.ax.g)return;commit();S.ax.g=on;pick=null;draw()}
 let lastLive=[0.5,0];
 function goAx(k){if(k){setAx(S.ax.m[k].t,S.ax.m[k].b);return}setAx(...(live()?[AX.t,AX.b]:lastLive))}
 function tabName(){const t=$('tabs').querySelector('[data-tab=letter] span'),p=$('tabs').querySelector('[data-tab=part] span');t.textContent=AX.on?'צירים':'אות';p.textContent=AX.on?'קו':'חלק';if(AX.on)setTab('letter')}
@@ -1082,7 +1088,7 @@ $('axReset').onclick=()=>{if(live())return;commit();
   // A draft fits only while the points are the original ones; otherwise all the masters go back together
   if(!DRAFT[AX.at])return;if(String(S.ax.k)===String(K0)){const m=S.ax.m[AX.at],d={...clone(DRAFT[AX.at]),t:m.t,b:m.b};d.x=S.ax.x.map(s=>s.k.flatMap(()=>[0,0]));d.x=m.x.map((c,i)=>waitAt(d,c,S.ax.x[i].q));S.ax.m[AX.at]=d}
   else allDraft();pick=null;draw()};
-const allDraft=()=>{delete S.ax.g;S.ax.k=K0.slice();S.ax.x=[];S.ax.m=clone(DRAFT);sh=-1};
+const allDraft=()=>{S.ax.g=false;S.ax.k=K0.slice();S.ax.x=[];S.ax.m=clone(DRAFT);sh=-1};
 $('axResetAll').onclick=()=>{commit();allDraft();pick=null;draw()};
 // ---- editing the outline ----
 // pick = what is marked: ['g', i] the line or curve that ends at point i, ['n', i] the point itself, ['s', 0] the whole extra shape
@@ -1273,7 +1279,7 @@ let partsFor='',partsAre=null;
 function threeParts(){const t=axText();if(t!==partsFor){partsFor=t;partsAre=findParts()}return partsAre}
 function findParts(){
   if(S.ax.x.length+2>XMAX)return null;const out={};
-  for(const [id,l] of Object.entries(S.ax.m)){
+  for(const id of HK()){const l=S.ax.m[id];
     if(!shown(l,-1))return null;let m;try{m=pc.union([ringOf(l.c,S.ax.k)])}catch(e){return null}
     const xs=[];m.forEach(g=>g.forEach(r=>r.slice(1).forEach((q,i)=>{const p=r[i],y=H-0.01;if((p[1]<y)!==(q[1]<y))xs.push(num(p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1])))})));
     xs.sort((a,b)=>a-b);if(xs.length!==4||xs[0]!==0)return null;const [,a,b,w]=xs;
@@ -1291,6 +1297,7 @@ function findParts(){
 const PARTK=[['v','h','v','h'],['V++','h','v','h','v'],['h','H++','v','h','v','V++']];
 function toParts(){const o=threeParts();if(!o||live())return;commit();intoParts(o);sh=-1;pick=null;editing=true;tool='move';draw()}
 function intoParts(o){
+  for(const id in S.ax.m)if(S.ax.m[id].g)delete S.ax.m[id];
   S.ax.k=PARTK[0].slice();S.ax.x=[...PARTK.slice(1).map(k=>({q:'ink',k:k.slice()})),...S.ax.x];for(const id in o){const m=S.ax.m[id],[c,...x]=clone(o[id]);m.c=c;m.x=[...x,...m.x];settle(m)}
   setWide(true);
 }
@@ -1770,7 +1777,8 @@ async function startSync(){
 addEventListener('focusout',()=>setTimeout(mergeCloud));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 addEventListener('online',()=>push());
-layout();tabName();draw();startSync();
+// The computed masters are put in before the first look, so filling them in does not count as a change of his
+follow(true);axTxt=axText();layout();tabName();draw();startSync();
 }
 </script>
 </body>
