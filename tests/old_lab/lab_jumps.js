@@ -1,8 +1,8 @@
 // The axes jump along the grid (spec ch. 7): the weight by whole cubes, the balance by half cubes, and the exact middle is always a stop. Alt moves freely, and looking around changes no letter.
 const { chromium } = require('playwright'), assert = require('assert'), fs = require('fs'), path = require('path');
-const U = 'file://' + path.resolve(__dirname, '../lab/index.html'), src = fs.readFileSync(path.join(__dirname, 'lab_axes_mode.js'), 'utf8');
+const U = 'file://' + path.resolve(__dirname, '../../lab/old/lab-2026-12-24.html'), src = fs.readFileSync(path.join(__dirname, 'lab_axes_mode.js'), 'utf8');
 const mk = eval(src.slice(src.indexOf('const mk=') + 9, src.indexOf('// Area of')).trim().replace(/;$/, ''));
-const his = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions', process.argv[2] || '2026-12-24-het-axes-v8.json'), 'utf8')).ax;
+const his = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../lab/versions', process.argv[2] || '2026-12-24-het-axes-v8.json'), 'utf8')).ax;
 (async () => {
   const b = await chromium.launch(), er = [];
   await Promise.all([['drafts', null], ['his ח', his]].map(async ([name, ax]) => {

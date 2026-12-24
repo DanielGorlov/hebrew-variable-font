@@ -1,0 +1,115 @@
+let tm;const toast=s=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,3200)};
+/* ---- the pen and the rectangle ---- */
+const alongEdge=(st,v,i)=>flat(st,v,i)?0:1;
+/* the visible straight line nearest to the pointer, and the place on it: a whole cube, or the end of the line */
+function nearLine(v,q,far,fine,ring){const st=T[S.n];let best=null;for(const i of edgeOf(S.n,v).e){if(slanted(st,v,i)||ring&&ringAt(st,i)!==ring)continue;const k=alongEdge(st,v,i),a=v[2*st.p[i]+k],b=v[2*i+k],p=[X(v,i),Y(v,i)];p[k]=Math.min(Math.max(a,b),Math.max(Math.min(a,b),fine(q[k])));const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<=far&&(!best||d<best.d))best={d,p,i}}return best}
+const linesAt=(v,ring,p)=>{const st=T[S.n],o=[];for(let j=0;j<ring.n;j++){const i=ring.o+j;if(st.arc[i]||slanted(st,v,i)||apart(v,i,st.p[i])<1e-6)continue;const k=alongEdge(st,v,i),a=v[2*st.p[i]+k],b=v[2*i+k];if(Math.abs(p[1-k]-v[2*i+1-k])<1e-6&&p[k]>=Math.min(a,b)-1e-6&&p[k]<=Math.max(a,b)+1e-6)o.push(i)}return o};
+const level_=(a,b)=>a[1]===b[1]?'h':'v',inside=(q,fine)=>[fine(q[0]),Math.min(15,Math.max(0,fine(q[1])))];
+/* without points that repeat, or that stand in the middle of a line */
+function trim(p){const o=[];for(const q of p){if(o.length&&String(o.at(-1))===String(q))continue;while(o.length>1&&level_(o.at(-2),o.at(-1))===level_(o.at(-1),q)&&(o.at(-2)[0]===q[0]||o.at(-2)[1]===q[1]))o.pop();if(!o.length||String(o.at(-1))!==String(q))o.push(q)}return o}
+/* the path as far as a new point: straight if it can be, otherwise with one turn */
+function penTo(q,fine){const v=now(),p=pen.pts,a=p.at(-1),z=p[0];let end=p.length>2&&Math.hypot(q[0]-z[0],q[1]-z[1])<.6?z:null,b=end;const close=!!end;if(!end&&pen.ring){const l=nearLine(v,q,.55,fine,pen.ring);if(l&&String(l.p)!==String(z))end=b=l.p}
+  b??=inside(q,fine);const o=p.slice();if(a[0]!==b[0]&&a[1]!==b[1]){const before=p.length>1?level_(p.at(-2),a):pen.ring&&linesAt(v,pen.ring,a).length===1?(flat(T[S.n],v,linesAt(v,pen.ring,a)[0])?'h':'v'):Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?'v':'h';o.push(before==='h'?[a[0],b[1]]:[b[0],a[1]])}
+  o.push(b);return{pts:trim(o),end:!!end,close}}
+function penDraw(){const g=$('ov');if(!g)return;if(!pen){g.innerHTML='';return}if(pen.box){const[[a,b],[c,d]]=pen.box;g.innerHTML=`<rect x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}" fill="var(--sel)" fill-opacity=".25" stroke="var(--sel)" stroke-width=".12"/>`;return}
+  const line=(p,o)=>p.length>1?`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="var(--sel)" stroke-width=".18" opacity="${o}"/>`:'',dot=(p,f)=>`<circle cx="${p[0]}" cy="${p[1]}" r=".22" fill="${f}" stroke="var(--sel)" stroke-width=".1"/>`;g.innerHTML=(pen.see?line(pen.see,.5):'')+line(pen.pts,1)+pen.pts.map(p=>dot(p,'var(--sel)')).join('')+(pen.see?dot(pen.see.at(-1),'#fff'):'')}
+const hint=s=>{const h=$('hint');if(h)h.textContent=s||TOOLS.find(t=>t[0]===S.tool)[3]},endPen=()=>{pen=null;hint();penDraw()};
+/* one more point. Back on the letter, or on its own start, the path is finished. True when the pen is done */
+function penAdd(q,fine){const{pts,end,close}=penTo(q,fine);if(close){const p=pts.slice(0,-1);if(p.length>2&&level_(p.at(-1),p[0])===level_(p[0],p[1]))p.shift();endPen();if(!newShape(p))toast('הקו הזה לא סוגר צורה. אפשר לנסות שוב.');return true}
+  if(end&&pts.length>1){const v=now(),ring=pen.ring,o=pts.slice(),both=(a,b)=>linesAt(v,ring,a).some(i=>linesAt(v,ring,b).includes(i));while(o.length>1&&both(o[0],o[1]))o.shift();while(o.length>1&&both(o.at(-1),o.at(-2)))o.pop();if(o.length<2){pen.pts=[pts.at(-1)];pen.see=null;return false}
+    const st=T[S.n],side=(p,d)=>{const l=linesAt(v,ring,p);return l.find(i=>(flat(st,v,i)?'h':'v')!==d)??l[0]},a=side(o[0],level_(o[0],o[1])),b=side(o.at(-1),level_(o.at(-2),o.at(-1)));endPen();
+    if(a===undefined||b===undefined||reshape((l,m)=>{if(!splice(l,o,a,b,m,v))return false;tidy(l)})===false){toast('הקו הזה לא יוצר צורה. אפשר לנסות שוב.');go();return true}S.sel=null;S.shp=-1;go();return true}
+  pen.pts=pts;pen.see=null;return false}
+
+/* ---- pressing and dragging on any of the letters on the screen ---- */
+let D=null;
+{const B=$('boards'),at=(m,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]},fine=e=>e.altKey?half:Math.round,here=e=>{const s=B.querySelector('.bd.on>svg');return s?at(s.getScreenCTM().inverse(),e):null};
+ const pick=c=>{S.o=c.o.i;S.t=Math.round(c.t*8)/8;S.b=S.t?snapB(S.t,c.b):0;if(S.view!=='wts')S.want=[S.t,S.b]};
+ B.addEventListener('pointerdown',e=>{const el=e.target.closest('.bd'),svg=e.target.closest('.bd>svg');if(!el||!svg||!('x'in el.dataset)||!M[S.n]||e.target.closest('button')||e.button)return;if(e.pointerType==='touch'&&!el.classList.contains('on'))return;stop();const touch=e.pointerType==='touch';
+  if(!el.classList.contains('on')){pen=null;pick(list()[+el.dataset.x]);S.sel=null;S.shp=-1;if(S.tool!=='move'&&S.tool!=='round'){S.on=true;go()}}else pick(list()[+el.dataset.x]);
+  const m=(svg.isConnected?svg:B.querySelector('.bd.on>svg')).getScreenCTM().inverse(),p=at(m,e),v=now();
+  if(S.tool==='rect'){const a=inside(p,fine(e));pen={box:[a,a]};S.on=true;B.setPointerCapture(e.pointerId);e.preventDefault();penDraw();return}
+  if(S.tool==='pen'){S.on=true;e.preventDefault();if(!pen){const l=nearLine(v,p,touch?1.2:.6,fine(e));pen={pts:[l?l.p:inside(p,fine(e))],ring:l?ringAt(T[S.n],l.i):null}}else if(penAdd(p,fine(e)))return;pen.from=p;B.setPointerCapture(e.pointerId);penDraw();return}
+  const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,Math.max(.4,tol));if(!h&&S.shp>=0){S.shp=-1;S.sel=null;go();return}S.sel=h;
+  if(h){S.open.sel=1;D={m,p,v,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
+ B.addEventListener('pointermove',e=>{
+  if(S.tool==='rect'&&pen?.box){const q=here(e);if(!q)return;pen.box[1]=inside(q,fine(e));const[a,b]=pen.box;hint(`${r1(Math.abs(b[0]-a[0]))} רוחב, ${r1(Math.abs(b[1]-a[1]))} גובה`);penDraw();return}
+  if(S.tool==='pen'&&pen&&!pen.box){const q=here(e);if(!q)return;pen.see=penTo(q,fine(e)).pts;penDraw();return}
+  if(!D)return;const st=T[S.n],s=S.sel,q=at(D.m,e),g=fine(e),v=D.v,still=(k)=>Math.abs(q[k]-D.p[k])<.3&&D.d==='0,0';let op,d;
+  if(s.t==='p'){const dx=num(g(q[0])-X(v,s.i)),dy=num(g(q[1])-Y(v,s.i));if(still(0)&&still(1))return;d=dx+','+dy;op=u=>movePoint(st,u,s.i,dx,dy)}
+  else if(s.t==='s'){if(still(0)&&still(1))return;const c=boxOf(st,v,s.i),dx=num(g(c[0]+q[0]-D.p[0])-c[0]),dy=num(g(c[1]+q[1]-D.p[1])-c[1]),ids=ofShape(st,s.i);d=dx+','+dy;op=u=>mv(mv(u,ids,0,dx),ids,1,dy)}
+  else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=num(g(x+q[k]-D.p[k])-x);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
+  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*k))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
+  if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')change(st,o.L,K(),S.b,op,where());go()});
+ const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
+  if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}
+  if(!D)return;const x=D;D=null;if(x.d!=='0,0'){remember('',S.n,x.j);mine(opt());save()}go();onDragEnd()};B.addEventListener('pointerup',end);B.addEventListener('pointercancel',end);
+ B.addEventListener('click',e=>{const el=e.target.closest('.bd');if(!el||!('x'in el.dataset)||e.target.closest('button')||el.classList.contains('on'))return;stop();const c=list()[+el.dataset.x];S.o=c.o.i;if(S.view==='wts'){S.t=c.t;S.b=c.b}S.on=true;S.sel=null;S.shp=-1;pen=null;go()})}
+
+/* ---- resizing and hiding the panels ---- */
+{let r=null;const min={top:52,bot:110,side:236},own={a:'an',all:'all'},show=(k,on)=>{S.ui[k][0]=on?1:0;go()};
+ document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-rz]');if(!h)return;const k=h.dataset.rz;r={k,h,x:e.clientX,y:e.clientY,v:k==='side'&&phone()?$('panel').offsetHeight:k==='bot'?low():S.ui[k][1]};h.setPointerCapture(e.pointerId);h.classList.add('on');e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!r)return;const{k}=r;if(k==='side'&&phone()){S.ui.sheet=Math.max(120,Math.min(innerHeight*.75,r.v-(e.clientY-r.y)));frame();if(S.place==='letter')boards();return}
+  const big=k==='bot'&&own[S.tab],v=r.v+(k==='top'?e.clientY-r.y:k==='bot'?r.y-e.clientY:e.clientX-r.x),mx={top:170,bot:innerHeight*(big?.8:.6),side:560}[k],h=Math.max(min[k],Math.min(mx,v));if(big)S.ui[big]=h;else S.ui[k][1]=h;r.off=v<min[k]*.6;frame();if(S.place==='letter')boards();if(k==='bot')drawer()});
+ const end=()=>{if(!r)return;r.h.classList.remove('on');const{k,off}=r,big=k==='bot'&&own[S.tab];r=null;if(off){if(big)S.ui[big]=0;else S.ui[k][1]=Math.max(min[k],{top:76,bot:196,side:304}[k]);show(k,false);toast('הפאנל נסגר. פותחים אותו בכפתורים למעלה.')}else go()};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ document.addEventListener('dblclick',e=>{const h=e.target.closest('[data-rz]');if(h&&!(h.dataset.rz==='side'&&phone())){show(h.dataset.rz,false);toast('הפאנל נסגר. פותחים אותו בכפתורים למעלה.')}})}
+const hideAll=()=>{const u=S.ui,any=u.top[0]||u.bot[0]||u.side[0];if(any){S.was=[u.top[0],u.bot[0],u.side[0]];u.top[0]=u.bot[0]=u.side[0]=0}else[u.top[0],u.bot[0],u.side[0]]=S.was||[1,1,1];go()};
+
+/* ---- help ---- */
+const HELP=`<h2>איך זה עובד</h2><ul><li><b>עורכים כל אות שרואים.</b> לוחצים על קו, נקודה או פינה וגוררים. זה עובד באות אחת, בכל האפשרויות יחד ובכל המשקלים יחד.</li><li><b>משקל שנגעתם בו ננעל ונשאר בדיוק כך.</b> משקל שלא נגעתם בו מתמלא לבד בין הנעולים. המנעול משחרר אותו.</li><li><b>המידות הן אותה אות עצמה.</b> המחוון מזיז את אותן נקודות שגוררים ביד. אפשר גם להקליד מספר.</li><li><b>עט:</b> מתחילים על קו באות וחוזרים אליו, וזה מוסיף או חותך. אפשר גם לצייר צורה סגורה חדשה.</li><li><b>מלבן:</b> גוררים מפינה לפינה. מה שמצויר בתוך הדיו הוא לבן, ומה שמצויר מחוץ לו הוא דיו.</li><li><b>הפונט הוא האפשרות הראשונה.</b> לכל משקל אפשר לקחת צורה מאפשרות אחרת, בכפתור ״לפונט״.</li><li><b>בפאנל שלמטה:</b> טבלאות, אנימציה גדולה, והאות בתוך מילה.</li><li><b>פאנלים:</b> גוררים קצה כדי לשנות גודל. לחיצה כפולה על הקצה סוגרת.</li></ul>
+<p><kbd>V</kbd> הזזה, <kbd>C</kbd> עיגול, <kbd>P</kbd> עט, <kbd>M</kbd> מלבן, <kbd>F</kbd> להפוך עיגול, <kbd>Delete</kbd> מחיקה, <kbd>1</kbd> עד <kbd>9</kbd> משקל, חצים מזיזים את מה שמסומן, <kbd>Alt</kbd> חצי קובייה, <kbd>רווח</kbd> אות נקייה, <kbd>Tab</kbd> מסתיר את כל הפאנלים, <kbd>Ctrl D</kbd> שכפול אפשרות, <kbd>Ctrl Z</kbd> ביטול, <kbd>Esc</kbd> עוצר את העט.</p>
+<h2>גיבוי</h2><div class="btns"><button id="copyAll">להעתיק את כל האותיות כטקסט</button><button id="loadAll">לטעון מטקסט</button></div><div id="loadBox" hidden><textarea id="loadT" rows="4" aria-label="הטקסט שהועתק" placeholder="להדביק כאן את הטקסט שהועתק"></textarea><div class="btns"><button id="loadGo" class="main">לטעון</button></div></div><p id="copyS" role="status"></p>`;
+const help=on=>{$('help').innerHTML=on?HELP:'';$('help').hidden=$('shade').hidden=!on},over=on=>{$('over').hidden=!on;$('allB').setAttribute('aria-expanded',on);$('allB').textContent=on?'לסגור':'כל האותיות';rail()};
+
+/* ---- the buttons ---- */
+document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b;
+  if(q('#shade')){help(false);return}if(q('#helpB')){help(true);return}if(q('#allB')){over($('over').hidden);return}if(!$('over').hidden&&!q('#letters'))over(false);
+  if(q('#copyAll')){try{await navigator.clipboard.writeText(allText());$('copyS').textContent='הועתק. אפשר להדביק ולשמור איפה שרוצים.'}catch{$('loadBox').hidden=false;$('loadT').value=allText();$('loadT').select();$('copyS').textContent='אי אפשר להעתיק לבד כאן. הטקסט מסומן, אפשר להעתיק אותו ביד.'}return}
+  if(q('#loadAll')){$('loadBox').hidden=false;$('loadT').value='';$('loadT').focus();return}if(q('#loadGo')){const s=loadText($('loadT').value);if(s)$('copyS').textContent=s;else{help(false);toast('האותיות נטענו. אפשר לבטל עם החץ למעלה.')}return}
+  if(q('#undo')){back(past,next);return}if(q('#redo')){back(next,past);return}
+  if(b=q('[data-pn]')){const k=b.dataset.pn,on=S.ui[k][0]?0:1;S.ui[k][0]=on;if(on&&phone()&&k!=='top')S.ui[k==='bot'?'side':'bot'][0]=0;go();return}if(q('#lockB')){toggleLock();return}
+  if(q('#freeB')){remember('');const l=opt().L,k=K();l[k]=l[k].filter(s=>Math.abs(s.b-S.b)>=.012);save();go();return}
+  if(b=q('[data-lock]')){const c=list()[+b.dataset.lock];S.o=c.o.i;if(S.view==='wts'){S.t=c.t;S.b=c.b}toggleLock(c.o,Math.round(1+8*c.t));return}
+  if(b=q('[data-new]')){start(b.dataset.new);return}if(b=q('[data-act]')){ACT[b.dataset.act]();return}
+  if(b=q('[data-shp]')){const s=+b.dataset.shp;S.shp=S.shp===s?-1:s;S.sel=S.shp<0?null:{t:'s',i:s};S.on=true;S.tool='move';if(S.view==='wts'&&phone())S.view='one';go();return}
+  if(b=q('[data-sees]')){ACT.seeS(+b.dataset.sees);return}if(b=q('[data-flips]')){ACT.flipS(+b.dataset.flips);return}if(b=q('[data-drops]')){ACT.dropS(+b.dataset.drops);return}
+  if(b=q('[data-wide]')){const[s,d]=b.dataset.wide.split(',');ACT.wide(s,+d);return}if(q('[data-dropl]')){ACT.dropL();return}if(b=q('[data-low]')){moveLow(+b.dataset.low);return}if(q('[data-skoff]')){remember('');delete M[S.n].sk;save();go();return}
+  if(b=q('[data-take]')){take(b.dataset.take,K());return}if(b=q('[data-takeall]')){take(b.dataset.takeall);return}if(q('[data-dup]')){dup();return}if(q('[data-drop]')){drop();return}
+  if(b=q('[data-go]')){S.place=b.dataset.go;if(S.place==='text'){S.open.txt??=1;S.open.look??=1}go();return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')setT((d>0?Math.floor(S.t*8+1e-6):Math.ceil(S.t*8-1e-6))/8+d/8);else setB(S.b+d*.5/(8*S.t));return}
+  if(q('#anPlay,#anL')){S.an.on=!S.an.on;drawer();keepUi();return}if(b=q('[data-an]')){const k=b.dataset.an;S.an[k]=k==='speed'?+b.dataset.v:b.dataset.v;if(k==='way')AN.leg=AN.p=0;drawer();keepUi();return}
+  if(b=q('[data-n]')){if(b.dataset.n===S.n&&S.place==='letter')return;S.n=b.dataset.n;S.o='font';S.sel=null;S.shp=-1;pen=null;S.on=false;S.place='letter';if(!M[S.n]&&S.view!=='one')S.view='one';if(!$('over').hidden)over(false);go();$('more').scrollTop=0;return}
+  if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=true;pen=null;if(v!=='move'){S.shp=-1;if(v!=='round'||S.sel?.t!=='c')S.sel=null}}if(b.dataset.set==='view')pen=null;go();return}
+  if(b=q('[data-w]')){S.words=b.dataset.w;sig='';go();return}
+  if(b=q('.sq button')){const m=[...marked(),...meas()].find(m=>m.id===b.closest('.m').dataset.m);if(m)step(m,m.get(now())+b.dataset.st*(e.altKey?.5:m.s));return}
+  if(b=q('[data-opt]')){S.o=b.dataset.opt;S.sel=null;if('t'in b.dataset){stop();S.t=+b.dataset.t;S.b=+b.dataset.b;if(S.tab!=='w')S.want=[S.t,S.b]}go();return}
+  if(b=q('[data-t]')){stop();S.t=+b.dataset.t;if('keep'in b.dataset)S.b=snapB(S.t,keepB(S.t));else{S.b=+b.dataset.b;S.want=[S.t,S.b]}go();return}
+});
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k){S.open[k]=e.target.open?1:0;keepUi()}},true);
+$('wt').addEventListener('input',e=>setT((e.target.value-100)/800));$('bl').addEventListener('input',e=>setB(1-e.target.value/100));
+const number=t=>{const x=parseFloat(String(t).replace(',','.'));return isFinite(x)?x:null};
+document.addEventListener('input',e=>{const t=e.target,letters=s=>[...s].filter(c=>ABC.includes(c)||c===' ').join('');
+  if(t.id==='olI'){S.ol=+t.value;pushSet('outline');go()}else if(t.id==='sizeI'){S.size=+t.value;go(true);keepUi()}else if(t.id==='gapI'){S.gap=+t.value;go(true);keepUi()}else if(t.id==='wordsI'){S.words=letters(t.value);go(true);keepUi()}else if(t.id==='wordL'){S.words=letters(t.value);drawer();keepUi()}else if(t.id==='skO'){S.skOp=+t.value;boards();keepUi()}
+  else if(t.id==='nameI'){remember('name');opt().n=t.value.slice(0,24)||'בלי שם';save();boards();drawer();axes()}else if(t.closest('.m')&&t.type==='range'){const m=[...marked(),...meas()].find(m=>m.id===t.closest('.m').dataset.m);if(m)step(m,+t.value)}});
+/* a typed number counts when it is finished: Enter, or leaving the field */
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='skF'){if(t.files[0])addSketch(t.files[0]);return}if(!t.matches('.num'))return;const x=number(t.value);
+  if(t.id==='wtv'){if(x!==null)typeT(x);else axes()}else if(t.id==='blv'){if(x!==null)typeB(x);else axes()}else if(t.dataset.sk){if(x!==null)setSk({[t.dataset.sk]:t.dataset.sk==='s'?Math.max(.1,Math.min(5,x/100)):Math.max(-30,Math.min(30,x))})}
+  else{const m=[...marked(),...meas()].find(m=>m.id===t.closest('.m')?.dataset.m);if(m&&x!==null)step(m,half(x));if(m)t.value=r1(m.get(now()))}});
+document.addEventListener('focusin',e=>{if(e.target.matches?.('.num'))e.target.select()});
+{const m=$('map');let d=false;const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.getScreenCTM().inverse()),t=Math.round(to01((122-q.y)/98)*8)/8;stop();S.t=t;S.b=t?snapB(t,to01((1-(q.x-132)/(t*104))/2)):0;S.want=[S.t,S.b];go()};m.addEventListener('pointerdown',e=>{d=true;m.setPointerCapture(e.pointerId);at(e)});m.addEventListener('pointermove',e=>d&&at(e));for(const k of['pointerup','pointercancel'])m.addEventListener(k,()=>d=false)}
+
+/* ---- the keyboard ---- */
+addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|TEXTAREA/.test(a?.tagName||'')&&a.type!=='range',cmd=e.ctrlKey||e.metaKey;if(typing){if(e.key==='Enter'&&a.matches('.num'))a.blur();return}
+  if(cmd&&e.code==='KeyZ'){back(...(e.shiftKey?[next,past]:[past,next]));e.preventDefault();return}if(cmd&&e.code==='KeyY'){back(next,past);e.preventDefault();return}if(cmd&&e.code==='KeyD'&&S.place==='letter'&&M[S.n]){dup();e.preventDefault();return}if(cmd)return;
+  if(e.key==='Escape'){if(!$('help').hidden)help(false);else if(!$('over').hidden)over(false);else if(pen)endPen();else if(S.tool!=='move'){S.tool='move';go()}else{S.sel=null;S.shp=-1;S.on=false;go()}return}
+  if(e.key==='Tab'&&(!a||a===document.body)){hideAll();e.preventDefault();return}
+  if(S.place!=='letter'||!M[S.n])return;
+  if(e.code==='Space'&&!(a?.tagName==='BUTTON'&&a.matches(':focus-visible'))&&a?.tagName!=='SUMMARY'){e.preventDefault();if(!S.clean){S.clean=true;boards()}return}
+  const t={KeyV:'move',KeyC:'round',KeyP:'pen',KeyM:'rect'}[e.code];if(t){S.tool=t;S.on=true;pen=null;if(t!=='move'){S.shp=-1;if(t!=='round'||S.sel?.t!=='c')S.sel=null}go();return}
+  if(e.code==='KeyF'&&S.sel?.t==='c'){ACT.turn();return}if((e.key==='Delete'||e.key==='Backspace')&&S.sel){ACT.del();e.preventDefault();return}
+  if(/^[1-9]$/.test(e.key)){setT((e.key-1)/8);return}
+  const dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;if(!dx&&!dy||a?.type==='range')return;e.preventDefault();
+  if(!S.sel){if(dx)setT(Math.round(S.t*8+dx)/8);return}const st=T[S.n],s=S.sel,u=e.altKey?.5:1;
+  if(s.t==='p')edit(v=>movePoint(st,v,s.i,dx*u,dy*u),'arrows');else if(s.t==='s'){const p=ofShape(st,s.i);edit(v=>mv(mv(v,p,0,dx*u),p,1,dy*u),'arrows')}else if(s.t==='e'){if(slanted(st,now(),s.i))return;const k=flat(st,now(),s.i)?1:0,d=(k?dy:dx)*u;if(d)edit(v=>moveEdge(st,v,s.i,d),'arrows')}else edit(v=>setR(st,v,s.i,radius(st,v,s.i)+(dx||-dy)*.5),'arrows')});
+addEventListener('keyup',e=>{if(e.code==='Space'&&S.clean){S.clean=false;boards()}});addEventListener('blur',()=>{if(S.clean){S.clean=false;boards()}});
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))go()},60)});
+go();document.querySelector('.lt.on')?.scrollIntoView({block:'nearest',inline:'center'});

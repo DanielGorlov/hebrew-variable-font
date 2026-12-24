@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const assert=require('assert');
-const U='file://'+require('path').resolve(__dirname,'../lab/index.html')+'';
+const U='file://'+require('path').resolve(__dirname,'../../lab/old/lab-2026-12-24.html')+'';
 const mk=(store)=>`(()=>{const docs=${JSON.stringify(store)};window.__docs=docs;window.__w=[];const L=[];
 const snap=p=>({id:p.split('/')[1],data:()=>docs[p]&&JSON.parse(JSON.stringify(docs[p])),metadata:{}});
 const col=c=>({metadata:{},docs:Object.keys(docs).filter(k=>k.startsWith(c+'/')).map(snap)});

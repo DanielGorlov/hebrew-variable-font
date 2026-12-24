@@ -1,5 +1,5 @@
 // Several shapes in one letter: ink that merges, white that cuts, size 0 in the masters that do not use them.
-const { chromium } = require('playwright'), assert = require('assert'), U = 'file://' + require('path').resolve(__dirname, '../lab/index.html');
+const { chromium } = require('playwright'), assert = require('assert'), U = 'file://' + require('path').resolve(__dirname, '../../lab/old/lab-2026-12-24.html');
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), er = [];
   p.on('pageerror', e => er.push(e.message)); p.setDefaultTimeout(3000);

@@ -1,8 +1,8 @@
 // Options for a letter, side by side: in 700 every option is Danny's own letter, every setting gives a whole letter, and his letters and masters never change.
 const { chromium } = require('playwright'), assert = require('assert'), fs = require('fs'), path = require('path');
-const U = 'file://' + path.resolve(__dirname, '../lab/index.html'), src = fs.readFileSync(path.join(__dirname, 'lab_axes_mode.js'), 'utf8');
+const U = 'file://' + path.resolve(__dirname, '../../lab/old/lab-2026-12-24.html'), src = fs.readFileSync(path.join(__dirname, 'lab_axes_mode.js'), 'utf8');
 const mk = eval(src.slice(src.indexOf('const mk=') + 9, src.indexOf('// Area of')).trim().replace(/;$/, ''));
-const ver = n => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions', n), 'utf8')), his = ver('2026-12-24-het-axes-v8.json').ax, base = ver('2026-12-24-v7-axes-base.json');
+const ver = n => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../lab/versions', n), 'utf8')), his = ver('2026-12-24-het-axes-v8.json').ax, base = ver('2026-12-24-v7-axes-base.json');
 (async () => {
   const b = await chromium.launch(), er = [];
   const open = async (o, name, store = {}) => { const c = await b.newContext(o), p = await c.newPage(); p.on('pageerror', e => er.push(name + ' ' + e.message)); p.setDefaultTimeout(4000); await p.addInitScript(mk({ 'settings/axes2': his, ...store })); await p.goto(U); await p.waitForTimeout(700); return p; };

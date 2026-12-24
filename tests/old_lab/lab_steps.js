@@ -1,5 +1,5 @@
 // A master at every cube: worked out from the drawn ones, following them, and turning into a drawn one when it is changed.
-const { chromium } = require('playwright'), assert = require('assert'), U = 'file://' + require('path').resolve(__dirname, '../lab/index.html');
+const { chromium } = require('playwright'), assert = require('assert'), U = 'file://' + require('path').resolve(__dirname, '../../lab/old/lab-2026-12-24.html');
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), er = [];
   p.on('pageerror', e => er.push(e.message)); p.setDefaultTimeout(3000);

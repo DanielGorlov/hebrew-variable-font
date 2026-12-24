@@ -1,103 +1,43 @@
-// Random edits of every kind on random masters: nothing may throw, all masters keep the same points,
-// lines stay straight and take turns, and undo returns to the start.
-const { chromium } = require('playwright');
-// Usage: node tests/lab_random.js <seed> [solo] [cubes]   solo: points move alone, so slanted lines are allowed. cubes: with a master at every cube
-const seed = +process.argv[2] || 11, solo = process.argv.includes('solo'), cubes = process.argv.includes('cubes');
+// Random work on the new lab: every tool, on every letter, weight and balance. Nothing may break, a change in one weight may not show in another one, and undo leads all the way back.
+const { chromium } = require('playwright'), path = require('path'), assert = require('assert'), SECONDS = +(process.argv[2] || 12);
 (async () => {
-  const b = await chromium.launch();
-  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  const er = [];
-  p.on('pageerror', e => er.push('PAGE ' + e.message));
-  p.setDefaultTimeout(1500);
-  await p.goto('file://'+require('path').resolve(__dirname,'../lab/index.html'));
-  await p.click('[data-md=axes]');
-  await p.waitForTimeout(300);
-  await p.click(`.solo [data-so="${solo ? 1 : 0}"]`);
-  const S = () => p.evaluate(() => JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax);
-  const s0 = await S(); if (cubes) await p.click('[data-mg="1"]'); // undo goes back past the switch too
-  const log = {}, T = Date.now();
-  let r = seed;
-  const R = n => (r = (r * 16807) % 2147483647) % n;
-  const ops = ['pick', 'pick', 'key', 'key', 'key', 'drag', 'split', 'round', 'drop', 'arc', 'arc', 'add', 'del', 'go', 'map', 'pen', 'pen', 'pen', 'rnd', 'rnd', 'bk', 'bk', 'turn', 'box', 'box', 'xs', 'xs', 'free'];
-  const vis = async q => {
-    const v = [];
-    for (const x of await p.$$(q)) if (await x.isVisible()) v.push(x);
-    return v.length ? v[R(v.length)] : null;
-  };
-  const ctm = () => p.evaluate(() => { const c = document.getElementById('canvas').getScreenCTM(); return [c.a, c.e, c.d, c.f]; });
-  const isLive = () => p.$('.app.livev');
-  let i = 0;
-  for (; i < 200 && Date.now() - T < 38000; i++) {
-    const o = ops[R(ops.length)];
-    log[o] = (log[o] || 0) + 1;
-    try {
-      const m = await ctm(), at = (x, y) => [x * m[0] + m[1], y * m[2] + m[3]];
-      const a = await S(), mm = Object.values(a.m)[R(Object.keys(a.m).length)], me = R(3) && a.x.length ? mm.x[R(a.x.length)] : mm.c, n = me.length / 2;
-      const node = () => { const j = R(n); return at(me[2 * j], me[2 * j + 1]); };
-      if (o === 'pick') await p.mouse.click(...node());
-      else if (o === 'key') await p.keyboard.press((R(4) === 0 ? 'Alt+' : '') + ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'][R(4)]);
-      else if (o === 'drag' || o === 'rnd') {
-        await p.keyboard.press(o === 'rnd' ? 'KeyC' : 'KeyV');
-        const g = node();
-        await p.mouse.move(...g); await p.mouse.down();
-        await p.mouse.move(g[0] + R(240) - 120, g[1] + R(240) - 120, { steps: 3 }); await p.mouse.up();
-        await p.keyboard.press('KeyV');
-      } else if (o === 'pen') {
-        await p.keyboard.press('KeyP');
-        await p.mouse.click(...node());
-        for (let z = 0; z < 1 + R(3); z++) await p.mouse.click(...at(R(14) - 1, R(16)));
-        await p.mouse.click(...node());
-        await p.keyboard.press('Escape'); await p.keyboard.press('KeyV');
-      } else if (o === 'box') {
-        await p.keyboard.press('KeyM'); const x = R(12), y = R(13);
-        await p.mouse.move(...at(x, y)); await p.mouse.down(); await p.mouse.move(...at(x + 1 + R(4), y + 1 + R(5)), { steps: 3 }); await p.mouse.up(); await p.keyboard.press('KeyV');
-      } else if (o === 'free') {
-        await p.keyboard.press('KeyP'); const x = R(11), y = R(12);
-        for (const [a, b] of [[0, 0], [2 + R(2), 0], [2 + R(2), 3], [0, 0]]) await p.mouse.click(...at(x + a, y + b));
-        await p.keyboard.press('Escape'); await p.keyboard.press('KeyV');
-      } else if (o === 'xs') { const e = await vis(['[data-sh]', '[data-xa=hide]', '[data-xa=show]', '[data-xa=flip]', '[data-xa=dropx]', '[data-xa=parts]', '[data-wd]'][R(7)]); if (e) await e.click();
-      } else if (o === 'turn') await p.keyboard.press('KeyF');
-      else if (o === 'bk') await p.keyboard.press('Delete');
-      else if (o === 'arc') { const e = (await isLive()) ? null : await vis('[data-ar]'); if (e) await e.click(); }
-      else if (o === 'split' || o === 'round' || o === 'drop') { const e = await vis(`[data-xa=${o}]`); if (e) await e.click(); }
-      else if (o === 'add') { const e = await vis('#mAdd'); if (e) await e.click(); }
-      else if (o === 'del') { if (R(3) === 0) { const e = await vis('#mDel'); if (e) await e.click(); } }
-      else if (o === 'go') { const e = await vis('#glyphs [data-m]'); if (e) await e.click(); }
-      else if (o === 'map') {
-        const q = await p.$eval('#axmap', e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width / 264]; });
-        await p.click(`[data-mm="${R(2)}"]`);
-        await p.mouse.move(q[0] + (60 + R(150)) * q[2], q[1] + (30 + R(120)) * q[2]); await p.mouse.down();
-        await p.mouse.move(q[0] + (60 + R(150)) * q[2], q[1] + (30 + R(120)) * q[2], { steps: 3 }); await p.mouse.up();
+  const b = await chromium.launch(), all = await Promise.all([7, 1234, 99991].map(async seed0 => {
+    const p = await b.newPage({ viewport: { width: 1300, height: 800 } }), er = []; p.on('pageerror', e => er.push(e.message)); await p.goto('file://' + path.resolve(__dirname, '../lab/index.html')); await p.waitForTimeout(300);
+    const r = await p.evaluate(([seed0, ms]) => {
+      let seed = seed0; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)], int = (a, z) => a + Math.floor(rnd() * (z - a + 1)), bad = [], count = {}, start = JSON.stringify(Object.keys(M).sort().map(n => M[n])), t0 = performance.now(); let N = 0, most = 0;
+      const picture = (n, o, k, b) => { const f = inkTest(n, val(n, o, (k - 1) / 8, b)); let s = ''; for (let y = .25; y < 15; y += 1) for (let x = -1.75; x < M[n].w + 2; x += 1) s += f(x, y) ? 1 : 0; return s; };
+      // the locked weights that a change in this weight may not touch
+      const rest = (n, o0, k) => opts(n).flatMap(o => Object.keys(o.L).map(Number).filter(j => o.i !== o0 || j !== k).flatMap(j => [0, .5, 1].map(b => picture(n, o, j, b)))).join();
+      while (performance.now() - t0 < ms && bad.length < 4) {
+        N++; const n = pick(Object.keys(M)); if (S.n !== n) { S.n = n; S.o = 'font'; } S.sel = null; S.shp = -1; pen = null; S.o = pick(opts()).i; setT(pick([0, 1, 2, 3, 4, 5, 6, 7, 8]) / 8); setB(rnd()); S.allW = rnd() < .15; S.oneB = rnd() < .25; S.on = true;
+        const st = T[n], v = now(), blank = !hasInk(), a = rnd(), i = Math.floor(rnd() * st.N), k = K(), o0 = S.o; let what = '', local = false; const before = S.allW ? '' : rest(n, o0, k), locked = !!opt().L[k];
+        const seg = () => { const e = [...edgeOf(n, v, -1).e].filter(i => !slanted(st, v, i) && !st.arc[i]); return e.length ? pick(e) : -1; };
+        if (a < .2) { what = 'line'; if (!st.arc[i] && !slanted(st, v, i)) { const d = pick([-1, 1]); edit(u => moveEdge(st, u, i, d)); local = true; } }
+        else if (a < .27) { what = 'point'; edit(u => movePoint(st, u, i, pick([-1, 0, 1]), 1)); local = true; }
+        else if (a < .4) { what = 'corner'; if (canRound(st, v, i)) { edit(u => setR(st, u, i, radius(st, u, i) + pick([-1, .5, 1]))); local = true; } }
+        else if (a < .48) { what = 'measure'; const m = pick(meas()); if (m) { step(m, m.get(v) + pick([-1, 1]) * m.s); local = true; } }
+        else if (a < .54) { what = 'rectangle'; const x = int(-1, 9), y = int(0, 12); newShape([[x, y], [x + int(1, 3), y], [0, 0], [0, 0]].map((q, j, l) => j < 2 ? q : [j === 2 ? l[1][0] : x, y + 2])); local = true; }
+        else if (a < .64) { what = 'pen'; const e = seg(); if (e >= 0) { const h = flat(st, v, e), A = st.p[e], c = h ? 0 : 1, lo = Math.ceil(Math.min(v[2 * A + c], v[2 * e + c])), hi = Math.floor(Math.max(v[2 * A + c], v[2 * e + c])), at = v[2 * e + 1 - c], d = pick([-2, -1, 1, 2]), P = (t, q) => h ? [t, q] : [q, t];
+            if (hi - lo >= 1) { const s = int(lo, hi - 1), z = int(s + 1, hi); pen = { pts: [P(s, at)], ring: ringAt(st, e) }; for (const q of [P(s, at + d), P(z, at + d), P(z, at)]) if (!pen || penAdd(q, Math.round)) break; pen = null; local = true; } } }
+        else if (a < .7) { what = 'step'; const e = seg(); if (e >= 0) { S.sel = { t: 'e', i: e }; ACT.step(); local = true; } }
+        else if (a < .77) { what = 'delete'; const e = seg(); S.sel = rnd() < .5 && e >= 0 ? { t: 'e', i: e } : { t: pick(['p', 'c']), i }; ACT.del(); local = true; }
+        else if (a < .8) { what = 'delete shape'; const s = Math.floor(rnd() * M[n].sh.length); if (M[n].sh.length > 1) { S.shp = s; ACT.dropS(s); } }
+        else if (a < .82) { what = 'bend'; if (st.arc[i]) { S.sel = { t: 'c', i }; ACT.turn(); } }
+        else if (a < .84) { what = 'width'; ACT.wide(pick(['l', 'r']), pick([-1, 1])); }
+        else if (a < .86) { what = 'guide line'; S.lowMove = rnd() < .7; moveLow(pick([-1, 1])); }
+        else if (a < .89) { what = 'lock'; toggleLock(); } else if (a < .91) { what = 'take'; take(S.o, K()); }
+        else if (a < .95) { what = 'undo'; back(past, next); } else if (a < .97) { what = 'redo'; back(next, past); } else if (a < .985) { what = 'copy'; dup(); } else { what = 'remove'; if (S.o.startsWith('u')) drop(); }
+        count[what] = (count[what] || 0) + 1; most = Math.max(most, past.length); const l = M[n]; if (!l) { bad.push(['gone', what]); break; }
+        // the first ink of an empty letter is meant for all the weights
+        if (local && !S.allW && !blank && before !== rest(n, o0, k)) bad.push(['another weight changed', what, n, o0, k, S.b, locked]);
+        if (T[n].N !== mkST(l.w, l.sh, l.q).N) bad.push(['points', what, n]); if (!sound(l)) bad.push(['not sound', what, n]);
+        for (const o of l.o) for (let j = 1; j <= 9; j++) { const q = val(n, o, (j - 1) / 8, bAt(j)); if (q.length !== 3 * T[n].N || q.some(x => !Number.isFinite(x)) || /NaN|undefined/.test(paths(T[n], q).join(''))) { bad.push(['broken', what, n, o.i, j]); break; } }
+        if (what !== 'lock') for (let j = 1; j < 9; j++) { const u = val(n, opts(n)[0], (j - 1) / 8 + .12499, S.b), w = val(n, opts(n)[0], j / 8, S.b); if (u.some((x, y) => Math.abs(x - w[y]) > .02)) { bad.push(['jump', what, n, j]); break; } }
       }
-    } catch (e) { er.push(o + ': ' + String(e.message).slice(0, 160)); }
-    const a = await S(), size = c => Math.abs(c.reduce((s, _, j) => j % 2 ? s : s + c[j] * c[(j + 3) % c.length] - c[(j + 2) % c.length] * c[j + 1], 0)) > 1e-6;
-    // The main outline and every extra shape keep the same rules; the ink starts at 0
-    const sets = [[a.k, l => l.c, 'main'], ...a.x.map((s, j) => [s.k, l => l.x[j], 'shape ' + j])];
-    for (const [k, l] of Object.entries(a.m)) {
-      const xs = [l.c, ...l.x].filter((c, j) => (!j || a.x[j - 1].q === 'ink') && size(c)).flatMap(c => c.filter((_, j) => j % 2 === 0));
-      if (xs.length && Math.min(...xs) !== 0 || l.x.length !== a.x.length) er.push(`start ${k} after ${o} ${i}`);
-    }
-    for (const [K, get, name] of sets) {
-      const n = K.length;
-      for (const [k, l] of Object.entries(a.m)) {
-        const c = get(l), ys = c.filter((_, j) => j % 2);
-        if (c.length !== 2 * n || !c.every(Number.isFinite) || Math.min(...ys) < 0 || Math.max(...ys) > 15) er.push(`bad ${name} ${k} after ${o} ${i} ${c.join(",")} | ${K.join(" ")}`);
-        K.forEach((t, j) => {
-          const h = (j + n - 1) % n, ax = t === 'v' ? 0 : 1;
-          if (!solo && t.length === 1 && Math.abs(c[2 * j + ax] - c[2 * h + ax]) > 1e-6) er.push(`slanted ${name} ${k} ${j} after ${o} ${i} ${K.join(' ')}`);
-        });
-      }
-      K.forEach((t, j) => {
-        const q = K[(j + n - 1) % n], w = K[(j + 1) % n];
-        if (t.length > 1 ? q !== (t[0] === 'H' ? 'h' : 'v') || w !== (t[0] === 'H' ? 'v' : 'h') : q === t) er.push(`order ${name} ${j} after ${o} ${i} ${K.join(' ')}`);
-      });
-    }
-    if (er.length > 3) break;
-  }
-  const u = await p.evaluate(() => { let n = 0; const e = document.getElementById('undo'); while (!e.disabled && n++ < 400) e.click(); return n; });
-  const z = await S(); z.at = s0.at;
-  console.log(seed, 'steps', i, 'undos', u, 'back to start', JSON.stringify(z) === JSON.stringify(s0), JSON.stringify(log));
-  console.log(er.slice(0, 4));
-  await b.close();
-  process.exit(er.length ? 1 : 0);
+      const full = most < 200; // it remembers 200 steps
+      if (full) while (past.length) back(past, next); return { N, bad, count, back: full ? JSON.stringify(Object.keys(M).sort().map(n => M[n])) === start : 'more than 200 steps' };
+    }, [seed0, SECONDS * 1000]);
+    console.log(seed0, JSON.stringify(r), er); return !r.bad.length && r.back && !er.length;
+  }));
+  await b.close(); assert(all.every(Boolean)); console.log('ok');
 })();
