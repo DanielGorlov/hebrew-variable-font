@@ -1,6 +1,6 @@
 /* ---- the points themselves: adding and removing them. All the options and weights of a letter share the same points in the same order,
    so what is new in one state waits in the others with no size, and nothing there looks different ----
-   L is a letter: {w, sh, q, o, ms, ix, kd, e10}. sh: shapes, q: which of them are white, o: the options, ms and ix: which measures it has and where their points went,
+   L is a letter: {w, sh, q, nm, o, ms, ix, kd, e10}. sh: shapes, q: which of them are white, nm: their names, o: the options, ms and ix: which measures it has and where their points went,
    kd: which row of the shared table a corner belongs to, e10: the white that closes at 1000. */
 const bare=l=>{const T=mkST(l.w,l.sh,l.q);if(l.e10)T.end=l.e10;return T};
 const everyState=(l,f)=>{for(const o of l.o)for(const k in o.L)for(const s of o.L[k])f(s,o,+k)};
@@ -8,7 +8,7 @@ const everyState=(l,f)=>{for(const o of l.o)for(const k in o.L)for(const s of o.
 function rebuild(l,plan,mine=new Set){
   everyState(l,s=>{const p=plan.at(s.v,mine.has(s));s.v=[...p.flatMap(q=>[num(q[0]),num(q[1])]),...p.map(q=>num(q[2]||0))]});
   l.sh=plan.sh;l.q=plan.q||l.q;const to=i=>i<0?-1:plan.from.indexOf(i);if(l.ix)l.ix=l.ix.map(to);
-  if(l.kd)l.kd=l.kd.map(([r,...p])=>[r,...p.map(to)]).filter(q=>!q.includes(-1));if(l.e10){l.e10=l.e10.map(to);if(l.e10.includes(-1))delete l.e10}return bare(l)}
+  if(l.kd)l.kd=l.kd.map(([r,...p])=>[r,...p.map(to)]).filter(q=>!q.includes(-1));if(l.e10){l.e10=l.e10.map((p,k)=>k<2?to(p):p);if(l.e10.includes(-1))delete l.e10}return bare(l)}
 const keep=(T,v,i)=>[X(v,i),Y(v,i),R(T,v,i)],bend=(T,i)=>{const a=T.arc[i];return a?[0,0,a.w,a.h?a.i[0]:a.u[0],a.h?a.u[1]:a.i[1]]:[0,0]};
 /* replaces ring g by a list of [old point or -1, how it is joined] */
 function withRing(l,T,g,list){const sh=l.sh.map(rs=>rs.slice()),from=[];let r=0;for(const x of T.rings){const k=T.rings.filter(y=>y.s===x.s).indexOf(x);if(x===g){sh[g.s][k]=list.map(e=>e[1]);from.push(...list.map(e=>e[0]))}else for(let j=0;j<x.n;j++)from.push(x.o+j)}return{sh,from}}
@@ -48,8 +48,8 @@ function erase(T,v,t,i){
 
 /* more shapes */
 function addShape(l,pts,white,mine,wait){const T=bare(l),m=pts.length,from=[...Array(T.N).keys(),...Array(m).fill(-1)];
-  rebuild(l,{sh:[...l.sh,[pts.map(()=>[0,0])]],q:[...l.sh.map((_,s)=>l.q?.[s]?1:0),white?1:0],from,at:(v,me)=>[...Array(T.N).keys()].map(j=>keep(T,v,j)).concat(me?pts.map(p=>[...p,0]):Array(m).fill([...wait(v),0]))},mine);return l.sh.length-1}
-function dropShape(l,s){const T=bare(l),from=[...Array(T.N).keys()].filter(i=>T.of[i]!==s),sh=l.sh.filter((_,j)=>j!==s),q=l.sh.map((_,j)=>l.q?.[j]?1:0).filter((_,j)=>j!==s);rebuild(l,{sh,q,from,at:v=>from.map(j=>keep(T,v,j))})}
+  rebuild(l,{sh:[...l.sh,[pts.map(()=>[0,0])]],q:[...l.sh.map((_,s)=>l.q?.[s]?1:0),white?1:0],from,at:(v,me)=>[...Array(T.N).keys()].map(j=>keep(T,v,j)).concat(me?pts.map(p=>[...p,0]):Array(m).fill([...wait(v),0]))},mine);if(l.nm)l.nm.push('');return l.sh.length-1}
+function dropShape(l,s){const T=bare(l),from=[...Array(T.N).keys()].filter(i=>T.of[i]!==s),sh=l.sh.filter((_,j)=>j!==s),q=l.sh.map((_,j)=>l.q?.[j]?1:0).filter((_,j)=>j!==s);rebuild(l,{sh,q,from,at:v=>from.map(j=>keep(T,v,j))});if(l.nm)l.nm.splice(s,1)}
 const ofShape=(T,s)=>[...Array(T.N).keys()].filter(i=>T.of[i]===s);
 /* a curve bends the other way, in every weight where it has a size */
 function turnArc(l,i){const T=bare(l);let c=0;l.sh=spelled(l.sh).map(rs=>rs.map(r=>r.map(q=>c++===i&&q[2]!=null?[q[0],q[1],1-q[2],q[3],q[4]]:q)));return bare(l)}

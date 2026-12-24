@@ -1,11 +1,10 @@
 /* ---- the shared measures (spec, chapters 5 and 10): one table for all the letters, one number for each weight ----
    The points of a letter stay the only truth. A change in the table moves what sits on it, in this weight and in every balance. A corner with another number is an exception, and stays */
 const ROWS=[['sh','כתף',.5],['up','פינה פנימית למעלה',.5],['lo','פינה פנימית למטה',.5],['leg','עיגול מעל כף רגל',.5],['big','עיגול גדול',.5],['slit','רוחב חריץ',1],['foot','גובה רגל',1],['roof','עובי גג',1]],KINDS=ROWS.slice(0,5);
-let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[4,4,4,4,4,4,4,4,4,4],slit:[3,2.5,1,1,1,1,1,1,1,.25],foot:[1,2,3,4,5,6,7,8,7,7],roof:[2,2,2,2,2,2,2,2,2,2]};
+let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[4,4,4,4,4,4,4,4,4,4],slit:[3,2.5,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,7,7],roof:[2,2,2,2,2,2,2,2,2,2]};
 const putTable=d=>{for(const[r]of ROWS){const a=d?.v?.[r];if(Array.isArray(a)&&a.length===10&&a.every(x=>typeof x==='number'&&x>=0&&x<=15))MT[r]=a.slice()}};
-/* the 1000 has a slit of its own, by quarters */
-const tableLim=(r,k)=>r==='slit'?k===10?[.25,1]:[1,9]:r==='foot'?[1,12]:r==='roof'?[1,6]:[0,8];
-const shared=()=>ROWS.map(([r,n,s])=>({id:'t-'+r,n,r,s:r==='slit'&&K()===10?.25:s,even:1,get:(v,k=K())=>MT[r][k-1],lim:()=>tableLim(r,K())})),handles=()=>[...marked(),...meas(),...shared()];
+const tableLim=r=>r==='slit'?[1,9]:r==='foot'?[1,12]:r==='roof'?[1,6]:[0,8];
+const shared=()=>ROWS.map(([r,n,s])=>({id:'t-'+r,n,r,s,even:1,get:(v,k=K())=>MT[r][k-1],lim:()=>tableLim(r)})),handles=()=>[...marked(),...meas(),...shared()];
 /* the lower guide line stands on top of the foot */
 const lineAt=k=>15-MT.foot[k-1];
 
@@ -32,8 +31,8 @@ function rowTo(n,r,k,a,b){const o=opt('font',n),L=o.L,st=T[n],was=JSON.stringify
   if(JSON.stringify(L[k])!==was)(o.fr??={})[k]=''}
 /* a row of changes to one number starts each time from the letters as they were before the first of them. So a number that is only passed on the way takes no exception along, and going back is exact */
 let run=null;
-function setShared(r,x){stop();onStep();const k=K(),ks=S.allW?WTS.filter(j=>r!=='slit'||k===10||j<10):[k],id=[r,k,...ks].join();if(run?.id!==id||run.now!==JSON.stringify([M,MT]))run={id,M:copy(M),MT:copy(MT)};
-  const from=j=>run.MT[r][j-1],to=j=>{const[a,z]=tableLim(r,j);return num(Math.max(a,Math.min(z,from(j)+x-from(k))))};if(ks.every(j=>to(j)===MT[r][j-1]))return;
+function setShared(r,x){stop();onStep();const k=K(),ks=S.allW?WTS:[k],id=[r,k,...ks].join();if(run?.id!==id||run.now!==JSON.stringify([M,MT]))run={id,M:copy(M),MT:copy(MT)};
+  const from=j=>run.MT[r][j-1],to=j=>{const[a,z]=tableLim(r);return num(Math.max(a,Math.min(z,from(j)+x-from(k))))};if(ks.every(j=>to(j)===MT[r][j-1]))return;
   remember('t'+id,'*');const was={};for(const n in M)was[n]=JSON.stringify(M[n]);M=copy(run.M);MT=copy(run.MT);
   for(const j of ks){const a=from(j),b=to(j);MT[r][j-1]=b;if(a!==b)for(const n in M)rowTo(n,r,j,a,b)}
   run.now=JSON.stringify([M,MT]);for(const n in M)if(JSON.stringify(M[n])!==was[n])save(n);pushSet('measures');go()}

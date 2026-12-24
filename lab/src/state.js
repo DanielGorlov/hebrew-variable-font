@@ -34,9 +34,10 @@ function sound(l){try{
   o.o=l.o.map((p,j)=>{const L={};for(let k=1;k<=10;k++)if(p.L[k]){L[k]=p.L[k].map(st=>{if(st.v.length!==3*N)throw 0;return{b:to01(n(st.b)),v:st.v.map(n)}});if(!L[k].length)throw 0}if(!Object.keys(L).length)throw 0;
     const r={i:j?s(p.i).replace(/[^\w-]/g,'')||'u'+j:'font',n:s(p.n)||'בלי שם',L};if(p.from)r.from=s(p.from);if(p.fr)r.fr=Object.fromEntries(Object.entries(p.fr).filter(([k])=>/^([1-9]|10)$/.test(k)).map(([k,v])=>[k,s(v)]));return r});
   if(MEAS_OF[l.ms]&&Array.isArray(l.ix)){o.ms=l.ms;o.ix=l.ix.map(n)}
-  // a letter that was saved before it had kinds gets those of the same outline
+  // a letter that was saved before it had kinds and names gets those of the same outline
   const seed=SEED[outline(o)]||{},at=p=>p.every(i=>Number.isInteger(i)&&i>=0&&i<N);o.kd=(Array.isArray(l.kd)?l.kd:seed.kd||[]).filter(q=>ROWS.some(r=>r[0]===q[0])&&q.length>1&&at(q.slice(1))).map(q=>q.slice());
-  const e=l.e10??(l.kd?null:seed.e10);if(Array.isArray(e)&&(e.length===1||e.length===2)&&at(e))o.e10=e.slice();
+  const e=l.e10??seed.e10;if(Array.isArray(e)&&at(e.slice(0,2))&&(e.length===1||e.length===2||e.length===3&&e[2]===0))o.e10=e.slice();
+  const nm=l.nm??seed.nm;if(Array.isArray(nm)&&nm.length===o.sh.length)o.nm=nm.map(s);
   if(l.sk)o.sk={x:+l.sk.x||0,y:+l.sk.y||0,s:l.sk.s>0?+l.sk.s:1,...(/^[\w-]{8,64}$/.test(l.sk.img||'')?{img:l.sk.img,a:l.sk.a>0?+l.sk.a:.7}:{})};
   return o}catch{return null}}
 
@@ -50,7 +51,7 @@ async function push(n,tries=0){if(busy[n]){later(n,400);return}busy[n]=1;const a
   catch{say('נשמר רק במכשיר, עוד לא בענן');clearTimeout(wait[n]);wait[n]=setTimeout(()=>push(n,tries+1),Math.min(60,4*2**tries)*1000)}busy[n]=0}
 for(const n of ABC)try{const s=JSON.parse(localStorage.getItem(KEY+idx(n))||'null');if(s&&(s.l===null||sound(s.l))){if(s.l)M[n]=sound(s.l);else delete M[n];AT[n]=s.at}}catch{}
 for(const n of ABC)tie(n);if(!ABC.includes(S.n))S.n='מ';
-slit10=()=>MT.slit[9]+2*S.ol;
+slit10=()=>MT.slit[9];
 /* the outline and the table of measures are shared by all the letters */
 const SET={outline:{at:0,get:()=>({v:S.ol,off:false}),put:d=>{S.ol=d.off?0:Math.min(.5,Math.max(0,+d.v||0))}},measures:{at:0,get:()=>({v:MT}),put:putTable}},setW={};
 try{const s=JSON.parse(localStorage.getItem(KEY+'measures')||'null');if(s?.at){putTable(s);SET.measures.at=s.at}}catch{}

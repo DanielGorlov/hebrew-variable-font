@@ -6,9 +6,9 @@ const movePoint=(st,v,i,dx,dy)=>{const ps=new Set([i]);for(const way of[st.nx,st
 /* even: the measure is one number for the whole weight. The stems are not: they change with the balance */
 const Rm=(st,name,i,id='r'+i)=>({id,n:name,s:.5,even:1,i,get:v=>radius(st,v,i),set:(v,x)=>setR(st,v,i,x),lim:v=>[0,Math.min(8,roomFor(st,v,i))]});
 const MEAS_OF={
-  'מ':(st,I)=>{const x=(v,k)=>X(v,I(k)),y=(v,k)=>Y(v,I(k)),slit=v=>{v=v.slice();for(const k of[4,5])v[2*I(k)]=Math.min(v[2*I(k)],x(v,7));return setR(st,v,I(7),radius(st,v,I(7)))},go=(v,ks,a,d)=>slit(mv(v,ks.map(I),a,d));return[
+  'מ':(st,I)=>{const x=(v,k)=>X(v,I(k)),y=(v,k)=>Y(v,I(k)),slit=v=>{v=v.slice();for(const k of[4,5])v[2*I(k)]=Math.min(v[2*I(k)],x(v,7));return setR(st,v,I(7),radius(st,v,I(7)))},go=(v,ks,a,d)=>slit(mv(v,ks.map(I).filter(i=>i>=0),a,d));return[
     {id:'l',n:'גזע שמאל',s:1,use:[4,5,8,10,11,12],get:v=>x(v,12),set:(v,z)=>go(v,[4,5,10,11,12],0,z-x(v,12)),lim:v=>[1,x(v,8)-1]},
-    {id:'r',n:'גזע ימין',s:1,use:[1,6,7,8,9,12],get:v=>x(v,1)-x(v,8),set:(v,z)=>go(v,[6,7,8,9],0,x(v,1)-z-x(v,8)),lim:v=>[1,x(v,1)-1-x(v,12)]},
+    {id:'r',n:'גזע ימין',s:1,use:[1,6,7,8,9,12],get:v=>x(v,1)-x(v,8),set:(v,z)=>go(v,[6,7,8,9,17],0,x(v,1)-z-x(v,8)),lim:v=>[1,x(v,1)-1-x(v,12)]},
     {id:'s',n:'רוחב החריץ',s:1,even:1,use:[4,5,7,8,12],get:v=>x(v,4)-x(v,12),set:(v,z)=>go(v,[4,5],0,x(v,12)+z-x(v,4)),lim:v=>[1,x(v,8)-x(v,12)]},
     {id:'f',n:'גובה הרגל',s:1,even:1,use:[5,6,7,8],get:v=>15-y(v,5),set:(v,z)=>go(v,[5,6,7],1,15-z-y(v,5)),lim:v=>[1,14-y(v,8)]},
     ['פינה פנימית של הרגל',7],['פינה חיצונית של הרגל',3],['פינה פנימית למעלה',11],['כתף',15]]},

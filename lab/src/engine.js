@@ -53,10 +53,10 @@ function setR(T,v,i,r){v=v.slice();r=Math.max(0,Math.min(r,roomFor(T,v,i)));cons
 function fix(T,v){for(const k in T.arc){const i=+k,[p,q]=reach(T,v,i);if(p>=-1e-6&&q>=-1e-6)continue;v=v.slice();const c=cornerOf(T,v,i),A=T.p[i];if(p<0){v[2*A]=c[0];v[2*A+1]=c[1]}if(q<0){v[2*i]=c[0];v[2*i+1]=c[1]}}return v}
 
 /* the points that go along when the line that ends at i moves sideways: the rest of the same straight line, and the far end of an arc that touches it,
-   so the radius stays. way = 1 only from its end on, -1 only from its start back */
+   so the radius stays, with a point that waits there and can slide on its own line. way = 1 only from its end on, -1 only from its start back */
 const flat=(T,v,i)=>{let A=T.p[i];while(A!==i&&apart(v,A,i)<1e-6)A=T.p[A];return Math.abs(X(v,A)-X(v,i))>Math.abs(Y(v,A)-Y(v,i))};
 function riders(T,v,i,way=0){const k=flat(T,v,i)?1:0,on=new Set,go=(j,d)=>{on.add(j);for(let c=0;c<T.N;c++){const n=d>0?T.nx[j]:T.p[j],e=d>0?n:j;if(on.has(n))return;
-      if(T.arc[e]){on.add(n);if(isRound(T,v,e))return}else if(apart(v,j,n)<1e-6||Math.abs(v[2*j+k]-v[2*n+k])<1e-6)on.add(n);else return;j=n}};
+      if(T.arc[e]){on.add(n);if(isRound(T,v,e)){const w=d>0?T.nx[n]:T.p[n],u=d>0?T.nx[w]:T.p[w];if(!T.arc[d>0?w:n]&&!T.arc[d>0?u:w]&&apart(v,n,w)<1e-6&&Math.abs(v[2*w+1-k]-v[2*u+1-k])<1e-6)on.add(w);return}}else if(apart(v,j,n)<1e-6||Math.abs(v[2*j+k]-v[2*n+k])<1e-6)on.add(n);else return;j=n}};
   if(way>=0)go(i,1);if(way<=0)go(T.p[i],-1);return[k,on]}
 function moveEdge(T,v,i,d,way){const[k,on]=riders(T,v,i,way);v=v.slice();for(const j of on)v[2*j+k]=num(v[2*j+k]+d);return fix(T,v)}
 
@@ -64,11 +64,12 @@ const lerp=(p,q,k)=>k<=0?p:k>=1?q:p.map((x,j)=>num(x+k*(q[j]-x)));
 const along=(st,b)=>{if(st.length===1||b<=st[0].b)return st[0].v;let i=0;while(i<st.length-2&&b>st[i+1].b)i++;const p=st[i],q=st[i+1];return b>=q.b?q.v:lerp(p.v,q.v,(b-p.b)/(q.b-p.b))};
 /* half cubes, and a round corner stays round */
 function neat(T,v){const o=v.map(half);for(const k in T.arc){const i=+k,a=T.arc[i],[p,q]=reach(T,v,i);if(Math.abs(p-q)>.02)continue;const c=cornerOf(T,v,i).map(half),r=half(p),A=T.p[i];o[2*A]=c[0]-r*a.i[0];o[2*A+1]=c[1]-r*a.i[1];o[2*i]=c[0]+r*a.u[0];o[2*i+1]=c[1]+r*a.u[1]}return o}
-/* 1000, as long as nobody touched it: the 900 with its white closed (spec, chapter 7). T.end says where that white is: the lines on its two sides, and then a thin
-   slit is left in the middle of it, as wide as slit10 says; or one point of a ring, and then the whole ring closes */
-let slit10=()=>.45;
-function closed(T,v){const[i,j]=T.end,o=v.slice();
+/* 1000, as long as nobody touched it: the 900 with its white closed (spec, chapter 7). T.end says where that white is: the lines on its two sides, and then a
+   slit is left in the middle of it, as wide as slit10 says, or nothing when the third number is 0; or one point of a ring, and then the whole ring closes */
+let slit10=()=>1;
+function closed(T,v){const[i,j,w]=T.end,o=v.slice();
   if(j===undefined){const g=T.rings.find(r=>i>=r.o&&i<r.o+r.n),x=Array.from({length:g.n},(_,k)=>X(v,g.o+k)),c=num((Math.min(...x)+Math.max(...x))/2);for(let k=0;k<g.n;k++)o[2*(g.o+k)]=c;return o}
+  if(w===0){const c=num((X(v,i)+X(v,j))/2);for(const e of[i,j])for(const p of riders(T,v,e)[1])o[2*p]=c;return o}
   const d=Math.max(0,(X(v,j)-X(v,i)-slit10())/2);for(const[e,q]of[[i,d],[j,-d]])for(const p of riders(T,v,e)[1])if(Math.abs(X(v,p)-X(v,e))<1e-6)o[2*p]=num(X(v,p)+q);return o}
 /* the balances of one weight: its own when it is locked, otherwise worked out from the locked weights beside it */
 function stops(T,L,k){if(L[k])return L[k];if(k===10&&T.end)return stops(T,L,9).map(s=>({b:s.b,v:closed(T,s.v)}));const ks=Object.keys(L).map(Number).sort((a,b)=>a-b),lo=ks.filter(x=>x<k).pop(),hi=ks.find(x=>x>k);if(lo===undefined)return L[hi];if(hi===undefined)return L[lo];

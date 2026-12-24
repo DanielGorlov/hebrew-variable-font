@@ -14,11 +14,12 @@ const editing=()=>S.on&&(!!S.sel||S.shp>=0||S.tool!=='move');
 const cx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 function inkTest(n,v,skip=-1){const P=paths(T[n],v).map((d,s)=>d&&s!==skip?new Path2D(d):null),w=T[n].white,on=(p,x,y)=>p&&cx.isPointInPath(p,x,y,'evenodd');return(x,y)=>P.some((p,s)=>!w[s]&&on(p,x,y))&&!P.some((p,s)=>w[s]&&on(p,x,y))}
 const inShape=(n,v,s,x,y)=>{const d=paths(T[n],v)[s];return!!d&&cx.isPointInPath(new Path2D(d),x,y,'evenodd')};
-/* which lines and points are really on the edge of the ink: parts of one shape can lie inside another. Of a shape that is marked, all of them */
+/* which lines and points are really on the edge of the ink: parts of one shape can lie inside another. A line is looked at every half cube, because sometimes only a
+   short piece of it shows. Of a shape that is marked, all of them */
 function edgeOf(n,v,shp=S.shp){const st=T[n],e=new Set,p=new Set,ok=inkTest(n,v);
   for(let i=0;i<st.N;i++){const A=st.p[i],x=X(v,i),y=Y(v,i),dx=x-X(v,A),dy=y-Y(v,A),l=Math.hypot(dx,dy);if(shp>=0){if(st.of[i]===shp){p.add(i);if(!st.arc[i]&&l>=.05)e.add(i)}continue}
     let a=0;for(let q=0;q<8;q++)a+=ok(x+.07*Math.cos(q*Math.PI/4+.3),y+.07*Math.sin(q*Math.PI/4+.3));if(a&&a<8)p.add(i);
-    if(st.arc[i]||l<.05)continue;for(const f of[.2,.5,.8]){const mx=X(v,A)+dx*f,my=Y(v,A)+dy*f;if(ok(mx-dy/l*.05,my+dx/l*.05)!==ok(mx+dy/l*.05,my-dx/l*.05)){e.add(i);break}}}
+    if(st.arc[i]||l<.05)continue;for(let c=Math.max(3,Math.ceil(2*l)),h=0;h<c;h++){const f=(h+.5)/c;const mx=X(v,A)+dx*f,my=Y(v,A)+dy*f;if(ok(mx-dy/l*.05,my+dx/l*.05)!==ok(mx+dy/l*.05,my-dx/l*.05)){e.add(i);break}}}
   return{e,p}}
 /* where the handle of a corner sits: on the curve itself */
 const middle=(st,v,i)=>{const c=cornerOf(st,v,i),a=st.arc[i];if(a){const[p,q]=reach(st,v,i),k=1-Math.SQRT1_2;return[c[0]-a.i[0]*p*k+a.u[0]*q*k,c[1]-a.i[1]*p*k+a.u[1]*q*k]}
