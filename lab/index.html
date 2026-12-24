@@ -491,7 +491,7 @@ function cleanAx(o){
 }
 const newAx=()=>({v:3,at:0,k:K0.slice(),x:[],m:clone(DRAFT),g:false});
 const AXKEY=KEY+'-axes';
-const AX={on:false,at:'m',t:0.75,b:0,want:0,mid:false}; // want: the balance that was asked for last, before it was moved to a stop. mid: the exact middle was asked for
+const AX={on:false,at:'m',t:0.75,b:0,want:[0.75,0],mid:false}; // want: the place [t, b] where the balance was chosen last. mid: the exact middle was chosen
 try{const v=JSON.parse(localStorage.getItem(AXKEY));if(v&&v.t>=0&&v.t<=1&&v.b>=0&&v.b<=1){AX.on=v.on===true;AX.t=v.t;AX.b=v.b}}catch(e){}
 // What lies between the masters. The rule (Danny, 24.12: what is the same in the masters around a place stays the same there):
 // - each side of the map, usual (balance 0) and flipped (balance 1), is worked out from its own masters only;
@@ -840,7 +840,7 @@ function drawBig(){
     return`<svg viewBox="${x0} -1.5 ${F} ${H+3}" height="${(H+3)*px}" role="img">${r.o}</svg>`}).join('');
 }
 // After undo, or masters that came from another device, the marked master may have moved or be gone
-function axFollow(){const m=S.ax.m[AX.at];if(m){if(m.t&&AX.b!==m.b){AX.want=AX.b=m.b;AX.mid=false}AX.t=m.t}else AX.at=masterAt(AX.t,AX.b)}
+function axFollow(){const m=S.ax.m[AX.at];if(m){if(m.t&&AX.b!==m.b){AX.b=m.b;AX.want=[m.t,m.b];AX.mid=false}AX.t=m.t}else AX.at=masterAt(AX.t,AX.b)}
 function draw(){
   if(AX.on)follow();axFollow();
   const l=L();if(sel>=l.p.length)sel=-1;
@@ -1038,7 +1038,7 @@ canvas.addEventListener('pointerdown',e=>{
   e.preventDefault();
 });
 // ---- axes mode: moving in the space, the map, and the check for breaks ----
-function setAx(t,b,want=b,mid){
+function setAx(t,b,want=[t,b],mid){
   // A master that was placed on the older grid, of 24 steps, keeps its place
   AX.want=want;[AX.t,AX.b]=masterAt(t,b)==='live'?[qT(t),fB(b)]:[t,b];AX.mid=mid??isMid(AX.t,AX.b);
   const at=masterAt(AX.t,AX.b);if(at!==AX.at){AX.at=at;pick=null;sh=-1;editing=tool!=='move'}
@@ -1065,9 +1065,11 @@ function stopsOf(t){
 }
 const stops=t=>t===0?[0]:stopsOf(t).o,isMid=(t,b)=>t>0&&b===stopsOf(t).mid;
 const jumpB=(t,b)=>t===0?b:stops(t).reduce((x,y)=>Math.abs(y-b)<Math.abs(x-b)?y:x),to01=v=>Math.min(1,Math.max(0,v));
-// When the weight changes, a balanced letter stays balanced. Any other balance goes to the stop nearest to what was asked for,
-// so going there and back returns to the same place.
-function goT(v,free){const t=free?qT(v):Math.round(to01(v)*8)/8,m=AX.mid&&t>0?stopsOf(t).mid:null;setAx(t,free?AX.b:m??jumpB(t,AX.want),AX.want,!free&&AX.mid)}
+// When the weight changes, the white stays centred where it is (Danny, 24.12, 04:46): each step takes the same from both stems, which is
+// straight up or down on the map. A stem that is already at its thinnest, on a side of the map, stays there. It is reckoned from the place
+// where the balance was chosen, so going there and back returns to the same place. A balanced letter stays balanced.
+const keepB=t=>{const [u,b]=AX.want;return t===0||b===0||b===1?b:AX.mid?.5:to01((1-u*(1-2*b)/t)/2)};
+function goT(v,free){const t=free?qT(v):Math.round(to01(v)*8)/8,m=AX.mid&&t>0?stopsOf(t).mid:null;setAx(t,m??(free?keepB(t):jumpB(t,keepB(t))),AX.want,AX.mid)}
 function goB(v,free){setAx(AX.t,free?qB(v):jumpB(AX.t,to01(v)))}
 function axStep(k,n,free){
   if(k==='t')goT(free?AX.t+n/32:(n>0?Math.floor(AX.t*8+1e-6)+1:Math.ceil(AX.t*8-1e-6)-1)/8,free);
@@ -1608,7 +1610,7 @@ const NINE=Array.from({length:9},(_,i)=>1-i/8);
 // The half cube nearest to a balance. It is reckoned from even steps, so it is quick enough for every frame of a drag; jumpB finds the exact place
 const nearB=(t,b)=>t===0?0:Math.round(b*16*t)/(16*t);
 // The strip at the bottom: the nine weights from heavy to light, then the balance from side to side, both through the current point
-const axRow=()=>[...NINE.map(t=>inst(t,AX.mid?.5:nearB(t,AX.b))),' ',...new Set(steps(7,k=>nearB(AX.t,k)))].map(x=>typeof x==='number'?inst(AX.t,x):x);
+const axRow=()=>[...NINE.map(t=>inst(t,nearB(t,keepB(t)))),' ',...new Set(steps(7,k=>nearB(AX.t,k)))].map(x=>typeof x==='number'?inst(AX.t,x):x);
 function axGrid(st,W){
   const T=PHONE.matches?NINE.filter((_,i)=>i%2===0):NINE,B=[0,0.25,0.5,0.75,1],cw=15,ch=22,FW=T.length*cw,FH=B.length*ch+3;
   let o='';
@@ -1623,16 +1625,16 @@ function axGrid(st,W){
 const MX=132,MY=36,MW=100,MH=116,at2=(t,b)=>[MX+(1-2*b)*t*MW,MY+(1-t)*MH];
 // ---- the letter moving smoothly through the axes, under the table (Danny, 24.12, 04:18) ----
 // It goes through the font's own in-between states, not only the stops on the grid. 'all' goes around the map: heavy, flipped, light and back.
-// 'רק המשקל' keeps the balance that is chosen in the lab, and 'רק האיזון' keeps the weight.
+// 'רק המשקל' keeps the white centred where it stands in the lab, and 'רק האיזון' keeps the weight.
 const anim=$('anim'),AN={on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1,leg:0,p:0,seen:false,last:0,raf:0};
-const anWay=()=>AN.way==='t'?[[1,AX.mid?.5:AX.b],[0,AX.mid?.5:AX.b]]:AN.way==='b'?[[AX.t||1,0],[AX.t||1,1]]:[[1,0],[1,1],[0,1],[0,0]];
+const anWay=()=>AN.way==='t'?[[1,keepB(1)],[0,keepB(0)]]:AN.way==='b'?[[AX.t||1,0],[AX.t||1,1]]:[[1,0],[1,1],[0,1],[0,0]];
 const anLeg=()=>{const W=anWay(),n=W.length;return[W[AN.leg%n],W[(AN.leg+1)%n]]};
-// Every leg starts and ends gently, and rests for a moment
-function anAt(){const [a,b]=anLeg(),e=Math.min(1,AN.p),k=e*e*e*(e*(6*e-15)+10);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
+// Every leg starts and ends gently, and rests for a moment. The weight alone keeps the white centred, like the weight in the lab
+function anAt(){const [a,b]=anLeg(),e=Math.min(1,AN.p),k=e*e*e*(e*(6*e-15)+10),t=a[0]+(b[0]-a[0])*k;return[t,AN.way==='t'?keepB(t):a[1]+(b[1]-a[1])*k]}
 function anDraw(){
-  const [t,b]=anAt(),l=inst(t,b),W=anWay(),at=([t,b])=>at2(t,b).map(v=>v.toFixed(1)).join(' '),[x,y]=at2(t,b);
+  const [t,b]=anAt(),l=inst(t,b),W=AN.way==='t'?Array.from({length:33},(_,i)=>[1-i/32,keepB(1-i/32)]):anWay(),at=([t,b])=>at2(t,b).map(v=>v.toFixed(1)).join(' '),[x,y]=at2(t,b);
   $('anL').setAttribute('viewBox',`-0.6 -0.6 ${l.w+1.2} ${H+1.2}`);$('anL').innerHTML=ink(l,big.view==='parts');
-  $('anM').innerHTML=`<path d="M${at([1,0])}L${at([1,1])}L${at([0,0])}Z" fill="${css('--chrome')}" stroke="${css('--line')}"/><path d="M${W.map(at).join('L')}Z" fill="none" stroke="${css('--mute')}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="7" fill="${css('--sel')}"/>`;
+  $('anM').innerHTML=`<path d="M${at([1,0])}L${at([1,1])}L${at([0,0])}Z" fill="${css('--chrome')}" stroke="${css('--line')}"/><path d="M${W.map(at).join('L')}${AN.way==='t'?'':'Z'}" fill="none" stroke="${css('--mute')}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="7" fill="${css('--sel')}"/>`;
   $('anN').textContent=runs(l).map(v=>v.toFixed(1)).join(' | ');$('anT').textContent='משקל '+wght(t);$('anB').textContent='איזון '+Math.round(b*100);
 }
 function anStep(now){
@@ -1847,7 +1849,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
 addEventListener('online',()=>push());
 // The computed masters are put in before the first look, so filling them in does not count as a change of his
 follow(true);axTxt=axText();
-if(masterAt(AX.t,AX.b)==='live'){AX.t=Math.round(AX.t*8)/8;AX.b=jumpB(AX.t,AX.b);AX.at=masterAt(AX.t,AX.b)}AX.want=AX.b;AX.mid=isMid(AX.t,AX.b);
+if(masterAt(AX.t,AX.b)==='live'){AX.t=Math.round(AX.t*8)/8;AX.b=jumpB(AX.t,AX.b);AX.at=masterAt(AX.t,AX.b)}AX.want=[AX.t,AX.b];AX.mid=isMid(AX.t,AX.b);
 layout();tabName();draw();startSync();
 }
 </script>

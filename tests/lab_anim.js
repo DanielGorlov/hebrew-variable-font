@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), assert = require('assert'), fs = require('fs'), path = require('path');
 const U = 'file://' + path.resolve(__dirname, '../lab/index.html'), src = fs.readFileSync(path.join(__dirname, 'lab_axes_mode.js'), 'utf8');
 const mk = eval(src.slice(src.indexOf('const mk=') + 9, src.indexOf('// Area of')).trim().replace(/;$/, ''));
-const his = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions', process.argv[2] || '2026-12-24-het-axes-v6.json'), 'utf8')).ax;
+const his = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions', process.argv[2] || '2026-12-24-het-axes-v8.json'), 'utf8')).ax;
 (async () => {
   const b = await chromium.launch(), er = [];
   await Promise.all([['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['still', { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }]].map(async ([name, o]) => {
@@ -21,6 +21,9 @@ const his = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions'
     assert(Math.min(...f.map(x => x[1])) === 100 && Math.max(...f.map(x => x[1])) === 900 && Math.min(...f.map(x => x[2])) === 0 && Math.max(...f.map(x => x[2])) === 100, name + ' the whole way');
     // one axis at a time holds the other one where the lab stands
     await p.click('[data-aw="t"]'); f = await film(1500); assert.equal(new Set(f.map(x => x[2])).size, 1); assert(new Set(f.map(x => x[1])).size > 20);
+    // and away from the sides the white stays centred while the weight moves, until a stem is at its thinnest
+    await p.evaluate(() => setAx(.625, .3)); await p.click('[data-aw="t"]'); f = await p.evaluate(() => new Promise(ok => { const o = [], T = performance.now(), g = x => { o.push(document.getElementById('anN').textContent.split(' | ').map(Number)); x - T < 1500 ? requestAnimationFrame(g) : ok(o); }; requestAnimationFrame(g); }));
+    for (const [l, w] of f) if (w < 6.9) assert(Math.abs(l + w / 2 - 6.5) < .12, name + ' not centred ' + [l, w]); await p.evaluate(() => setAx(.75, 0));
     await p.click('[data-aw="b"]'); f = await film(1500); assert.equal(new Set(f.map(x => x[1])).size, 1); assert(new Set(f.map(x => x[2])).size > 20);
     // stop, by the button and by a press on the letter
     await p.click('#anPlay'); let a = await now(); await p.waitForTimeout(250); assert.deepEqual(await now(), a); await p.click('#anL'); await p.waitForTimeout(400); assert.notDeepEqual(await now(), a); await p.click('#anL');
