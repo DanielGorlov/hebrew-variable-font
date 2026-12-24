@@ -17,7 +17,7 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
   const s0 = await S(), log = {}, T = Date.now();
   let r = seed;
   const R = n => (r = (r * 16807) % 2147483647) % n;
-  const ops = ['pick', 'pick', 'key', 'key', 'key', 'drag', 'split', 'round', 'drop', 'arc', 'arc', 'add', 'del', 'go', 'map', 'pen', 'pen', 'pen', 'rnd', 'rnd', 'bk', 'bk', 'turn'];
+  const ops = ['pick', 'pick', 'key', 'key', 'key', 'drag', 'split', 'round', 'drop', 'arc', 'arc', 'add', 'del', 'go', 'map', 'pen', 'pen', 'pen', 'rnd', 'rnd', 'bk', 'bk', 'turn', 'box', 'box', 'xs', 'xs', 'free'];
   const vis = async q => {
     const v = [];
     for (const x of await p.$$(q)) if (await x.isVisible()) v.push(x);
@@ -31,7 +31,7 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
     log[o] = (log[o] || 0) + 1;
     try {
       const m = await ctm(), at = (x, y) => [x * m[0] + m[1], y * m[2] + m[3]];
-      const a = await S(), me = Object.values(a.m)[R(Object.keys(a.m).length)].c, n = a.k.length;
+      const a = await S(), mm = Object.values(a.m)[R(Object.keys(a.m).length)], me = R(3) && a.x.length ? mm.x[R(a.x.length)] : mm.c, n = me.length / 2;
       const node = () => { const j = R(n); return at(me[2 * j], me[2 * j + 1]); };
       if (o === 'pick') await p.mouse.click(...node());
       else if (o === 'key') await p.keyboard.press((R(4) === 0 ? 'Alt+' : '') + ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'][R(4)]);
@@ -47,6 +47,14 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
         for (let z = 0; z < 1 + R(3); z++) await p.mouse.click(...at(R(14) - 1, R(16)));
         await p.mouse.click(...node());
         await p.keyboard.press('Escape'); await p.keyboard.press('KeyV');
+      } else if (o === 'box') {
+        await p.keyboard.press('KeyM'); const x = R(12), y = R(13);
+        await p.mouse.move(...at(x, y)); await p.mouse.down(); await p.mouse.move(...at(x + 1 + R(4), y + 1 + R(5)), { steps: 3 }); await p.mouse.up(); await p.keyboard.press('KeyV');
+      } else if (o === 'free') {
+        await p.keyboard.press('KeyP'); const x = R(11), y = R(12);
+        for (const [a, b] of [[0, 0], [2 + R(2), 0], [2 + R(2), 3], [0, 0]]) await p.mouse.click(...at(x + a, y + b));
+        await p.keyboard.press('Escape'); await p.keyboard.press('KeyV');
+      } else if (o === 'xs') { const e = await vis(['[data-sh]', '[data-xa=hide]', '[data-xa=show]', '[data-xa=flip]', '[data-xa=dropx]'][R(5)]); if (e) await e.click();
       } else if (o === 'turn') await p.keyboard.press('KeyF');
       else if (o === 'bk') await p.keyboard.press('Delete');
       else if (o === 'arc') { const e = (await isLive()) ? null : await vis('[data-ar]'); if (e) await e.click(); }
@@ -61,19 +69,28 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
         await p.mouse.move(q[0] + (60 + R(150)) * q[2], q[1] + (30 + R(120)) * q[2], { steps: 3 }); await p.mouse.up();
       }
     } catch (e) { er.push(o + ': ' + String(e.message).slice(0, 160)); }
-    const a = await S(), n = a.k.length;
+    const a = await S(), size = c => Math.abs(c.reduce((s, _, j) => j % 2 ? s : s + c[j] * c[(j + 3) % c.length] - c[(j + 2) % c.length] * c[j + 1], 0)) > 1e-6;
+    // The main outline and every extra shape keep the same rules; the ink starts at 0
+    const sets = [[a.k, l => l.c, 'main'], ...a.x.map((s, j) => [s.k, l => l.x[j], 'shape ' + j])];
     for (const [k, l] of Object.entries(a.m)) {
-      const xs = l.c.filter((_, j) => j % 2 === 0), ys = l.c.filter((_, j) => j % 2);
-      if (l.c.length !== 2 * n || !l.c.every(Number.isFinite) || Math.min(...xs) !== 0 || Math.min(...ys) < 0 || Math.max(...ys) > 15) er.push(`bad ${k} after ${o} ${i} ${l.c.join(",")} | ${a.k.join(" ")}`);
-      a.k.forEach((t, j) => {
-        const h = (j + n - 1) % n, ax = t === 'v' ? 0 : 1;
-        if (!solo && t.length === 1 && Math.abs(l.c[2 * j + ax] - l.c[2 * h + ax]) > 1e-6) er.push(`slanted ${k} ${j} after ${o} ${i} ${a.k.join(' ')}`);
+      const xs = [l.c, ...l.x.filter((c, j) => a.x[j].q === 'ink' && size(c))].flatMap(c => c.filter((_, j) => j % 2 === 0));
+      if (Math.min(...xs) !== 0 || l.x.length !== a.x.length) er.push(`start ${k} after ${o} ${i}`);
+    }
+    for (const [K, get, name] of sets) {
+      const n = K.length;
+      for (const [k, l] of Object.entries(a.m)) {
+        const c = get(l), ys = c.filter((_, j) => j % 2);
+        if (c.length !== 2 * n || !c.every(Number.isFinite) || Math.min(...ys) < 0 || Math.max(...ys) > 15) er.push(`bad ${name} ${k} after ${o} ${i} ${c.join(",")} | ${K.join(" ")}`);
+        K.forEach((t, j) => {
+          const h = (j + n - 1) % n, ax = t === 'v' ? 0 : 1;
+          if (!solo && t.length === 1 && Math.abs(c[2 * j + ax] - c[2 * h + ax]) > 1e-6) er.push(`slanted ${name} ${k} ${j} after ${o} ${i} ${K.join(' ')}`);
+        });
+      }
+      K.forEach((t, j) => {
+        const q = K[(j + n - 1) % n], w = K[(j + 1) % n];
+        if (t.length > 1 ? q !== (t[0] === 'H' ? 'h' : 'v') || w !== (t[0] === 'H' ? 'v' : 'h') : q === t) er.push(`order ${name} ${j} after ${o} ${i} ${K.join(' ')}`);
       });
     }
-    a.k.forEach((t, j) => {
-      const q = a.k[(j + n - 1) % n], w = a.k[(j + 1) % n];
-      if (t.length > 1 ? q !== (t[0] === 'H' ? 'h' : 'v') || w !== (t[0] === 'H' ? 'v' : 'h') : q === t) er.push(`order ${j} after ${o} ${i} ${a.k.join(' ')}`);
-    });
     if (er.length > 3) break;
   }
   const u = await p.evaluate(() => { let n = 0; const e = document.getElementById('undo'); while (!e.disabled && n++ < 400) e.click(); return n; });
