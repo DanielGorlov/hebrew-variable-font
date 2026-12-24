@@ -154,6 +154,27 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
 .anim #anM{width:190px;justify-self:start}
 .annum{justify-self:end;text-align:start;min-width:150px;font-variant-numeric:tabular-nums}
 .annum b{display:block;font-size:22px;font-weight:700;direction:ltr;text-align:right;margin-bottom:8px}.annum span{display:block;color:var(--mute);font-size:14px;line-height:1.7}
+/* options for a letter, side by side: each one is a way to put the letter on the axes */
+.trial,.tpanel{display:none}
+.app.tr>.stage,.app.tr>.panel,.app.tr>.preview,.app.tr>.tabs,.app.tr .glyphs,.app.tr .top>.ib,.app.tr~.big{display:none!important}
+.app.tr .modes{margin-inline-end:auto}
+.app.tr>.trial{display:block;grid-column:1;grid-row:2/-1;overflow-y:auto;background:var(--paper);padding:20px 28px 48px}
+.app.tr>.tpanel{display:block;grid-column:2;grid-row:2/-1;overflow-y:auto;overscroll-behavior:contain;border-inline-start:1px solid var(--line);background:var(--panel)}
+.trial svg{display:block;width:100%;height:auto}
+.trial h2{margin:36px 0 12px;padding-top:24px;border-top:1px solid var(--line);font-size:16px;font-weight:700}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tcard{display:flex;flex-direction:column;align-items:stretch;text-align:start;padding:10px 12px 12px;border-radius:10px;border:2px solid transparent;max-width:260px}
+.tcard:hover{background:var(--chrome)}.tcard.on{border-color:var(--sel);background:none}.tcard svg{background:var(--paper)}
+.tcard b{font-size:20px;line-height:1.2;margin-top:10px}.tcard span{color:var(--mute);font-size:12px;line-height:1.45}.tcard .now{color:var(--ink);font-size:13px;margin:2px 0 4px}
+.tgrid{display:grid;gap:0 8px;align-items:stretch}
+.tgrid>*{padding:7px 6px}.tgrid button{border-radius:0}
+.tgrid .hd{text-align:center;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mute);padding-bottom:4px}.tgrid .hd.on{color:var(--sel)}
+.tgrid .nm{display:flex;align-items:center;font-weight:700;font-size:16px;text-align:start}.tgrid .nm.on{color:var(--sel)}
+.tgrid .c.on,.tgrid .hd.on{background:var(--sel-soft)}
+.tgrid .c svg{background:var(--paper)}.tgrid .c span{display:block;text-align:center;color:var(--mute);font-size:12px;direction:ltr;margin-top:5px;font-variant-numeric:tabular-nums}
+.tpanel h3 bdi{color:var(--sel)}.tk{margin-top:12px;font-size:12px;font-weight:700;color:var(--mute)}.tk .seg{margin-top:5px}.tk .seg button{flex:1;padding-inline:6px;font-weight:500;white-space:nowrap}
+#tFbox.off{opacity:.4;pointer-events:none}.tpanel .axacts{margin-top:18px}
+@media(max-width:760px){.app.tr{grid-template-rows:60px minmax(0,1fr) 40dvh}.app.tr>.trial{grid-row:2;padding:12px 12px 32px}.app.tr>.tpanel{grid-column:1;grid-row:3;border:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.tcards{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.tcard{padding:6px}.tcard b{font-size:17px;margin-top:6px}.tgrid{gap:0 2px}.tgrid>*{padding:5px 3px}.tgrid .nm{font-size:13px}.tgrid .c span{font-size:10px}.trial h2{margin-top:24px;padding-top:18px}}
 .fb,.tabs,.addl,#addsec,#skhost{display:none}
 .tools{max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
 @media(hover:hover){.tools{overflow:visible}}
@@ -234,7 +255,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
 <div class="app" id="app" data-tab="part">
   <header class="top">
     <div class="brand">מעבדת צורות</div>
-    <div class="seg modes" role="group" aria-label="מצב"><button data-md="letters">אותיות</button><button data-md="axes">צירים<span class="wd"> של ח</span></button></div>
+    <div class="seg modes" role="group" aria-label="מצב"><button data-md="letters">אותיות</button><button data-md="axes">צירים<span class="wd"> של ח</span></button><button data-md="trial">אפשרויות<span class="wd"> ל-מ</span></button></div>
     <div class="glyphs" id="glyphs" aria-label="אותיות"></div>
     <button class="ib" id="undo" aria-label="ביטול" data-tip="ביטול ⌘Z"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6H7a4 4 0 0 0 0 8h6M10 3 13 6 10 9" transform="matrix(-1 0 0 1 20 0)"/></svg></button>
     <button class="ib" id="redo" aria-label="חזרה" data-tip="חזרה ⇧⌘Z"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6H7a4 4 0 0 0 0 8h6M10 3 13 6 10 9"/></svg></button>
@@ -307,6 +328,37 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
         <button id="copy">העתקת כל האותיות</button><button id="loadT">טעינה</button><button id="dup">שכפול אות</button><button id="dell">מחיקת אות</button><button id="reset">איפוס להתחלה</button>
       </div>
       <textarea id="json" aria-label="JSON" placeholder="מדביקים כאן ולוחצים שוב על טעינה"></textarea>
+    </section>
+  </aside>
+
+  <section class="trial" id="trial" aria-label="השוואת אפשרויות">
+    <div class="tcards" id="tCards" role="group" aria-label="האפשרויות זו ליד זו"></div>
+    <h2 id="tAllH">כל המשקלים</h2>
+    <div id="tAll"></div>
+    <h2 id="tBalH"></h2>
+    <div id="tBal"></div>
+  </section>
+  <aside class="tpanel" id="tPanel">
+    <section class="sec">
+      <div class="olrow"><label for="tT">משקל</label><output id="tTv" for="tT"></output></div>
+      <div class="olrow"><button data-tm="t,-1" aria-label="קל יותר">−</button><input type="range" id="tT" min="100" max="900" step="25"><button data-tm="t,1" aria-label="כבד יותר">+</button></div>
+      <div class="olrow"><label for="tB">איזון</label><output id="tBv" for="tB"></output></div>
+      <div class="olrow"><button data-tm="b,-1" aria-label="משקל שמאלה">−</button><input type="range" id="tB" min="0" max="100" step="any"><button data-tm="b,1" aria-label="משקל ימינה">+</button></div>
+      <div class="olrow swrow mrow"><span>קו מתאר</span><div class="seg" role="group" aria-label="קו מתאר"><button data-ol="0">כבוי</button><button data-ol="1">דלוק</button></div></div>
+      <div class="olrow"><label for="tOl">עובי</label><output data-olv></output></div>
+      <div class="olrow"><input type="range" id="tOl" data-olr min="0" max="0.45" step="0.05"></div>
+    </section>
+    <section class="sec">
+      <h3>אפשרות <bdi id="tName"></bdi></h3>
+      <div class="olrow"><label for="tS">רוחב החריץ במשקל 100</label><output id="tSv" for="tS"></output></div>
+      <div class="olrow"><input type="range" id="tS" min="1" max="7" step="0.5"></div>
+      <div id="tFbox"><div class="olrow"><label for="tF">עד איזה משקל הוא נשאר קובייה אחת</label><output id="tFv" for="tF"></output></div>
+      <div class="olrow"><input type="range" id="tF" min="200" max="700" step="100"></div></div>
+      <div class="tk"><span>גובה הרגל במשקל 100</span><div class="seg" role="group" aria-label="גובה הרגל במשקל 100"><button data-tk="h,1">קובייה</button><button data-tk="h,2">2, כמו הגג</button></div></div>
+      <div class="tk"><span>החלל שמעל הרגל</span><div class="seg" role="group" aria-label="החלל שמעל הרגל"><button data-tk="d,0">כמו היום</button><button data-tk="d,1">עמוק בקובייה</button></div></div>
+      <div class="tk"><span>פינה ימנית למטה, במשקל קל</span><div class="seg" role="group" aria-label="פינה ימנית למטה"><button data-tk="c,0">מלאה</button><button data-tk="c,1">פחות דיו</button><button data-tk="c,2">עגולה</button></div></div>
+      <div class="axacts"><button id="tDup">לשכפל</button><button id="tDel">להסיר</button><button id="tBack">לבטל את השינויים בה</button></div>
+      <div class="links"><button id="tReset">להחזיר את כל ההצעות</button></div>
     </section>
   </aside>
 
@@ -842,6 +894,7 @@ function drawBig(){
 // After undo, or masters that came from another device, the marked master may have moved or be gone
 function axFollow(){const m=S.ax.m[AX.at];if(m){if(m.t&&AX.b!==m.b){AX.b=m.b;AX.want=[m.t,m.b];AX.mid=false}AX.t=m.t}else AX.at=masterAt(AX.t,AX.b)}
 function draw(){
+  $('app').classList.toggle('tr',TV.on);if(TV.on){trDraw();return}
   if(AX.on)follow();axFollow();
   const l=L();if(sel>=l.p.length)sel=-1;
   // Letters that share a guide line stand together, underlined in its colour
@@ -861,7 +914,7 @@ function draw(){
 }
 function olPanel(){
   const on=(k,v)=>document.querySelectorAll(`[data-${k}]`).forEach(b=>{const y=b.dataset[k]===v;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
-  on('md',AX.on?'axes':'letters');on('ln',lines);on('ol',olW()?'1':'0');on('bv',big.view);$('olBox').classList.toggle('dim',!olW());
+  on('md',TV.on?'trial':AX.on?'axes':'letters');on('ln',lines);on('ol',olW()?'1':'0');on('bv',big.view);$('olBox').classList.toggle('dim',!olW());
   const put=(q,v,k='textContent')=>document.querySelectorAll(q).forEach(e=>{if(k!=='value'||e.value!==String(v))e[k]=v});
   put('#ol,[data-olr]',OL.v,'value');put('#olv',`${OL.v} קוביה`);put('[data-olv]',olW());
   put('#gl,[data-gl]',GL().v,'value');put('#glv',`שורה ${GL().v}`);put('[data-glv]',GL().v);
@@ -876,7 +929,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b)return;const d=b.dataset;
   if(d.ol)setOL(d.ol==='1'&&!OL.v?0.2:OL.v,d.ol==='0');
   else if(d.ln){lines=d.ln;try{localStorage.setItem(LKEY,lines)}catch(e){}draw()}
-  else if(d.md){AX.on=d.md==='axes';sel=-1;tabName();draw()}
+  else if(d.md){TV.on=d.md==='trial';saveTV();AX.on=d.md==='axes';sel=-1;if(!TV.on)tabName();draw()}
   else if(d.axd){const [k,n]=d.axd.split(',');axStep(k,+n,e.altKey)}
   else if(d.mm){placing=d.mm==='1';draw()}
   else if(d.to)setTool(d.to)
@@ -884,7 +937,7 @@ document.addEventListener('click',e=>{
   else if(d.so)setSolo(d.so==='1')
   else if(d.bv){big.view=d.bv;saveBig();olPanel();drawBig()}
 });
-document.querySelector('[data-olr]').oninput=e=>setOL(+e.target.value);document.querySelector('[data-gl]').oninput=e=>setGL(+e.target.value);
+document.querySelectorAll('[data-olr]').forEach(i=>{i.oninput=e=>setOL(+e.target.value)});document.querySelector('[data-gl]').oninput=e=>setGL(+e.target.value);
 $('bigSize').oninput=e=>{big.size=+e.target.value;saveBig();drawBig()};
 $('bigGap').oninput=e=>{big.gap=+e.target.value;saveBig();olPanel();drawBig()};
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
@@ -923,7 +976,7 @@ function layout(){
   }
 }
 PHONE.addEventListener('change',()=>{layout();draw()});COARSE.addEventListener('change',()=>draw());
-new ResizeObserver(()=>drawCanvas()).observe($('stage'));
+new ResizeObserver(()=>{if(!TV.on)drawCanvas()}).observe($('stage'));
 {let w=0;new ResizeObserver(([e])=>{if(Math.abs(e.contentRect.width-w)<1)return;w=e.contentRect.width;drawBig()}).observe($('bigStage'))}
 $('gridBtn').onclick=()=>{grid=!grid;draw()};
 $('lname').onchange=e=>{commit();L().n=e.target.value.trim()||'?';draw()};
@@ -976,7 +1029,7 @@ function act(a){
   sel=a==='del'?-1:a==='dup'||a==='up'&&i<n-1?i+1:a==='down'&&i>0?i-1:i;
 }
 addEventListener('keydown',e=>{
-  if(e.target.matches('input,textarea'))return;
+  if(TV.on||e.target.matches('input,textarea'))return;
   const z=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(mod&&z==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&z==='y'){e.preventDefault();redo();return}
@@ -1652,6 +1705,104 @@ anim.onclick=e=>{
   const b=e.target.closest('button');if(e.target.closest('#anPlay,#anL'))AN.on=!AN.on;else if(b?.dataset.aw){AN.way=b.dataset.aw;AN.leg=AN.p=0}else if(b?.dataset.as)AN.speed=+b.dataset.as;else return;
   anBar();anDraw();anGo()};
 anBar();new IntersectionObserver(([e])=>{AN.seen=e.isIntersecting;anGo()}).observe(anim);
+// ---- options for a letter, side by side (Danny, 24.12, 09:49: a live way to look at them instead of pictures) ----
+// מ on the axes. Everything is like ח: the stems, the corner of the left stem, the shoulder, and how the balance moves the white. What is open is the
+// foot, so each option says how it changes with the weight. In 700 every option is Danny's מ from the lab (with d, its white is a cube deeper).
+//   s: the slot at 100, in cubes.  f: down to this weight the slot stays one cube.  h: the foot is never lower than this.
+//   d: the white above the foot is a cube deeper.  c: the lower right corner in light weights: 0 as in 700, 1 sharp inside, 2 round outside.
+// Nothing here touches his letters or his masters of ח.
+const TRKEY=KEY+'-trial';
+function TR0(){return[{i:'1',n:'1',s:4,f:700,h:1,d:0,c:0},{i:'m',n:'1+2',s:3,f:500,h:2,d:0,c:1},{i:'d',n:'1+2 עמוק',s:3,f:500,h:2,d:1,c:1},{i:'2',n:'2',s:1,f:700,h:1,d:0,c:0},{i:'3',n:'3',s:7,f:700,h:1,d:0,c:0}]}
+const TRMAX=8,half=v=>Math.round(v*2)/2;
+function cleanTR(o){
+  if(!o||typeof o.at!=='number'||!Array.isArray(o.l)||!o.l.length||o.l.length>TRMAX)return null;const seen=new Set(),l=[];
+  for(const v of o.l){
+    if(!v||!/^[a-z0-9]{1,8}$/.test(v.i)||seen.has(v.i)||typeof v.n!=='string'||!v.n||v.n.length>24||!(v.s>=1&&v.s<=7)||!(v.f>=200&&v.f<=700)||![1,2].includes(v.h)||![0,1].includes(v.d)||![0,1,2].includes(v.c))return null;
+    seen.add(v.i);l.push({i:v.i,n:v.n,s:half(v.s),f:Math.round(v.f/100)*100,h:v.h,d:v.d,c:v.c});
+  }
+  return{v:1,at:o.at,l};
+}
+let TR={v:1,at:0,l:TR0()};try{TR=cleanTR(JSON.parse(localStorage.getItem(TRKEY)))||TR}catch(e){}
+const keepTR=()=>{try{localStorage.setItem(TRKEY,JSON.stringify(TR))}catch(e){}},touchTR=()=>{TR.at=Date.now();keepTR();pushSet('trial')};
+// What is on the screen, on this device only: the place on the axes, where the balance was chosen, and the marked option
+const TV={on:false,t:.25,b:0,want:[.25,0],cur:'m'}; // it opens in a light weight, where the options differ
+try{const v=JSON.parse(localStorage.getItem(TRKEY+'-view'));if(v&&v.t>=0&&v.t<=1&&v.b>=0&&v.b<=1){TV.on=v.on===true;TV.t=v.t;TV.b=v.b;TV.want=[v.t,v.b];TV.cur=String(v.cur)}}catch(e){}
+function saveTV(){try{localStorage.setItem(TRKEY+'-view',JSON.stringify(TV))}catch(e){}}
+const trCur=()=>TR.l.find(v=>v.i===TV.cur)||TR.l[0];
+// The letter at a whole weight: w cubes of white, and a cubes in the left stem. 17 points, the same ones in every option
+function trPts(v,w,a){
+  const x=a+w,end=[a,15,0,15,0,5,3,2,0,2];
+  if(w===1)return[0,0,11,0,11,15,11,15,x,15,x,7,x,7,x,7,x,7,x,7,a,7,a,7,...end]; // 900: only the slot, from row 7 down
+  const w0=10-v.f/100,s=w<=Math.max(2,w0)?1:half(1+(v.s-1)*(w-w0)/(9-w0)),low=Math.min(5+w+v.d,H-v.h),k=(9-w)/6;
+  let rf=Math.min(2,w-s);if(v.c===1&&w>3){const q=half(2*k);rf=Math.min(rf,q<1?0:q)}
+  const ro=v.c===2&&w>4?half(3*(1-k)):0,rl=Math.max(Math.min(3,w-1),4-a),q=Math.max(0,rl-w);
+  return[0,0,11,0,11,15-ro,11-ro,15,a+s,15,a+s,low,x-rf,low,x,low-rf,x,2+1.5*q,x+q,2,a+rl,2,a,2+rl,...end];
+}
+// Between the whole weights and the ends of the balance the font fills in, by the same rule as in ח
+const TRM=new Map();
+function trAt(v,t,b){
+  const key=[v.s,v.f,v.h,v.d,v.c].join();let f=TRM.get(key);
+  if(!f){
+    const ms=[{t:0,b:0,v:trPts(v,9,1)}];
+    for(let w=8;w;w--){const top=10-w;for(const a of new Set([top,...(w===2?[3,2]:w===3?[2]:[]),1]))ms.push({t:(9-w)/8,b:(top-a)/(top-1),v:trPts(v,w,a)})}
+    if(TRM.size>200)TRM.clear();TRM.set(key,f=between(ms));
+  }
+  return f(t,b);
+}
+const TARC={3:1,7:0,9:1,11:0,15:1};
+function trPath(p){
+  let o='M0 0';for(let i=1;i<17;i++){const x=p[2*i],y=p[2*i+1],rx=num(Math.abs(x-p[2*i-2])),ry=num(Math.abs(y-p[2*i-1]));o+=i in TARC&&rx&&ry?`A${rx} ${ry} 0 0 ${TARC[i]} ${x} ${y}`:`L${x} ${y}`}
+  return`<path d="${o}Z" fill="var(--glyph)"${olAttr()}/>`;
+}
+const trSvg=(o,say)=>`<svg viewBox="-0.45 -0.45 11.9 15.9"${say?` role="img" aria-label="${say}"`:' aria-hidden="true"'}>${o}</svg>`;
+// The balance goes by half cubes from stem to stem, and a change of weight leaves the white centred, as in ח
+const trSnap=(t,b)=>t<=0?b:(8*t+1-half(8*t+1-b*8*t))/(8*t),trKeep=t=>{const [u,b]=TV.want;return t===0||b===0||b===1?b:to01((1-u*(1-2*b)/t)/2)};
+const trT=(v,free)=>{TV.t=free?qT(v):Math.round(to01(v)*8)/8;const b=trKeep(TV.t);TV.b=free?b:trSnap(TV.t,b);trShow()};
+const trB=(v,free)=>{TV.b=free?to01(v):trSnap(TV.t,to01(v));TV.want=[TV.t,TV.b];trShow()};
+const trShow=()=>{saveTV();trDraw()};
+// In words: what this option does
+const trSay=v=>[v.s===1?'החריץ תמיד קובייה אחת':v.f===700?`החריץ נפתח עד ${v.s}`:`החריץ קובייה עד ${v.f}, ואז נפתח עד ${v.s}`,v.h===2&&'רגל בגובה הגג',v.d&&'חלל עמוק בקובייה',v.c===1&&'פחות דיו בפינה',v.c===2&&'פינה עגולה'].filter(Boolean).join(', ');
+const trNums=p=>[p[22],p[14]-p[22],11-p[14]].map(r1).join(' | ');
+function trDraw(){
+  const v=trCur(),{t,b}=TV,N=PHONE.matches?NINE.filter((_,i)=>i%2===0||NINE[i]===t):NINE;TV.cur=v.i;
+  $('tCards').innerHTML=TR.l.map(o=>{const p=trAt(o,t,b),s=p[8]-p[22];return`<button class="tcard${o===v?' on':''}" data-tv="${o.i}" aria-pressed="${o===v}">${trSvg(trPath(p))}<b><bdi>${esc(o.n)}</bdi></b><span class="now">חריץ ${r1(s)}${olW()?`, רואים ${r1(s-2*olW())}`:''}</span><span>${trSay(o)}</span></button>`}).join('');
+  // every weight, heavy on the right, and ח of the axes below for comparison
+  const hd=N.map(u=>`<button class="hd${u===t?' on':''}" data-tw="${u}" aria-label="משקל ${wght(u)}">${wght(u)}</button>`).join('');
+  const cells=f=>N.map(u=>`<button class="c${u===t?' on':''}" data-tw="${u}" tabindex="-1" aria-hidden="true">${trSvg(f(u,trSnap(u,trKeep(u))))}</button>`).join('');
+  $('tAll').innerHTML=`<div class="tgrid" style="grid-template-columns:${PHONE.matches?44:92}px repeat(${N.length},minmax(0,1fr))"><span></span>${hd}${TR.l.map(o=>`<button class="nm${o===v?' on':''}" data-tv="${o.i}"><bdi>${esc(o.n)}</bdi></button>${cells((u,q)=>trPath(trAt(o,u,q)))}`).join('')}<span class="nm">ח</span>${cells((u,q)=>ink(inst(u,nearB(u,q)),false))}</div>`;
+  // the marked option when the balance moves
+  $('tBalH').innerHTML=`אפשרות <bdi>${esc(v.n)}</bdi> כשהאיזון זז`;
+  $('tBal').innerHTML=`<div class="tgrid" style="grid-template-columns:${PHONE.matches?44:92}px repeat(5,minmax(0,${PHONE.matches?'1fr':'150px'}));justify-content:space-between">${[1,.875,.75,.375].map(u=>`<span class="nm">${wght(u)}</span>${[0,.25,.5,.75,1].map(k=>{const q=trSnap(u,k),p=trAt(v,u,q),on=u===t&&Math.abs(q-b)<1e-6;return`<button class="c${on?' on':''}" data-tw="${u},${q}" aria-label="משקל ${wght(u)}, ${trNums(p)}">${trSvg(trPath(p))}<span>${trNums(p)}</span></button>`}).join('')}`).join('')}</div>`;
+  // the panel
+  const put=(id,x)=>{if($(id).value!==String(x))$(id).value=x};
+  put('tT',wght(t));$('tTv').textContent=wght(t);put('tB',num(b*100));$('tBv').textContent=trNums(trAt(v,t,b));$('tBv').dir='ltr';$('tB').disabled=t===0;
+  $('tName').textContent=v.n;put('tS',v.s);$('tSv').textContent=v.s===1?'קובייה אחת':v.s+' קוביות';put('tF',v.f);$('tFv').textContent=v.f;$('tFbox').classList.toggle('off',v.s===1);$('tF').disabled=v.s===1;
+  document.querySelectorAll('[data-tk]').forEach(e=>{const [k,x]=e.dataset.tk.split(','),y=v[k]===+x;e.classList.toggle('on',y);e.setAttribute('aria-pressed',y)});
+  $('tDup').disabled=TR.l.length>=TRMAX;$('tDel').hidden=TR.l.length<2;const o=TR0().find(x=>x.i===v.i);$('tBack').hidden=!o||JSON.stringify(o)===JSON.stringify(v);
+  olPanel();
+}
+const trSet=(k,x)=>{const v=trCur();if(v[k]===x)return;v[k]=x;touchTR();trDraw()};
+$('tT').oninput=e=>trT(toT(+e.target.value),altOn);$('tB').oninput=e=>trB(e.target.value/100,altOn);
+$('tS').oninput=e=>trSet('s',+e.target.value);$('tF').oninput=e=>trSet('f',+e.target.value);
+const trStep=(k,n)=>{if(k==='t')trT((n>0?Math.floor(TV.t*8+1e-6)+1:Math.ceil(TV.t*8-1e-6)-1)/8);else if(TV.t>0)trB(TV.b+n/(16*TV.t))};
+for(const [id,k] of[['tT','t'],['tB','b']])$(id).onkeydown=e=>{const n={ArrowUp:1,ArrowDown:-1,ArrowLeft:1,ArrowRight:-1}[e.key];if(!n)return;e.preventDefault();trStep(k,n)};
+$('trial').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tv){TV.cur=b.dataset.tv;trShow()}
+  else if(b.dataset.tw){const [t,q]=b.dataset.tw.split(',').map(Number);if(q===undefined)trT(t);else{TV.t=t;trB(q)}}
+};
+$('tPanel').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const v=trCur(),i=TR.l.indexOf(v);
+  if(b.dataset.tm){const [k,n]=b.dataset.tm.split(',');trStep(k,+n)}
+  else if(b.dataset.tk){const [k,x]=b.dataset.tk.split(',');trSet(k,+x)}
+  else if(b.id==='tDup'){
+    const stem=v.n.replace(/ [ב-ט]$/,''),n=[...'בגדהוזחט'].map(c=>stem+' '+c).find(n=>!TR.l.some(o=>o.n===n))||stem;let k=1;while(TR.l.some(o=>o.i==='c'+k))k++;
+    TR.l.splice(i+1,0,{...v,i:'c'+k,n});TV.cur='c'+k;touchTR();trShow()}
+  else if(b.id==='tDel'){TR.l.splice(i,1);TV.cur=TR.l[Math.min(i,TR.l.length-1)].i;touchTR();trShow()}
+  else if(b.id==='tBack'){TR.l[i]=TR0().find(o=>o.i===v.i);touchTR();trDraw()}
+  else if(b.id==='tReset'){const mine=TR.l.filter(o=>/^c\d/.test(o.i));TR.l=[...TR0(),...mine].slice(0,TRMAX);touchTR();trDraw()}
+};
+PHONE.addEventListener('change',()=>{if(TV.on)trDraw()});
 let axCells='',axFor='',axTimer=0;
 function axScan(){
   const key=axText();if(key===axFor)return;clearTimeout(axTimer);
@@ -1816,6 +1967,7 @@ var setT={},setReady={};
 const SETS={
   outline:{get:()=>OL,clean:cleanOL,put:r=>{OL=r;try{localStorage.setItem(OKEY,JSON.stringify(OL))}catch(e){}}},
   guide:{get:GL,clean:cleanGL,put:r=>{S.gl=r}},
+  trial:{get:()=>TR,clean:cleanTR,put:r=>{TR=r;keepTR()}},
   axes2:{get:()=>S.ax,clean:cleanAx,put:r=>{S.ax=r;follow(true);axTxt=axText();past=[];future=[];if(AX.on)sel=-1}},
 };
 function pushSet(k){if(!db||!setReady[k]||!SETS[k].get().at)return;clearTimeout(setT[k]);setT[k]=setTimeout(()=>db.doc('settings/'+k).set(clone(SETS[k].get())).catch(()=>{}),500)}
@@ -1850,7 +2002,7 @@ addEventListener('online',()=>push());
 // The computed masters are put in before the first look, so filling them in does not count as a change of his
 follow(true);axTxt=axText();
 if(masterAt(AX.t,AX.b)==='live'){AX.t=Math.round(AX.t*8)/8;AX.b=jumpB(AX.t,AX.b);AX.at=masterAt(AX.t,AX.b)}AX.want=[AX.t,AX.b];AX.mid=isMid(AX.t,AX.b);
-layout();tabName();draw();startSync();
+if(TV.on)AX.on=false;layout();tabName();draw();startSync();
 }
 </script>
 </body>
