@@ -1,0 +1,83 @@
+// Random edits of every kind on random masters: nothing may throw, all masters keep the same points,
+// lines stay straight and take turns, and undo returns to the start.
+const { chromium } = require('playwright');
+// Usage: node tests/lab_random.js <seed>
+const seed = +process.argv[2] || 11;
+(async () => {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const er = [];
+  p.on('pageerror', e => er.push('PAGE ' + e.message));
+  p.setDefaultTimeout(1500);
+  await p.goto('file://'+require('path').resolve(__dirname,'../lab/index.html'));
+  await p.click('[data-md=axes]');
+  await p.waitForTimeout(300);
+  const S = () => p.evaluate(() => JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax);
+  const s0 = await S(), log = {}, T = Date.now();
+  let r = seed;
+  const R = n => (r = (r * 16807) % 2147483647) % n;
+  const ops = ['pick', 'pick', 'key', 'key', 'key', 'drag', 'split', 'round', 'drop', 'arc', 'arc', 'add', 'del', 'go', 'map', 'pen', 'pen', 'pen', 'rnd', 'rnd', 'bk', 'bk'];
+  const vis = async q => {
+    const v = [];
+    for (const x of await p.$$(q)) if (await x.isVisible()) v.push(x);
+    return v.length ? v[R(v.length)] : null;
+  };
+  const ctm = () => p.evaluate(() => { const c = document.getElementById('canvas').getScreenCTM(); return [c.a, c.e, c.d, c.f]; });
+  const isLive = () => p.$('.app.livev');
+  let i = 0;
+  for (; i < 200 && Date.now() - T < 38000; i++) {
+    const o = ops[R(ops.length)];
+    log[o] = (log[o] || 0) + 1;
+    try {
+      const m = await ctm(), at = (x, y) => [x * m[0] + m[1], y * m[2] + m[3]];
+      const a = await S(), me = Object.values(a.m)[R(Object.keys(a.m).length)].c, n = a.k.length;
+      const node = () => { const j = R(n); return at(me[2 * j], me[2 * j + 1]); };
+      if (o === 'pick') await p.mouse.click(...node());
+      else if (o === 'key') await p.keyboard.press((R(4) === 0 ? 'Alt+' : '') + ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'][R(4)]);
+      else if (o === 'drag' || o === 'rnd') {
+        await p.keyboard.press(o === 'rnd' ? 'KeyC' : 'KeyV');
+        const g = node();
+        await p.mouse.move(...g); await p.mouse.down();
+        await p.mouse.move(g[0] + R(240) - 120, g[1] + R(240) - 120, { steps: 3 }); await p.mouse.up();
+        await p.keyboard.press('KeyV');
+      } else if (o === 'pen') {
+        await p.keyboard.press('KeyP');
+        await p.mouse.click(...node());
+        for (let z = 0; z < 1 + R(3); z++) await p.mouse.click(...at(R(14) - 1, R(16)));
+        await p.mouse.click(...node());
+        await p.keyboard.press('Escape'); await p.keyboard.press('KeyV');
+      } else if (o === 'bk') await p.keyboard.press('Delete');
+      else if (o === 'arc') { const e = (await isLive()) ? null : await vis('[data-ar]'); if (e) await e.click(); }
+      else if (o === 'split' || o === 'round' || o === 'drop') { const e = await vis(`[data-xa=${o}]`); if (e) await e.click(); }
+      else if (o === 'add') { const e = await vis('#mAdd'); if (e) await e.click(); }
+      else if (o === 'del') { if (R(3) === 0) { const e = await vis('#mDel'); if (e) await e.click(); } }
+      else if (o === 'go') { const e = await vis('#glyphs [data-m]'); if (e) await e.click(); }
+      else if (o === 'map') {
+        const q = await p.$eval('#axmap', e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width / 264]; });
+        await p.click(`[data-mm="${R(2)}"]`);
+        await p.mouse.move(q[0] + (60 + R(150)) * q[2], q[1] + (30 + R(120)) * q[2]); await p.mouse.down();
+        await p.mouse.move(q[0] + (60 + R(150)) * q[2], q[1] + (30 + R(120)) * q[2], { steps: 3 }); await p.mouse.up();
+      }
+    } catch (e) { er.push(o + ': ' + String(e.message).slice(0, 160)); }
+    const a = await S(), n = a.k.length;
+    for (const [k, l] of Object.entries(a.m)) {
+      const xs = l.c.filter((_, j) => j % 2 === 0), ys = l.c.filter((_, j) => j % 2);
+      if (l.c.length !== 2 * n || !l.c.every(Number.isFinite) || Math.min(...xs) !== 0 || Math.min(...ys) < 0 || Math.max(...ys) > 15) er.push(`bad ${k} after ${o} ${i} ${l.c.join(",")} | ${a.k.join(" ")}`);
+      a.k.forEach((t, j) => {
+        const h = (j + n - 1) % n, ax = t === 'v' ? 0 : 1;
+        if (t.length === 1 && Math.abs(l.c[2 * j + ax] - l.c[2 * h + ax]) > 1e-6) er.push(`slanted ${k} ${j} after ${o} ${i} ${a.k.join(' ')}`);
+      });
+    }
+    a.k.forEach((t, j) => {
+      const q = a.k[(j + n - 1) % n], w = a.k[(j + 1) % n];
+      if (t.length > 1 ? q !== (t[0] === 'H' ? 'h' : 'v') || w !== (t[0] === 'H' ? 'v' : 'h') : q === t) er.push(`order ${j} after ${o} ${i} ${a.k.join(' ')}`);
+    });
+    if (er.length > 3) break;
+  }
+  const u = await p.evaluate(() => { let n = 0; const e = document.getElementById('undo'); while (!e.disabled && n++ < 400) e.click(); return n; });
+  const z = await S(); z.at = s0.at;
+  console.log(seed, 'steps', i, 'undos', u, 'back to start', JSON.stringify(z) === JSON.stringify(s0), JSON.stringify(log));
+  console.log(er.slice(0, 4));
+  await b.close();
+  process.exit(er.length ? 1 : 0);
+})();

@@ -1,0 +1,49 @@
+// The pen, the round tool and Delete in the axes mode: the drawn master changes as drawn, every other master keeps its shape.
+const {chromium}=require('playwright');const assert=require('assert');(async()=>{const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:1440,height:900}})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(3000);
+await p.goto('file://'+require('path').resolve(__dirname,'../lab/index.html'));await p.click('[data-md=axes]');await p.waitForTimeout(300);
+const S=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax);
+const X=async(x,y)=>p.evaluate(([x,y])=>{const c=document.getElementById('canvas').getScreenCTM();return[x*c.a+c.e,y*c.d+c.f]},[x,y]);
+const cl=async(x,y)=>p.mouse.click(...await X(x,y));
+const inkAt=(k,x,y)=>p.evaluate(([k,x,y])=>{const v=document.querySelector(`#glyphs [data-m=${k}] svg path`);const q=v.ownerSVGElement.createSVGPoint();q.x=x;q.y=y;return v.isPointInFill(q)},[k,x,y]);
+const shapes=async()=>p.$$eval('#glyphs [data-m]:not([data-m=live])',g=>Object.fromEntries(g.map(e=>[e.dataset.m,e.querySelector('svg path').getAttribute('d')])));
+const s0=await S(),g0=await shapes();
+const others=async(me,ref)=>{const g=await shapes();for(const k in ref)if(k!==me)assert.equal(g[k],ref[k],'other master changed '+k)};
+// 1 foot: ink added on the left stem's right side into the white (7..9, 11..15)
+await p.keyboard.press('KeyP');
+await cl(7,11);await cl(9,11);await p.mouse.move(...await X(9,15));await cl(9,15);await p.waitForTimeout(50);
+await cl(7,15).catch(()=>{});await p.waitForTimeout(100);let a=await S();console.log('foot',a.k.length,a.m.m.c.join(' '));assert(await inkAt('m',8,13));assert(!await inkAt('m',8,9));await others('m',g0);
+const n1=await p.textContent('#axsel');console.log(n1);
+for(let i=0;i<4&&JSON.stringify((await S()).m)!==JSON.stringify(s0.m);i++)await p.keyboard.press('Control+z');assert.deepEqual((await S()).m,s0.m);
+// 2 notch cut in the left outer side: (0,8)->(3,8)->(3,11)->(0,11)
+await cl(0,8);await cl(3,8);await cl(3,11);await cl(0,11);a=await S();assert(!await inkAt('m',1.5,9.5));assert(await inkAt('m',1.5,7));await others('m',g0);console.log('notch ok',a.k.length);
+// 3 tongue outside the letter on the right: widens
+await cl(11,5);await cl(13,5);await cl(13,8);await cl(11,8);a=await S();assert.equal(a.m.m.w,13);assert(await inkAt('m',12,6));await others('m',g0);console.log('tongue ok w',a.m.m.w);
+await p.keyboard.press('Control+z');await p.keyboard.press('Control+z');assert.deepEqual((await S()).m,s0.m);
+// 4 cut across: from the roof top (4,0) down... cut top left corner: (0,1)->(4,1)->(4,0)
+await cl(0,1);await cl(4,0);a=await S();assert(!await inkAt('m',2,.5));assert(await inkAt('m',6,.5));await others('m',g0);console.log('corner ok',a.k.length);await p.keyboard.press('Control+z');
+// 5 path that swallows the inner curve: fill the white's head: (7,6)->(10,6)
+await cl(7,6);await cl(10,6);a=await S();assert(await inkAt('m',8.5,4));assert(!await inkAt('m',8.5,8));await others('m',g0);console.log('swallow ok',a.k.length);await p.keyboard.press('Control+z');
+// 6 drag style
+{const A=await X(0,12),B=await X(2,12);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move(...B,{steps:4});await p.mouse.up();await cl(2,15);a=await S();assert(!await inkAt('m',1,14));console.log('drag ok')}
+await p.keyboard.press('Control+z');assert.deepEqual((await S()).m,s0.m);
+// escape, wrong start
+await cl(8.5,9);console.log('note:',await p.textContent('#axsel'));await cl(0,8);await p.keyboard.press('Escape');assert.deepEqual((await S()).m,s0.m);
+// 7 round tool: the other top corner of the white, in the medium and then where one curve fills the width
+await p.keyboard.press('KeyC');await cl(10,2);a=await S();console.log('round m',a.k.length,a.m.m.c.slice(8,16).join(' '));await others('m',g0);
+await p.keyboard.press('Control+z');
+await p.evaluate(()=>0);await p.keyboard.press('KeyV');await cl(8.4,3);// pick arc? then grow to the full width 3
+for(let i=0;i<1;i++)await p.click('[data-ar="6,1"]');a=await S();console.log('inner 3',a.m.m.c.slice(8,14).join(' '));
+await p.keyboard.press('KeyC');await cl(10,2);a=await S();console.log('shared',a.k.length,a.m.m.c.slice(6,18).join(' '));assert(a.k.length===13);
+// drag it bigger: the other yields
+{const A=await X(10,2),B=await X(8,4);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move(...B,{steps:5});await p.mouse.up();a=await S();console.log('grown',a.m.m.c.slice(6,18).join(' '))}
+
+while(JSON.stringify((await S()).m)!==JSON.stringify(s0.m))await p.keyboard.press('Control+z');
+// 8 delete: notch, then delete its inner edge -> back
+await p.keyboard.press('KeyP');await cl(0,8);await cl(3,8);await cl(3,11);await cl(0,11);await p.keyboard.press('KeyV');await cl(3,9.5);await p.keyboard.press('Delete');a=await S();assert.deepEqual(a.k,s0.k);const g=await shapes();console.log('delete edge ok',g.m===g0.m);
+// 9 blank state
+await p.evaluate(()=>{const a=document.getElementById('axT');a.value=500;a.oninput({target:a})});console.log('live:',await p.textContent('#axsel'));await p.click('#mAdd');assert.equal(Object.keys((await S()).m).length,6);
+// a slanted line left by an earlier version is put right when it loads
+await p.evaluate(()=>{const k='hebfont-lab-v1',s=JSON.parse(localStorage.getItem(k));s.ax={at:1,k:['v','h','v','h','v','h','H++','v','h','v','V++','h'],m:{f:{t:1,b:1,w:11,c:[0,0,11,0,11,15,7,15,7,2,5,2,3,5,1,15,0,15,0,5,3,2,0,2]},h:{t:1,b:0,w:11,c:[0,0,11,0,11,15,10,15,10,2,9,2,9,2,9,15,0,15,0,5,3,2,0,2]},l:{t:0,b:0,w:11,c:[0,0,11,0,11,15,10,15,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2]}}};window.__s=JSON.stringify(s)});
+const st=await p.evaluate(()=>window.__s);const q=await b.newPage();await q.addInitScript(t=>{if(!localStorage.getItem('x')){localStorage.setItem('hebfont-lab-v1',t);localStorage.setItem('x','1')}},st);await q.goto('file://'+require('path').resolve(__dirname,'../lab/index.html'));await q.waitForTimeout(400);
+assert.deepEqual((await q.evaluate(()=>JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax.m.f.c)).slice(8,16),[7,2,5,2,1,5,1,15]);console.log('upright ok');
+assert.deepEqual(er,[]);console.log('pen ok');await b.close()})().catch(e=>{console.log(String(e.stack).slice(0,700));process.exit(1)})
