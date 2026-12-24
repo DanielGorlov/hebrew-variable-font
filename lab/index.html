@@ -255,6 +255,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
       <div class="olrow"><label for="axB">איזון</label><output id="axBv" for="axB"></output></div>
       <div class="olrow"><button data-axd="b,-1" aria-label="משקל שמאלה">−</button><input type="range" id="axB" min="0" max="100" step="2.5"><button data-axd="b,1" aria-label="משקל ימינה">+</button></div>
       <div class="olrow swrow mrow"><span>במפה</span><div class="seg" role="group" aria-label="מה עושה גרירה במפה"><button data-mm="0">מסתכלים</button><button data-mm="1">מזיזים מאסטרים</button></div></div>
+      <div class="olrow swrow mrow"><span>מאסטר בכל קובייה</span><div class="seg" role="group" aria-label="מאסטרים מחושבים בכל קפיצה של קובייה"><button data-mg="0">כבוי</button><button data-mg="1">דלוק</button></div></div>
       <p class="msay" id="mSay" aria-live="polite"></p>
       <div class="fields two" id="mPos"><label class="f"><i>משקל</i><input type="number" id="mT" min="325" max="900" step="25"></label><label class="f"><i>איזון</i><input type="number" id="mB" min="0" max="100" step="2.5"></label></div>
       <div class="axacts"><button id="mAdd">להוסיף מאסטר כאן</button><button id="mDel">למחוק את המאסטר</button></div>
@@ -414,11 +415,15 @@ const LL=()=>S.letters[S.cur];
 // t = weight (0 light, 1 heavy), b = balance (0 the ink is on the left, 1 on the right)
 // The three ends (h, f, l) mark where the axes stop, so they stay put. Danny places all the others himself (24.12): he moves,
 // adds and deletes them on the map. Each master keeps its own place, t and b.
-const MS={h:['כבד',1,0],c:['כבד מוזז',1,0.625],f:['כבד הפוך',1,1],m:['בינוני',0.75,0],l:['קל',0,0]},ENDS=['h','f','l'],MMAX=14;
+const MS={h:['כבד',1,0],c:['כבד מוזז',1,0.625],f:['כבד הפוך',1,1],m:['בינוני',0.75,0],l:['קל',0,0]},ENDS=['h','f','l'],MMAX=40;
+// A master at every cube, when S.ax.g is on: along the weight (gw), the balance of the heavy letter (gv) and the weight of the flipped side (gu).
+const STEPS=[];for(let k=1;k<8;k++)STEPS.push(['gw'+k,k/8,0],['gv'+k,1,k/8],['gu'+k,k/8,1]);
 // Places sit on a grid: 25 units of weight, 2.5 of balance
 const qT=v=>Math.round(Math.min(1,Math.max(0,v))*24)/24,qB=v=>Math.round(Math.min(1,Math.max(0,v))*40)/40;
 const MK=()=>Object.keys(S.ax.m).sort((a,b)=>S.ax.m[b].t-S.ax.m[a].t||S.ax.m[a].b-S.ax.m[b].b);
-const mName=k=>MS[k]?.[0]||`נוסף ${k.slice(1)}`;
+// The masters Danny drew himself; the others are worked out from them
+const HK=()=>MK().filter(k=>!S.ax.m[k].g);
+const mName=k=>MS[k]?.[0]||(S.ax.m?.[k]&&runs(S.ax.m[k]).map(r1).join('|'))||'נוסף';
 // A master is one closed outline. K holds what all the masters share: how each point is reached from the one before it.
 // 'h' and 'v' are straight lines. A curve is a quarter circle in a corner: 'H' leaves the point before it sideways, 'V' up or down,
 // and the two signs say on which side of the corner its ends are (x, then y). A sharp corner is a curve of size 0.
@@ -455,16 +460,16 @@ function cleanAx(o){
   if(!o||typeof o.at!=='number'||!o.m||!Array.isArray(o.k)||o.k.length<4||o.k.length>200||!o.k.every(k=>AXK.test(k)))return null;
   const m={},ks=Object.keys(o.m),seen=new Set(),X=Array.isArray(o.x)?o.x:[];
   if(X.length>XMAX||!X.every(s=>s&&(s.q==='ink'||s.q==='cut')&&Array.isArray(s.k)&&s.k.length>=4&&s.k.length<=200&&s.k.every(k=>AXK.test(k))))return null;
-  if(ks.length>MMAX||!ENDS.every(k=>ks.includes(k)))return null;
+  if(ks.length>MMAX+STEPS.length||!ENDS.every(k=>ks.includes(k)))return null;
   for(const k of ks){
-    const l=o.m[k];if(!DRAFT[k]&&!/^x[1-9]\d?$/.test(k)||!l||!fin(l.w)||l.w<=0||!Array.isArray(l.c)||l.c.length!==o.k.length*2||!l.c.every(fin)||!fin(l.t)||!fin(l.b))return null;
+    const l=o.m[k];if(!DRAFT[k]&&!/^(x[1-9]\d?|g[wvu][1-7])$/.test(k)||!l||!fin(l.w)||l.w<=0||!Array.isArray(l.c)||l.c.length!==o.k.length*2||!l.c.every(fin)||!fin(l.t)||!fin(l.b))return null;
     if(X.length&&!(Array.isArray(l.x)&&X.every((s,i)=>Array.isArray(l.x[i])&&l.x[i].length===s.k.length*2&&l.x[i].every(fin))))return null;
     const t=ENDS.includes(k)?MS[k][1]:qT(l.t),b=ENDS.includes(k)?MS[k][2]:qB(l.b);
     if(seen.has(t+','+b)||t===0&&k!=='l')return null;seen.add(t+','+b);
-    m[k]={n:DRAFT[k]?.n||'ח '+mName(k),t,b,w:l.w,p:[],x:X.map((s,i)=>l.x[i].slice()),c:o.v>=2?l.c.slice():upright(l.c,o.k)};
+    m[k]={n:DRAFT[k]?.n||'ח',t,b,...(k[0]==='g'&&{g:true}),w:l.w,p:[],x:X.map((s,i)=>l.x[i].slice()),c:o.v>=2?l.c.slice():upright(l.c,o.k)};
   }
   if(!(o.v>=3))layFlat(o.k,m);
-  return{v:3,at:o.at,k:o.k.slice(),x:X.map(s=>({q:s.q,k:s.k.slice()})),m};
+  return{v:3,at:o.at,k:o.k.slice(),x:X.map(s=>({q:s.q,k:s.k.slice()})),m,...(o.g===true&&{g:true})};
 }
 const newAx=()=>({v:3,at:0,k:K0.slice(),x:[],m:clone(DRAFT)});
 const AXKEY=KEY+'-axes';
@@ -475,16 +480,23 @@ try{const v=JSON.parse(localStorage.getItem(AXKEY));if(v&&v.t>=0&&v.t<=1&&v.b>=0
 // Every master adds its difference from what the earlier ones already give; the difference fades out towards its neighbours.
 const fade=([lo,pk,hi],v)=>v===pk?1:v<=lo||v>=hi?0:v<pk?(v-lo)/(pk-lo):(v-hi)/(pk-hi);
 const reach=(r,t,b)=>(r.t?fade(r.t,t):1)*(r.b?fade(r.b,b):1);
-// The two directions are the weight of the left stem and the weight of the right stem, not weight and balance (Danny, 24.12: the inner corner
-// was 3 in all the flipped masters and still changed between them). With weight and balance, a master on the usual side also pulls the flipped
-// side; with the two stems each side of the map belongs to its own masters, and the stems are plain straight functions, so any set of places works.
-const stemAxes=(t,b)=>[t*(1-b),t*b].map(v=>+v.toFixed(6));
-function between(ms){const f=varModel(ms.map(({t,b,v})=>{[t,b]=stemAxes(t,b);return{t,b,v}}));return(t,b)=>f(...stemAxes(t,b))}
-function varModel(ms){
+// Each side of the map is worked out from its own masters only (Danny, 24.12: what is the same in all the masters of a side stays the same
+// between them). In the plain model of fonts a master on one side pulls the other sides too. Here the usual side (balance 0) and the flipped
+// side (balance 1) are blended by the balance, and what the masters of the heavy letter (weight 1) add to that fades out with the weight.
+// A master in the middle adds its difference and fades out before the sides. All of it is products of steps in t and in b, so a font with the
+// axes weight and balance holds exactly the same (tests/lab_font.py).
+function between(ms){
+  const row=f=>ms.filter(f).sort((p,q)=>p.t-q.t||p.b-q.b),at0=row(m=>m.b===0),at1=[row(m=>m.t===0)[0],...row(m=>m.t&&m.b===1)],top=row(m=>m.t===1);
+  const along=(r,a,x)=>{let i=0;while(i<r.length-2&&x>r[i+1][a])i++;const p=r[i],q=r[i+1],k=(x-p[a])/(q[a]-p[a]);return p.v.map((v,j)=>v+k*(q.v[j]-v))};
+  const h=top[0].v,f=top[top.length-1].v,sides=(t,b)=>{const p=along(at0,'t',t),q=along(at1,'t',t),g=along(top,'b',b);return p.map((v,j)=>(1-b)*v+b*q[j]+t*(g[j]-(1-b)*h[j]-b*f[j]))};
+  const mid=row(m=>m.t&&m.t<1&&m.b&&m.b<1),own=mid.length&&varModel(mid.map(m=>{const s=sides(m.t,m.b);return{t:m.t,b:m.b,v:m.v.map((v,j)=>v-s[j])}}),1);
+  return(t,b)=>{const s=sides(t,b);if(own&&t&&t<1&&b&&b<1){const d=own(t,b);return s.map((v,j)=>num(v+d[j]))}return s.map(num)};
+}
+function varModel(ms,end){
   const onT=new Set([0]),onB=new Set([0]);for(const {t,b} of ms){if(t&&!b)onT.add(t);if(b&&!t)onB.add(b)}
   const key=({t,b})=>[!!t+!!b,-(onT.has(t)+onB.has(b)),t?0:1,t,b];
   const M=ms.map(m=>({...m,key:key(m)})).sort((p,q)=>{const i=p.key.findIndex((v,j)=>v!==q.key[j]);return i<0?0:p.key[i]-q.key[i]});
-  const mt=Math.max(...M.map(m=>m.t)),mb=Math.max(...M.map(m=>m.b)),R=M.map(m=>({...(m.t&&{t:[0,m.t,mt]}),...(m.b&&{b:[0,m.b,mb]})}));
+  const mt=end||Math.max(...M.map(m=>m.t)),mb=end||Math.max(...M.map(m=>m.b)),R=M.map(m=>({...(m.t&&{t:[0,m.t,mt]}),...(m.b&&{b:[0,m.b,mb]})}));
   R.forEach((r,i)=>{for(const q of R.slice(0,i)){
     const ax=Object.keys(r);if(Object.keys(q).join()!==ax.join()||!ax.every(a=>q[a][1]===r[a][1]||r[a][0]<q[a][1]&&q[a][1]<r[a][2]))continue;
     let best=-1,set={};
@@ -824,11 +836,11 @@ function drawBig(){
 // After undo, or masters that came from another device, the marked master may have moved or be gone
 function axFollow(){const m=S.ax.m[AX.at];if(m){if(m.t)AX.b=m.b;AX.t=m.t}else AX.at=masterAt(AX.t,AX.b)}
 function draw(){
-  axFollow();
+  if(AX.on)follow();axFollow();
   const l=L();if(sel>=l.p.length)sel=-1;
   // Letters that share a guide line stand together, underlined in its colour
   const app=$('app');app.classList.toggle('ax',AX.on);app.classList.toggle('livev',live());$('big').classList.toggle('ax',AX.on);
-  if(AX.on)$('glyphs').innerHTML=[...MK(),'live'].map(k=>`<button class="g${k===AX.at?' on':''}${k==='live'?' live':''}" data-m="${k}">${thumb(k==='live'?inst(AX.t,AX.b):S.ax.m[k])}<span>${k==='live'?'ביניים':mName(k)}</span></button>`).join('');
+  if(AX.on)$('glyphs').innerHTML=[...MK().filter(k=>!S.ax.m[k].g||k===AX.at),'live'].map(k=>`<button class="g${k===AX.at?' on':''}${k==='live'?' live':''}" data-m="${k}">${thumb(k==='live'?inst(AX.t,AX.b):S.ax.m[k])}<span><bdi${MS[k]||k==='live'?'':' dir="ltr"'}>${k==='live'?'ביניים':mName(k)}</bdi></span></button>`).join('');
   else $('glyphs').innerHTML=['up','mid','low',null].map(k=>{const b=S.letters.map((x,i)=>lineOf(x)===k?`<button class="g${i===S.cur?' on':''}" data-t="${i}" aria-label="${esc(x.n)}">${thumb(x)}<span>${esc(x.n)}</span></button>`:'').join('');return b&&`<div class="grp" style="--c:${k&&lines!=='off'?`var(${LINES[k][0]})`:'transparent'}">${b}</div>`}).join('')+`<button class="g add" id="newl" aria-label="אות חדשה" data-tip="אות חדשה">+</button>`;
   drawCanvas();
   if(document.activeElement?.id!=='lname')$('lname').value=l.n;
@@ -862,6 +874,7 @@ document.addEventListener('click',e=>{
   else if(d.axd){const [k,n]=d.axd.split(',');setAx(k==='t'?AX.t+n/24:AX.t,k==='b'?AX.b+n/40:AX.b)}
   else if(d.mm){placing=d.mm==='1';draw()}
   else if(d.to)setTool(d.to)
+  else if(d.mg)setSteps(d.mg==='1');
   else if(d.so)setSolo(d.so==='1')
   else if(d.bv){big.view=d.bv;saveBig();olPanel();drawBig()}
 });
@@ -1024,23 +1037,42 @@ function setAx(t,b){
   const at=masterAt(AX.t,AX.b);if(at!==AX.at){AX.at=at;pick=null;sh=-1;editing=tool!=='move'}
   draw();
 }
+// ---- a master at every cube (Danny, 24.12: the stem goes by steps of one cube, and between them the font fills in) ----
+// They are worked out, not drawn: what the font gives there between Danny's own masters, put on the cubes. When he changes one of his,
+// its neighbours follow, and what is the same in all his masters stays the same in these. One that he changes becomes his.
+const flat=l=>[l.w,...l.c,...l.x.flat()],unflat=v=>{v=v.slice();const w=v.shift(),[c,...x]=[S.ax.k,...S.ax.x.map(s=>s.k)].map(k=>v.splice(0,2*k.length));return{w,c,x}};
+// Lines on whole cubes, curves by halves
+function onCubes({w,c,x}){
+  const fix=(c,K)=>{const o=c.map((v,i)=>i%2?Math.min(H,Math.max(0,Math.round(v))):Math.round(v));K.forEach((k,i)=>{if(isArc(k)){const g=curve(c,i,K),y=curve(o,i,K).y,h=v=>Math.round(v*2)/2;setR(o,i,h(g.rx),Math.min(h(g.ry),g.sy>0?H-y:y),K)}});return o};
+  const m={w:Math.round(w),c:fix(c,S.ax.k),x:x.map((c,i)=>fix(c,S.ax.x[i].k))};settle(m);return m;
+}
+function follow(load){
+  const A=S.ax,M=A.m;if(!A.g){for(const k in M)if(M[k].g)delete M[k];return}
+  const maker=()=>{const f=between(HK().map(k=>({t:M[k].t,b:M[k].b,v:flat(M[k])})));return(t,b)=>onCubes(unflat(f(t,b)))};
+  let f=maker();const now=AX.on&&!load&&M[AX.at]?.g&&M[AX.at];
+  if(now&&String(flat(f(now.t,now.b)))!==String(flat(now))){let i=1;while(M['x'+i])i++;delete M[AX.at];delete now.g;AX.at='x'+i;M[AX.at]=now;f=maker()}
+  // The same objects stay, because a drag may be holding one
+  const was={...M};for(const id in M)if(M[id].g)delete M[id];
+  for(const [id,t,b] of STEPS)if(masterAt(t,b)==='live')M[id]=Object.assign(was[id]||{n:'ח',t,b,g:true,p:[]},f(t,b));
+}
+function setSteps(on){if(on===!!S.ax.g)return;commit();if(on)S.ax.g=true;else delete S.ax.g;pick=null;draw()}
 let lastLive=[0.5,0];
 function goAx(k){if(k){setAx(S.ax.m[k].t,S.ax.m[k].b);return}setAx(...(live()?[AX.t,AX.b]:lastLive))}
 function tabName(){const t=$('tabs').querySelector('[data-tab=letter] span'),p=$('tabs').querySelector('[data-tab=part] span');t.textContent=AX.on?'צירים':'אות';p.textContent=AX.on?'קו':'חלק';if(AX.on)setTab('letter')}
 $('axT').oninput=e=>setAx((e.target.value-300)/600,AX.b);$('axB').oninput=e=>setAx(AX.t,e.target.value/100);
 // ---- placing the masters ----
 let placing=false; // on: a drag on the map moves a master instead of only looking around
-const canMove=k=>!!S.ax.m[k]&&!ENDS.includes(k);
+const canMove=k=>!!S.ax.m[k]&&!S.ax.m[k].g&&!ENDS.includes(k);
 // A place is free when no other master sits there. At the light end all the balances are one place, and it is taken.
-function place(k,t,b){t=Math.max(1/24,qT(t));b=qB(b);const m=S.ax.m[k],o=masterAt(t,b);if(!canMove(k)||o!=='live'||t===m.t&&b===m.b)return false;m.t=t;m.b=b;AX.at=k;return true}
+function place(k,t,b){t=Math.max(1/24,qT(t));b=qB(b);const m=S.ax.m[k],o=masterAt(t,b);if(!canMove(k)||o!=='live'&&!S.ax.m[o].g||t===m.t&&b===m.b)return false;m.t=t;m.b=b;AX.at=k;return true}
 // A new master starts as the letter that is already there, put on whole cubes
 function whole(c,K){
   const o=c.map((v,i)=>i%2?Math.min(H,Math.max(0,Math.round(v))):Math.round(v));K.forEach((k,i)=>{if(isArc(k)){const g=curve(c,i,K);if(Math.abs(g.rx-g.ry)<0.01){const y=curve(o,i,K).y;setR(o,i,Math.min(Math.round(g.rx),g.sy>0?H-y:y),undefined,K)}}});return o;
 }
 $('mAdd').onclick=()=>{
-  const ks=Object.keys(S.ax.m);if(!live()||AX.t===0||ks.length>=MMAX)return;
+  if(!live()||AX.t===0||HK().length>=MMAX)return;
   let i=1;while(S.ax.m['x'+i])i++;const id='x'+i,l=inst(AX.t,AX.b);commit();
-  const m={n:'ח '+mName(id),t:AX.t,b:AX.b,w:l.w,p:[],x:l.x.map((c,i)=>whole(c,S.ax.x[i].k)),c:whole(l.c,S.ax.k)};S.ax.m[id]=m;settle(m);AX.at=id;pick=null;draw();
+  const m={n:'ח',t:AX.t,b:AX.b,w:l.w,p:[],x:l.x.map((c,i)=>whole(c,S.ax.x[i].k)),c:whole(l.c,S.ax.k)};S.ax.m[id]=m;settle(m);AX.at=id;pick=null;draw();
 };
 $('mDel').onclick=()=>{if(!canMove(AX.at))return;commit();delete S.ax.m[AX.at];AX.at='live';pick=null;draw()};
 for(const [id,f] of[['mT',(v,m)=>[(v-300)/600,m.b]],['mB',(v,m)=>[m.t,v/100]]])$(id).onchange=e=>{
@@ -1048,8 +1080,9 @@ for(const [id,f] of[['mT',(v,m)=>[(v-300)/600,m.b]],['mB',(v,m)=>[m.t,v/100]]])$
   commit();if(!place(AX.at,...f(+e.target.value,m)))past.pop();draw()};
 $('axReset').onclick=()=>{if(live())return;commit();
   // A draft fits only while the points are the original ones; otherwise all the masters go back together
-  if(!DRAFT[AX.at])return;if(String(S.ax.k)===String(K0)){const m=S.ax.m[AX.at],d={...clone(DRAFT[AX.at]),t:m.t,b:m.b};d.x=S.ax.x.map(s=>s.k.flatMap(()=>[0,0]));d.x=m.x.map((c,i)=>waitAt(d,c,S.ax.x[i].q));S.ax.m[AX.at]=d}else allDraft();pick=null;draw()};
-const allDraft=()=>{S.ax.k=K0.slice();S.ax.x=[];S.ax.m=clone(DRAFT);sh=-1};
+  if(!DRAFT[AX.at])return;if(String(S.ax.k)===String(K0)){const m=S.ax.m[AX.at],d={...clone(DRAFT[AX.at]),t:m.t,b:m.b};d.x=S.ax.x.map(s=>s.k.flatMap(()=>[0,0]));d.x=m.x.map((c,i)=>waitAt(d,c,S.ax.x[i].q));S.ax.m[AX.at]=d}
+  else allDraft();pick=null;draw()};
+const allDraft=()=>{delete S.ax.g;S.ax.k=K0.slice();S.ax.x=[];S.ax.m=clone(DRAFT);sh=-1};
 $('axResetAll').onclick=()=>{commit();allDraft();pick=null;draw()};
 // ---- editing the outline ----
 // pick = what is marked: ['g', i] the line or curve that ends at point i, ['n', i] the point itself, ['s', 0] the whole extra shape
@@ -1256,10 +1289,10 @@ function findParts(){
   return out;
 }
 const PARTK=[['v','h','v','h'],['V++','h','v','h','v'],['h','H++','v','h','v','V++']];
-function toParts(){
-  const o=threeParts();if(!o||live())return;commit();
+function toParts(){const o=threeParts();if(!o||live())return;commit();intoParts(o);sh=-1;pick=null;editing=true;tool='move';draw()}
+function intoParts(o){
   S.ax.k=PARTK[0].slice();S.ax.x=[...PARTK.slice(1).map(k=>({q:'ink',k:k.slice()})),...S.ax.x];for(const id in o){const m=S.ax.m[id],[c,...x]=clone(o[id]);m.c=c;m.x=[...x,...m.x];settle(m)}
-  setWide(true);sh=-1;pick=null;editing=true;tool='move';draw();
+  setWide(true);
 }
 // The rectangle tool: from corner to corner
 let boxSee=null;
@@ -1463,7 +1496,7 @@ function axTools(){
   const say={move:editing?'לוחצים על צלע, נקודה או עיגול, וגוררים.':'לוחצים על האות כדי לערוך אותה.',round:'לוחצים על פינה, וגוררים כדי לעגל אותה.',rect:'גוררים מפינה לפינה, ונוצרת צורה חדשה. בתוך הדיו היא יוצאת לבנה, ומחוץ לו דיו.',pen:pen?(pen.free?'לוחצים על הקוביות, ומסיימים בנקודה הראשונה. Esc מבטל.':'לוחצים על הקוביות, ומסיימים בחזרה על הקו. Esc מבטל.'):'מתחילים מהקו וחוזרים אליו, או מתחילים במקום ריק וסוגרים צורה חדשה.'}[tool];
   let o=`<p class="empty">${axNote||say}</p>`;
   const btn=(a,t)=>`<button data-xa="${a}">${t}</button>`,val=(k,lab,v)=>`<label class="f"><i>${lab}</i><input type="number" step="${k[0]==='r'?0.5:1}" data-xf="${k}" value="${v}">${FB}</label>`;
-  if(live())o=`<p class="empty">זה מצב ביניים, והוא מחושב. כדי לצייר בוחרים מאסטר, או מוסיפים אחד כאן.</p>${AX.t>0&&MK().length<MMAX?`<div class="axacts here">${btn('here','להוסיף מאסטר כאן')}</div>`:''}`;
+  if(live())o=`<p class="empty">זה מצב ביניים, והוא מחושב. כדי לצייר בוחרים מאסטר, או מוסיפים אחד כאן.</p>${AX.t>0&&HK().length<MMAX?`<div class="axacts here">${btn('here','להוסיף מאסטר כאן')}</div>`:''}`;
   else if(pick?.[0]==='s'){const on=shown(l,me),[x,y]=box(CO(l)),q=S.ax.x[me]?.q;
     o=`<b>${xn(me)}, ${xq(me)}</b>${on?`<div class="fields two" style="margin-top:8px">${val('x','X',x)}${val('y','Y',y)}</div>`:'<p class="empty" style="margin-top:6px">הצורה לא מופיעה במאסטר הזה.</p>'}<div class="axacts">${on?btn('hide','להסתיר במאסטר הזה'):btn('show','להציג במאסטר הזה')}${q?btn('flip',q==='ink'?'להפוך ללבן':'להפוך לדיו'):''}${btn('dropx','למחוק את הצורה')}</div>`}
   else if(pick){const [what,i]=pick,[x,y]=PT(CO(l),i),k=K[i],co=what==='n'?cornerOf(pick):{},corner=co.at!==undefined;
@@ -1562,9 +1595,10 @@ function axMap(){
     return`<svg x="${x+dx-10*s}" y="${y+dy}" width="${20*s}" height="${26*s}" viewBox="0 0 ${l.w} ${H}">${ink(l,false)}</svg>`};
   const [px,py]=at2(AX.t,AX.b),A=at2(1,0),B=at2(1,1),C=at2(0,0);
   $('axmap').innerHTML=`<path d="M${A}L${B}L${C}Z" fill="${css('--chrome')}" stroke="${css('--line')}"/>${axCells}
-  ${MK().map(pic).join('')}
+  ${HK().map(pic).join('')}
   <text x="${C[0]+12}" y="${C[1]+12}">קל</text><text x="${B[0]-8}" y="${B[1]+22}" text-anchor="end">הלבן</text><text x="${B[0]-8}" y="${B[1]+33}" text-anchor="end">משמאל</text><text x="${A[0]+2}" y="${A[1]+58}" text-anchor="end" style="text-anchor:middle">הלבן</text><text x="${A[0]+2}" y="${A[1]+69}" style="text-anchor:middle">מימין</text>
-  ${MK().map(k=>dot(S.ax.m[k].t,S.ax.m[k].b,placing&&canMove(k))).join('')}
+  ${MK().filter(k=>S.ax.m[k].g).map(k=>{const [x,y]=at2(S.ax.m[k].t,S.ax.m[k].b);return`<circle cx="${x}" cy="${y}" r="2.4" fill="${css('--mute')}"/>`}).join('')}
+  ${HK().map(k=>dot(S.ax.m[k].t,S.ax.m[k].b,placing&&canMove(k))).join('')}
   <circle cx="${px}" cy="${py}" r="7" fill="none" stroke="${css('--sel')}" stroke-width="2.4"/>`;
 }
 {const m=$('axmap');let down=false,held=null,was=null;
@@ -1584,7 +1618,7 @@ function axPanel(){
   const l=L(),h=health(l),w=[],put=(id,v)=>{const e=$(id);if(e.value!==String(v))e.value=v};
   put('axT',wght(AX.t));put('axB',num(AX.b*100));
   $('axTv').textContent=wght(AX.t);$('axBv').textContent=AX.t===0?'לא משפיע בקל':Math.round(AX.b*100);
-  $('axnum').textContent=nums(l)||'–';$('axname').textContent=live()?'מצב ביניים, מחושב':'מאסטר, אפשר לערוך';
+  $('axnum').textContent=nums(l)||'–';$('axname').textContent=live()?'מצב ביניים, מחושב':S.ax.m[AX.at].g?'מאסטר מחושב, אפשר לערוך':'מאסטר, אפשר לערוך';
   if(h.bad)w.push(['bad',h.bad]);if(h.thin)w.push(['meh','יש חיבור דק מדי']);if(h.narrow)w.push(['meh','החלל צר מקובייה אחת']);
   if(h.odd)w.push(['bad','לבן שיוצא מהדיו, או עובר על חפיפה, ייצא שחור בפונט']);
   const sets=[[l.c,S.ax.k],...l.x.map((c,i)=>[c,S.ax.x[i].k])].filter(([c,K])=>area(c,K)>1e-6);
@@ -1593,10 +1627,11 @@ function axPanel(){
   if(!w.length)w.push(['ok','האות שלמה במצב הזה']);
   $('axw').innerHTML=w.map(([c,t])=>`<li class="${c}">${t}</li>`).join('');
   $('axReset').hidden=live()||!DRAFT[AX.at];
-  const mv=canMove(AX.at),n=Object.keys(S.ax.m).length;
+  const mv=canMove(AX.at),n=HK().length,mine=!S.ax.m[AX.at]?.g;
+  document.querySelectorAll('[data-mg]').forEach(b=>{const y=(b.dataset.mg==='1')===!!S.ax.g;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
   $('axmap').classList.toggle('mv',placing);document.querySelectorAll('[data-mm]').forEach(b=>{const y=(b.dataset.mm==='1')===placing;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
   $('mAdd').hidden=!live()||AX.t===0||n>=MMAX;$('mDel').hidden=$('mPos').hidden=!mv;if(mv){put('mT',wght(AX.t));put('mB',num(AX.b*100))}
-  $('mSay').textContent=mv?'':live()?(n>=MMAX?`יש כבר ${MMAX} מאסטרים, זה המקסימום.`:placing?'גוררים עיגול כחול על המפה כדי להזיז מאסטר.':''):'מאסטר בקצה הציר. המקום שלו קבוע, הציור פתוח לעריכה.';
+  $('mSay').textContent=mv?'':live()?(n>=MMAX?`יש כבר ${MMAX} מאסטרים, זה המקסימום.`:placing?'גוררים עיגול כחול על המפה כדי להזיז מאסטר.':''):!mine?'הוא מתעדכן לפי המאסטרים שציירת. אם תשנה אותו, הוא יהפוך לשלך.':'מאסטר בקצה הציר. המקום שלו קבוע, הציור פתוח לעריכה.';
   $('axcap').innerHTML='<b>מימין:</b> מכבד לקל<br><b>משמאל:</b> האיזון מצד לצד';
   axTools();axMap();axScan();
 }
@@ -1704,7 +1739,7 @@ var setT={},setReady={};
 const SETS={
   outline:{get:()=>OL,clean:cleanOL,put:r=>{OL=r;try{localStorage.setItem(OKEY,JSON.stringify(OL))}catch(e){}}},
   guide:{get:GL,clean:cleanGL,put:r=>{S.gl=r}},
-  axes2:{get:()=>S.ax,clean:cleanAx,put:r=>{S.ax=r;axTxt=axText();past=[];future=[];if(AX.on)sel=-1}},
+  axes2:{get:()=>S.ax,clean:cleanAx,put:r=>{S.ax=r;follow(true);axTxt=axText();past=[];future=[];if(AX.on)sel=-1}},
 };
 function pushSet(k){if(!db||!setReady[k]||!SETS[k].get().at)return;clearTimeout(setT[k]);setT[k]=setTimeout(()=>db.doc('settings/'+k).set(clone(SETS[k].get())).catch(()=>{}),500)}
 function syncSet(k){

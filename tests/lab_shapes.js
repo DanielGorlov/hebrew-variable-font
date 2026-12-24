@@ -96,6 +96,7 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
     await o.addInitScript(t => localStorage.setItem('hebfont-lab-v1', t), JSON.stringify(st)); await o.goto(U); await o.click('[data-md=axes]');
     const at = (t, b) => o.evaluate(([t, b]) => { const l = inst(t, b), [r, s] = l.x; return [s[2], r[6], s[0] - s[2], s[3] - 2].map(v => +v.toFixed(3)); }, [t, b]);
     for (let i = 0; i <= 24; i++) { const t = i / 24, [left, right, rx, ry] = await at(t, 1); assert.deepEqual([left, rx, ry], [1, 3, 3], 'the flipped side moves at ' + t); assert(Math.abs(right - (10 - 8 * t)) < .01); }
+    for (let i = 0; i <= 20; i++) { const [, , rx, ry] = await at(1, i / 20); assert(Math.abs(rx - .15 * i) < .01 && Math.abs(ry - .15 * i) < .01, 'the usual side pulls the heavy letter at balance ' + i / 20); }
     for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) { const [left, right] = await at(i / 10, j / 10); assert(Math.abs(left - (1 + .8 * i * (1 - j / 10))) < .01 && Math.abs(right - (10 - .08 * i * j)) < .01, `stems at ${i} ${j}`); }
     const val = () => o.$eval('#axarcs input', e => e.value); for (const k of ['x2', 'l']) { await o.click(`[data-m=${k}]`); await o.click('[data-sh="1"]'); const v = +await val(); await o.click('#axarcs [data-ar="1,0.5"]'); assert.equal(+await val(), v + .5, 'the inner corner cannot grow in ' + k); }
   }
