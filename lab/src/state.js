@@ -12,9 +12,11 @@ const val=(n,o,t,b)=>shape(T[n],o.L,t,b),now=()=>val(S.n,opt(),S.t,S.b);
 
 /* moving on the axes: whole cubes in the weight, half cubes in the balance, and the white stays centred where it is */
 const snapB=(t,b)=>t<=0?0:to01((8*t+1-half(8*t+1-b*8*t))/(8*t)),keepB=t=>{const[u,b]=S.want;return t===0?0:b===0||b===1?b:to01((1-u*(1-2*b)/t)/2)},bAt=k=>snapB((k-1)/8,keepB((k-1)/8));
-const setT=v=>{stop();S.t=Math.round(to01(v)*8)/8;S.b=snapB(S.t,keepB(S.t));go()},setB=v=>{stop();S.b=snapB(S.t,to01(v));S.want=[S.t,S.b];go()};
+/* the marked line stays marked from weight to weight, its points do not */
+const rest=()=>{if(S.tool==='move')S.on=false};
+const setT=v=>{stop();rest();S.t=Math.round(to01(v)*8)/8;S.b=snapB(S.t,keepB(S.t));go()},setB=v=>{stop();rest();S.b=snapB(S.t,to01(v));S.want=[S.t,S.b];go()};
 /* a place between the steps, only by typing a number. An edit goes back to the nearest step */
-const typeT=v=>{stop();S.t=to01((v-100)/800);S.b=keepB(S.t);go()},typeB=v=>{stop();S.b=S.t?to01(v/100):0;S.want=[S.t,S.b];go()},onStep=()=>{const t=Math.round(S.t*8)/8;if(t!==S.t){S.t=t;S.b=snapB(t,S.b)}};
+const typeT=v=>{stop();rest();S.t=to01((v-100)/800);S.b=keepB(S.t);go()},typeB=v=>{stop();rest();S.b=S.t?to01(v/100):0;S.want=[S.t,S.b];go()},onStep=()=>{const t=Math.round(S.t*8)/8;if(t!==S.t){S.t=t;S.b=snapB(t,S.b)}};
 const balances=t=>t?[...new Set([0,.17,.33,.5,.67,.83,1].map(b=>snapB(t,b)))]:[0];
 
 /* undo */

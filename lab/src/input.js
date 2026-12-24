@@ -23,6 +23,11 @@ function penAdd(q,fine){const{pts,end,close}=penTo(q,fine);if(close){const p=pts
 
 /* ---- pressing and dragging on any of the letters on the screen ---- */
 let D=null;
+/* nothing is marked and no point shows */
+const letGo=()=>{S.sel=null;S.shp=-1;S.on=false;go()};
+/* a press on the letters stops the small animation. What is pressed must not be drawn again before the press ends, or the press is lost */
+document.addEventListener('pointerdown',e=>{if(S.play&&!e.button&&e.target.closest('#boards,#textv')){if(e.target.closest('button'))stop();else halt()}},true);
+document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.shp<0||e.target.closest('.bd>svg,button,a,input,textarea,label,summary,.panel,[data-rz],#map,#help,#shade'))return;letGo()});
 {const B=$('boards'),at=(m,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]},fine=e=>e.altKey?half:Math.round,here=e=>{const s=B.querySelector('.bd.on>svg');return s?at(s.getScreenCTM().inverse(),e):null};
  const pick=c=>{S.o=c.o.i;S.t=Math.round(c.t*8)/8;S.b=S.t?snapB(S.t,c.b):0;if(S.view!=='wts')S.want=[S.t,S.b]};
  B.addEventListener('pointerdown',e=>{const el=e.target.closest('.bd'),svg=e.target.closest('.bd>svg');if(!el||!svg||!('x'in el.dataset)||!M[S.n]||e.target.closest('button')||e.button)return;if(e.pointerType==='touch'&&!el.classList.contains('on'))return;stop();const touch=e.pointerType==='touch';
@@ -30,7 +35,7 @@ let D=null;
   const m=(svg.isConnected?svg:B.querySelector('.bd.on>svg')).getScreenCTM().inverse(),p=at(m,e),v=now();
   if(S.tool==='rect'){const a=inside(p,fine(e));pen={box:[a,a]};S.on=true;B.setPointerCapture(e.pointerId);e.preventDefault();penDraw();return}
   if(S.tool==='pen'){S.on=true;e.preventDefault();if(!pen){const l=nearLine(v,p,touch?1.2:.6,fine(e));pen={pts:[l?l.p:inside(p,fine(e))],ring:l?ringAt(T[S.n],l.i):null}}else if(penAdd(p,fine(e)))return;pen.from=p;B.setPointerCapture(e.pointerId);penDraw();return}
-  const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,Math.max(.4,tol));if(!h&&S.shp>=0){S.shp=-1;S.sel=null;go();return}S.sel=h;
+  const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,Math.max(.4,tol));if(!h){letGo();return}S.sel=h;
   if(h){S.open.sel=1;D={m,p,v,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
  B.addEventListener('pointermove',e=>{
   if(S.tool==='rect'&&pen?.box){const q=here(e);if(!q)return;pen.box[1]=inside(q,fine(e));const[a,b]=pen.box;hint(`${r1(Math.abs(b[0]-a[0]))} רוחב, ${r1(Math.abs(b[1]-a[1]))} גובה`);penDraw();return}
@@ -44,7 +49,7 @@ let D=null;
  const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
   if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}
   if(!D)return;const x=D;D=null;if(x.d!=='0,0'){remember('',S.n,x.j);mine(opt());save()}go();onDragEnd()};B.addEventListener('pointerup',end);B.addEventListener('pointercancel',end);
- B.addEventListener('click',e=>{const el=e.target.closest('.bd');if(!el||!('x'in el.dataset)||e.target.closest('button')||el.classList.contains('on'))return;stop();const c=list()[+el.dataset.x];S.o=c.o.i;if(S.view==='wts'){S.t=c.t;S.b=c.b}S.on=true;S.sel=null;S.shp=-1;pen=null;go()})}
+ B.addEventListener('click',e=>{const el=e.target.closest('.bd');if(!el||!('x'in el.dataset)||e.target.closest('button')||el.classList.contains('on'))return;stop();const c=list()[+el.dataset.x];S.o=c.o.i;if(S.view==='wts'){S.t=c.t;S.b=c.b}S.on=S.tool!=='move';S.sel=null;S.shp=-1;pen=null;go()})}
 
 /* ---- resizing and hiding the panels ---- */
 {let r=null;const min={top:52,bot:110,side:236},own={a:'an',all:'all'},show=(k,on)=>{S.ui[k][0]=on?1:0;go()};
@@ -57,7 +62,7 @@ const hideAll=()=>{const u=S.ui,any=u.top[0]||u.bot[0]||u.side[0];if(any){S.was=
 
 /* ---- help ---- */
 const HELP=`<h2>איך זה עובד</h2><ul><li><b>עורכים כל אות שרואים.</b> לוחצים על קו, נקודה או פינה וגוררים. זה עובד באות אחת, בכל האפשרויות יחד ובכל המשקלים יחד.</li><li><b>משקל שנגעתם בו ננעל ונשאר בדיוק כך.</b> משקל שלא נגעתם בו מתמלא לבד בין הנעולים. המנעול משחרר אותו.</li><li><b>המידות הן אותה אות עצמה.</b> המחוון מזיז את אותן נקודות שגוררים ביד. אפשר גם להקליד מספר.</li><li><b>עט:</b> מתחילים על קו באות וחוזרים אליו, וזה מוסיף או חותך. אפשר גם לצייר צורה סגורה חדשה.</li><li><b>מלבן:</b> גוררים מפינה לפינה. מה שמצויר בתוך הדיו הוא לבן, ומה שמצויר מחוץ לו הוא דיו.</li><li><b>הפונט הוא האפשרות הראשונה.</b> לכל משקל אפשר לקחת צורה מאפשרות אחרת, בכפתור ״לפונט״.</li><li><b>בפאנל שלמטה:</b> טבלאות, אנימציה גדולה, והאות בתוך מילה.</li><li><b>פאנלים:</b> גוררים קצה כדי לשנות גודל. לחיצה כפולה על הקצה סוגרת.</li></ul>
-<p><kbd>V</kbd> הזזה, <kbd>C</kbd> עיגול, <kbd>P</kbd> עט, <kbd>M</kbd> מלבן, <kbd>F</kbd> להפוך עיגול, <kbd>Delete</kbd> מחיקה, <kbd>1</kbd> עד <kbd>9</kbd> משקל, חצים מזיזים את מה שמסומן, <kbd>Alt</kbd> חצי קובייה, <kbd>רווח</kbd> אות נקייה, <kbd>Tab</kbd> מסתיר את כל הפאנלים, <kbd>Ctrl D</kbd> שכפול אפשרות, <kbd>Ctrl Z</kbd> ביטול, <kbd>Esc</kbd> עוצר את העט.</p>
+<p><kbd>V</kbd> הזזה, <kbd>C</kbd> עיגול, <kbd>P</kbd> עט, <kbd>M</kbd> מלבן, <kbd>F</kbd> להפוך עיגול, <kbd>Delete</kbd> מחיקה, <kbd>1</kbd> עד <kbd>9</kbd> משקל, חצים מזיזים את מה שמסומן, <kbd>Alt</kbd> חצי קובייה, <kbd>G</kbd> רשת, <kbd>רווח</kbd> אות נקייה, <kbd>Tab</kbd> מסתיר את כל הפאנלים, <kbd>Ctrl D</kbd> שכפול אפשרות, <kbd>Ctrl Z</kbd> ביטול, <kbd>Esc</kbd> עוצר את העט.</p>
 <h2>גיבוי</h2><div class="btns"><button id="copyAll">להעתיק את כל האותיות כטקסט</button><button id="loadAll">לטעון מטקסט</button></div><div id="loadBox" hidden><textarea id="loadT" rows="4" aria-label="הטקסט שהועתק" placeholder="להדביק כאן את הטקסט שהועתק"></textarea><div class="btns"><button id="loadGo" class="main">לטעון</button></div></div><p id="copyS" role="status"></p>`;
 const help=on=>{$('help').innerHTML=on?HELP:'';$('help').hidden=$('shade').hidden=!on},over=on=>{$('over').hidden=!on;$('allB').setAttribute('aria-expanded',on);$('allB').textContent=on?'לסגור':'כל האותיות';rail()};
 
@@ -75,10 +80,10 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b
   if(b=q('[data-sees]')){ACT.seeS(+b.dataset.sees);return}if(b=q('[data-flips]')){ACT.flipS(+b.dataset.flips);return}if(b=q('[data-drops]')){ACT.dropS(+b.dataset.drops);return}
   if(b=q('[data-wide]')){const[s,d]=b.dataset.wide.split(',');ACT.wide(s,+d);return}if(q('[data-dropl]')){ACT.dropL();return}if(b=q('[data-low]')){moveLow(+b.dataset.low);return}if(q('[data-skoff]')){remember('');delete M[S.n].sk;save();go();return}
   if(b=q('[data-take]')){take(b.dataset.take,K());return}if(b=q('[data-takeall]')){take(b.dataset.takeall);return}if(q('[data-dup]')){dup();return}if(q('[data-drop]')){drop();return}
-  if(b=q('[data-go]')){S.place=b.dataset.go;if(S.place==='text'){S.open.txt??=1;S.open.look??=1}go();return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')setT((d>0?Math.floor(S.t*8+1e-6):Math.ceil(S.t*8-1e-6))/8+d/8);else setB(S.b+d*.5/(8*S.t));return}
+  if(b=q('[data-go]')){S.on=false;S.sel=null;S.shp=-1;S.place=b.dataset.go;if(S.place==='text'){S.open.txt??=1;S.open.look??=1}go();return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')setT((d>0?Math.floor(S.t*8+1e-6):Math.ceil(S.t*8-1e-6))/8+d/8);else setB(S.b+d*.5/(8*S.t));return}
   if(q('#anPlay,#anL')){S.an.on=!S.an.on;drawer();keepUi();return}if(b=q('[data-an]')){const k=b.dataset.an;S.an[k]=k==='speed'?+b.dataset.v:b.dataset.v;if(k==='way')AN.leg=AN.p=0;drawer();keepUi();return}
   if(b=q('[data-n]')){if(b.dataset.n===S.n&&S.place==='letter')return;S.n=b.dataset.n;S.o='font';S.sel=null;S.shp=-1;pen=null;S.on=false;S.place='letter';if(!M[S.n]&&S.view!=='one')S.view='one';if(!$('over').hidden)over(false);go();$('more').scrollTop=0;return}
-  if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=true;pen=null;if(v!=='move'){S.shp=-1;if(v!=='round'||S.sel?.t!=='c')S.sel=null}}if(b.dataset.set==='view')pen=null;go();return}
+  if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=v!=='move';pen=null;if(v!=='move'){S.shp=-1;if(v!=='round'||S.sel?.t!=='c')S.sel=null}}if(b.dataset.set==='view')pen=null;go();return}
   if(b=q('[data-w]')){S.words=b.dataset.w;sig='';go();return}
   if(b=q('.sq button')){const m=[...marked(),...meas()].find(m=>m.id===b.closest('.m').dataset.m);if(m)step(m,m.get(now())+b.dataset.st*(e.altKey?.5:m.s));return}
   if(b=q('[data-opt]')){S.o=b.dataset.opt;S.sel=null;if('t'in b.dataset){stop();S.t=+b.dataset.t;S.b=+b.dataset.b;if(S.tab!=='w')S.want=[S.t,S.b]}go();return}
@@ -100,11 +105,12 @@ document.addEventListener('focusin',e=>{if(e.target.matches?.('.num'))e.target.s
 /* ---- the keyboard ---- */
 addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|TEXTAREA/.test(a?.tagName||'')&&a.type!=='range',cmd=e.ctrlKey||e.metaKey;if(typing){if(e.key==='Enter'&&a.matches('.num'))a.blur();return}
   if(cmd&&e.code==='KeyZ'){back(...(e.shiftKey?[next,past]:[past,next]));e.preventDefault();return}if(cmd&&e.code==='KeyY'){back(next,past);e.preventDefault();return}if(cmd&&e.code==='KeyD'&&S.place==='letter'&&M[S.n]){dup();e.preventDefault();return}if(cmd)return;
-  if(e.key==='Escape'){if(!$('help').hidden)help(false);else if(!$('over').hidden)over(false);else if(pen)endPen();else if(S.tool!=='move'){S.tool='move';go()}else{S.sel=null;S.shp=-1;S.on=false;go()}return}
+  if(e.key==='Escape'){if(S.play)halt();else if(!$('help').hidden)help(false);else if(!$('over').hidden)over(false);else if(pen)endPen();else{if(S.sel||S.shp<0)S.tool='move';letGo()}return}
   if(e.key==='Tab'&&(!a||a===document.body)){hideAll();e.preventDefault();return}
   if(S.place!=='letter'||!M[S.n])return;
   if(e.code==='Space'&&!(a?.tagName==='BUTTON'&&a.matches(':focus-visible'))&&a?.tagName!=='SUMMARY'){e.preventDefault();if(!S.clean){S.clean=true;boards()}return}
-  const t={KeyV:'move',KeyC:'round',KeyP:'pen',KeyM:'rect'}[e.code];if(t){S.tool=t;S.on=true;pen=null;if(t!=='move'){S.shp=-1;if(t!=='round'||S.sel?.t!=='c')S.sel=null}go();return}
+  const t={KeyV:'move',KeyC:'round',KeyP:'pen',KeyM:'rect'}[e.code];if(t){S.tool=t;S.on=t!=='move';pen=null;if(t!=='move'){S.shp=-1;if(t!=='round'||S.sel?.t!=='c')S.sel=null}go();return}
+  if(e.code==='KeyG'){S.grid=!S.grid;go();return}
   if(e.code==='KeyF'&&S.sel?.t==='c'){ACT.turn();return}if((e.key==='Delete'||e.key==='Backspace')&&S.sel){ACT.del();e.preventDefault();return}
   if(/^[1-9]$/.test(e.key)){setT((e.key-1)/8);return}
   const dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;if(!dx&&!dy||a?.type==='range')return;e.preventDefault();

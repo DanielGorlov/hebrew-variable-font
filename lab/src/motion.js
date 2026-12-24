@@ -14,4 +14,6 @@ const anGo=()=>{if(!AN.raf&&anSeen()){AN.last=performance.now();AN.raf=requestAn
 
 /* the axes on their own, back and forth */
 let raf=0;function stop(){S.play=null;cancelAnimationFrame(raf)}
-function play(k){if(S.play===k){stop();if(k==='t')setT(S.t);else setB(S.b);return}stop();S.play=k;let last=0;if(k==='b'&&S.t===0)S.t=.75;let ph=Math.acos(1-2*(k==='t'?S.t:S.b));const f=n=>{if(S.play!==k)return;const d=last?Math.min(60,n-last):0;last=n;ph+=d*S.an.speed*Math.PI/SWEEP;const v=(1-Math.cos(ph))/2;if(k==='t'){S.t=v;S.b=keepB(v)}else{S.b=v;S.want=[S.t,v]}go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}
+/* stops on the nearest step */
+function halt(){const k=S.play;stop();if(k==='t')setT(S.t);else if(k)setB(S.b)}
+function play(k){if(S.play===k){halt();return}stop();S.play=k;let last=0;if(k==='b'&&S.t===0)S.t=.75;let ph=Math.acos(1-2*(k==='t'?S.t:S.b));const f=n=>{if(S.play!==k)return;const d=last?Math.min(60,n-last):0;last=n;ph+=d*S.an.speed*Math.PI/SWEEP;const v=(1-Math.cos(ph))/2;if(k==='t'){S.t=v;S.b=keepB(v)}else{S.b=v;S.want=[S.t,v]}go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}

@@ -7,6 +7,9 @@ function ink(n,v,fill='var(--glyph)'){const ds=paths(T[n],v),w=T[n].white,o=2*S.
 const small=(n,o,t,b,cls='')=>{if(!M[n]){const w=FAM[n]||8;return`<svg class="${cls}" viewBox="-.45 -.45 ${w+.9} 15.9" aria-hidden="true"><rect x=".1" y=".1" width="${w-.2}" height="14.8" fill="none" stroke="#d3d3cf" stroke-width=".18" stroke-dasharray=".7 .5"/><text x="${w/2}" y="9.4" font-size="6" text-anchor="middle" fill="#a9a9a4">${n}</text></svg>`}
   return`<svg class="${cls}" viewBox="-.45 -.45 ${T[n].w+.9} 15.9" aria-hidden="true">${ink(n,val(n,o,t,b))}</svg>`};
 
+/* editing: a press on the letter marked something, or a drawing tool is in hand. A press outside, or moving on the axes, ends it */
+const editing=()=>S.on&&(!!S.sel||S.shp>=0||S.tool!=='move');
+
 /* is a place in the ink. skip leaves one shape out */
 const cx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 function inkTest(n,v,skip=-1){const P=paths(T[n],v).map((d,s)=>d&&s!==skip?new Path2D(d):null),w=T[n].white,on=(p,x,y)=>p&&cx.isPointInPath(p,x,y,'evenodd');return(x,y)=>P.some((p,s)=>!w[s]&&on(p,x,y))&&!P.some((p,s)=>w[s]&&on(p,x,y))}
@@ -57,12 +60,14 @@ function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view===
   if(S.grid&&(one||on)){let l='';for(let i=Math.ceil(x0);i<=w+mx;i++)l+=`M${i} ${y0}V${y0+H}`;for(let j=Math.ceil(y0);j<=15+my;j++)l+=`M${x0} ${j}H${w+mx}`;o+=`<path d="${l}" stroke="#8d8d89" stroke-opacity=".34" stroke-width=".035" fill="none"/>`;if(one)o+=`<path d="M0 ${y0}V${y0+H}M${w} ${y0}V${y0+H}M${x0} 0H${w+mx}M${x0} 15H${w+mx}" stroke="#8d8d89" stroke-opacity=".8" stroke-width=".05" fill="none"/>`}
   if(S.guides)o+=[[4,'--up'],[5,'--mid'],[S.low,'--low']].map(([y,q])=>`<path d="M${x0} ${y}H${w+mx}" stroke="var(${q})" stroke-width=".07"/>`).join('');
   if(S.ghost)o+=paths(st,val(n,c.o,S.ghost===1?0:1,S.ghost===1?0:c.b)).map(d=>d?`<path d="${d}" fill="none" stroke="#e8a13a" stroke-width=".1"/>`:'').join('');
-  if(on&&S.on&&!S.play){const vis=edgeOf(n,v),s=S.sel,q=one?.17:.22;
+  // the marked thing, and the points only while the letter itself is being edited
+  if(on&&!S.play&&(editing()||S.sel||S.shp>=0)){const vis=edgeOf(n,v),s=S.sel,q=one?.17:.22,every=editing();
     if(S.shp>=0&&paths(st,v)[S.shp])o+=`<path d="${paths(st,v)[S.shp]}" fill="var(--sel)" fill-opacity="${s?.t==='s'?.28:.1}" stroke="var(--sel)" stroke-width=".09"/>`;
     if(s?.t==='e'&&s.i<st.N)o+=`<path d="M${X(v,st.p[s.i])} ${Y(v,st.p[s.i])}L${X(v,s.i)} ${Y(v,s.i)}" stroke="var(--sel)" stroke-width=".26" stroke-linecap="round"/>`;
     if(s?.t==='c'&&s.i<st.N){const C=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),[p1,q1]=st.arc[s.i]?reach(st,v,s.i):[radius(st,v,s.i),radius(st,v,s.i)],r=Math.max(p1,q1),z=(a[0]*u[1]-a[1]*u[0]>0?1:0)^(st.arc[s.i]?(st.arc[s.i].w!==(a[0]*u[1]-a[1]*u[0]>0?1:0)):R(st,v,s.i)<0);o+=r?`<path d="M${C[0]-a[0]*p1} ${C[1]-a[1]*p1}A${p1||.01} ${q1||.01} 0 0 ${z?1:0} ${C[0]+u[0]*q1} ${C[1]+u[1]*q1}" fill="none" stroke="var(--sel)" stroke-width=".26"/>`:`<circle cx="${C[0]}" cy="${C[1]}" r=".42" fill="none" stroke="var(--sel)" stroke-width=".12"/>`}
-    if(S.tool==='round'){for(let i=0;i<st.N;i++)if(canRound(st,v,i)&&(vis.p.has(i)||st.arc[i]&&vis.p.has(st.p[i]))){const m=middle(st,v,i);o+=`<circle cx="${m[0]}" cy="${m[1]}" r="${q*1.25}" fill="${s?.t==='c'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}}
-    else for(const i of vis.p)o+=R(st,v,i)?`<circle cx="${X(v,i)}" cy="${Y(v,i)}" r="${q}" fill="none" stroke="var(--sel)" stroke-width=".07"/>`:`<rect x="${X(v,i)-q}" y="${Y(v,i)-q}" width="${2*q}" height="${2*q}" fill="${s?.t==='p'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}
+    if(!every){if(s?.t==='p'&&vis.p.has(s.i))vis.p=new Set([s.i]);else vis.p=new Set}
+    if(S.tool==='round'&&every){for(let i=0;i<st.N;i++)if(canRound(st,v,i)&&(vis.p.has(i)||st.arc[i]&&vis.p.has(st.p[i]))){const m=middle(st,v,i);o+=`<circle class="pt" cx="${m[0]}" cy="${m[1]}" r="${q*1.25}" fill="${s?.t==='c'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}}
+    else for(const i of vis.p)o+=R(st,v,i)?`<circle class="pt" cx="${X(v,i)}" cy="${Y(v,i)}" r="${q}" fill="none" stroke="var(--sel)" stroke-width=".07"/>`:`<rect class="pt" x="${X(v,i)-q}" y="${Y(v,i)-q}" width="${2*q}" height="${2*q}" fill="${s?.t==='p'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}
   if(on)o+='<g id="ov"></g>';
   return`<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="האות ${n}, ${esc(c.o.n)}, משקל ${Math.round(100+800*c.t)}">${o}</svg>`}
 const LOCK={on:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>',no:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.4-1"/></svg>'};

@@ -122,6 +122,9 @@ input[type=text]{width:100%;border:1px solid var(--line);background:var(--paper)
 .help h2{font-size:17px;margin-bottom:10px}.help ul{padding-inline-start:18px;margin:0 0 14px}.help li{margin-bottom:8px}
 .shade{position:fixed;inset:0;background:rgba(15,20,30,.35);z-index:39}
 kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:var(--paper)}
+/* pictures inside buttons are drawn again while things move, so the press belongs to the button itself */
+button svg,#anL *{pointer-events:none}
+.gridT{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;color:var(--mute)}.gridT svg{width:17px;height:17px}.gridT:hover{color:var(--ink)}.gridT.on{color:var(--ink);background:#e6e6e3}
 /* numbers that can be typed */
 .num{width:100%;min-width:0;border:0;background:none;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;border-radius:5px;padding:2px 0;direction:ltr}
 .num:hover{background:rgba(0,0,0,.05)}.num:focus{background:var(--paper);outline:2px solid var(--sel)}
@@ -147,6 +150,7 @@ textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-
 .sub{padding:7px 8px 5px;gap:6px}.sub .say{display:none}.seg button{padding:6px 9px}.sub .seg button{padding:7px 6px;font-size:12.5px}.sub [role=toolbar] span,.sub [role=toolbar] :disabled{display:none}.sub [role=toolbar] button{padding:6px 8px}.sub [role=toolbar] svg{margin:0}.boards{padding:0 8px 8px;gap:6px}
 .draw .hd{padding-inline:8px;flex-wrap:wrap}.tb.an{grid-template-columns:auto 1fr;gap:12px;padding:6px 14px 12px}#anM{display:none}.annum{min-width:104px;max-width:130px}.annum b{font-size:18px}#anL{justify-self:center;max-width:100%}.st2{grid-template-columns:34px 34px 34px}.st2 button{height:34px}.tb{padding-inline:8px}.tb .g{grid-template-columns:62px repeat(9,46px)}
 .tb .g.all{grid-template-columns:32px repeat(7,minmax(0,1fr))!important}.g.all .cl bdi{display:none}.g.all .cl{min-height:52px}
+.sub{position:relative}.gridT{position:absolute;inset-inline-end:8px;top:calc(100% + 2px);z-index:2;padding:8px 9px}.gridT span,.gridT.many{display:none}
 .help{padding:16px}
 }
 @media(max-width:370px){.top{padding:0 4px;gap:0}.ib{min-width:30px}.places button{padding:0 7px}.sl{grid-template-columns:40px minmax(0,1fr) auto}.play{display:none}}
