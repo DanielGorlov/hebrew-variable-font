@@ -3,13 +3,14 @@
 const mv=(v,ps,k,d)=>{v=v.slice();for(const i of ps)v[2*i+k]=num(v[2*i+k]+d);return v};
 /* a point moves with the points that stand exactly on it: on the screen they are one */
 const movePoint=(st,v,i,dx,dy)=>{const ps=new Set([i]);for(const way of[st.nx,st.p])for(let j=way[i];!ps.has(j)&&apart(v,i,j)<1e-6;j=way[j])ps.add(j);return mv(mv(v,ps,0,dx),ps,1,dy)};
-const Rm=(st,name,i,id='r'+i)=>({id,n:name,s:.5,get:v=>radius(st,v,i),set:(v,x)=>setR(st,v,i,x),lim:v=>[0,Math.min(8,roomFor(st,v,i))]});
+/* even: the measure is one number for the whole weight. The stems are not: they change with the balance */
+const Rm=(st,name,i,id='r'+i)=>({id,n:name,s:.5,even:1,i,get:v=>radius(st,v,i),set:(v,x)=>setR(st,v,i,x),lim:v=>[0,Math.min(8,roomFor(st,v,i))]});
 const MEAS_OF={
   'מ':(st,I)=>{const x=(v,k)=>X(v,I(k)),y=(v,k)=>Y(v,I(k)),slit=v=>{v=v.slice();for(const k of[4,5])v[2*I(k)]=Math.min(v[2*I(k)],x(v,7));return setR(st,v,I(7),radius(st,v,I(7)))},go=(v,ks,a,d)=>slit(mv(v,ks.map(I),a,d));return[
     {id:'l',n:'גזע שמאל',s:1,use:[4,5,8,10,11,12],get:v=>x(v,12),set:(v,z)=>go(v,[4,5,10,11,12],0,z-x(v,12)),lim:v=>[1,x(v,8)-1]},
     {id:'r',n:'גזע ימין',s:1,use:[1,6,7,8,9,12],get:v=>x(v,1)-x(v,8),set:(v,z)=>go(v,[6,7,8,9],0,x(v,1)-z-x(v,8)),lim:v=>[1,x(v,1)-1-x(v,12)]},
-    {id:'s',n:'רוחב החריץ',s:1,use:[4,5,7,8,12],get:v=>x(v,4)-x(v,12),set:(v,z)=>go(v,[4,5],0,x(v,12)+z-x(v,4)),lim:v=>[1,x(v,8)-x(v,12)]},
-    {id:'f',n:'גובה הרגל',s:1,use:[5,6,7,8],get:v=>15-y(v,5),set:(v,z)=>go(v,[5,6,7],1,15-z-y(v,5)),lim:v=>[1,14-y(v,8)]},
+    {id:'s',n:'רוחב החריץ',s:1,even:1,use:[4,5,7,8,12],get:v=>x(v,4)-x(v,12),set:(v,z)=>go(v,[4,5],0,x(v,12)+z-x(v,4)),lim:v=>[1,x(v,8)-x(v,12)]},
+    {id:'f',n:'גובה הרגל',s:1,even:1,use:[5,6,7,8],get:v=>15-y(v,5),set:(v,z)=>go(v,[5,6,7],1,15-z-y(v,5)),lim:v=>[1,14-y(v,8)]},
     ['פינה פנימית של הרגל',7],['פינה חיצונית של הרגל',3],['פינה פנימית למעלה',11],['כתף',15]]},
   'ח':(st,I)=>{const x=(v,k)=>X(v,I(k));return[
     {id:'l',n:'גזע שמאל',s:1,use:[7,11],get:v=>x(v,11),set:(v,z)=>moveEdge(st,v,I(11),z-x(v,11)),lim:v=>[1,x(v,7)-1]},
@@ -78,7 +79,11 @@ function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(k
 function dup(){const o=opt(),i='u'+Date.now().toString(36),base=o.i==='font'?'מהפונט':o.n;let k=2,name=base+' '+k;while(opts().some(x=>x.n===name))name=base+' '+ ++k;remember('');const l=opts();l.splice(l.indexOf(o)+1,0,{i,n:name,L:copy(o.L)});S.o=i;if(S.view==='one')S.view='opts';save();go()}
 function drop(){const l=opts(),o=opt();if(o.i==='font')return;remember('');l.splice(l.indexOf(o),1);S.o='font';save();go();toast(`${o.n} הוסרה. אפשר להחזיר עם החץ למעלה.`)}
 function toggleLock(o=opt(),k=K()){onStep();remember('');if(o.L[k]){if(Object.keys(o.L).length<2){past.pop();toast('צריך לפחות משקל נעול אחד.');return}delete o.L[k];if(o.fr)delete o.fr[k]}else lock(T[S.n],o.L,k);save();go()}
-function step(m,x){const v=base(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(!isFinite(d)||Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},S.n+S.o+K()+m.id)}
+function step(m,x){if(!isFinite(x))return;const key=()=>S.n+S.o+K()+m.id;
+  if(m.even){stop();onStep();const o=opt(),L=copy(o.L);if(!level(T[S.n],L,K(),S.b,m,x,where()))return;remember(key());o.L=L;mine(o);save();go();return}
+  const v=base(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},key())}
+/* one step up or down. A measure that stands between two steps goes to the nearest one */
+const nudge=(m,d,s=m.s)=>{const x=m.get(now());step(m,m.even?num(d>0?Math.floor(x/s+1e-6)*s+s:Math.ceil(x/s-1e-6)*s-s):x+d*s)};
 /* the notebook sketch */
 function setSk(o){remember('sk');const l=M[S.n];l.sk={x:0,y:0,s:1,...l.sk,...o};save();go()}
 async function addSketch(file){if(!assets){toast('כדי להעלות תמונה צריך חיבור לענן, וכרגע אין.');return}

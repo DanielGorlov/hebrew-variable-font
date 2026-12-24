@@ -297,7 +297,19 @@ const lock=(T,L,k)=>{L[k]=kept(T,L,k)};
 function stopAt(T,st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=neat(T,along(st,b));if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
 /* the states a change lands on */
 function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(T,L[j],ownB(j,b)))}}return out}
-function change(T,L,k,b,op,where){for(const s of reached(T,L,k,b,where)){const v=fix(T,op(s.v));s.v=onCubes(s.v)?neat(T,v):v}}
+/* op gets the points of a state and its weight. Returns whether anything moved */
+function change(T,L,k,b,op,where){let c=false;for(const s of reached(T,L,k,b,where)){const v=fix(T,op(s.v,+Object.keys(L).find(j=>L[j].includes(s)))),u=onCubes(s.v)?neat(T,v):v;if(u.some((x,i)=>Math.abs(x-s.v[i])>1e-4))c=true;s.v=u}return c}
+
+/* the least an inner corner needs so that a thin stem holds on to the roof: with a round shoulder over the same stem, stem + corner = shoulder + 1 */
+const hollow=(T,i)=>!!T.arc[i]&&(T.arc[i].w===0)!==!!T.white[T.of[i]];
+function need(T,v,i){if(!hollow(T,i))return-1/0;const body=j=>{const a=T.arc[j];return[a.u[0]-a.i[0],a.u[1]-a.i[1]]},c=cornerOf(T,v,i),d=body(i);let m=-1/0;
+  for(const k in T.arc){const j=+k,e=body(j),q=cornerOf(T,v,j);if(hollow(T,j)||e[0]!==d[0]||e[1]!==d[1]||!isRound(T,v,j)||Math.abs(q[1]-c[1])>1e-6||(c[0]-q[0])*d[0]<=0)continue;m=Math.max(m,radius(T,v,j)+1-Math.abs(c[0]-q[0]))}return m}
+/* one number for a measure in every balance of the weight, whatever it was before. Other weights, when they change too, go the same step.
+   m = {get, set, lim, i}: i is the corner, when the measure is one */
+function level(T,L,k,b,m,x,where){const here=()=>m.get(along(stops(T,L,k),b)),was=here(),d=x-half(was),to=(v,j)=>j===k?x:m.get(v)+d;if(!where.w)lock(T,L,k);
+  // a balance of its own where the corner starts to grow for the thin stem
+  if(!where.b&&m.i!==undefined)for(const j of where.w?Object.keys(L).map(Number):[k])for(const[p,q]of L[j].slice(1).map((s,n)=>[L[j][n],s])){const e=need(T,p.v,m.i)-to(p.v,j),f=need(T,q.v,m.i)-to(q.v,j);if(isFinite(e)&&isFinite(f)&&e*f<-1e-6){const at=p.b+(q.b-p.b)*e/(e-f);if(Math.abs(ownB(j,at)-at)<.012)stopAt(T,L[j],ownB(j,at))}}
+  const c=change(T,L,k,b,(v,j)=>{const[lo,hi]=m.lim(v);return m.set(v,Math.max(lo,Math.min(hi,where.b||m.i===undefined?to(v,j):Math.max(to(v,j),need(T,v,m.i)))))},where);return c||Math.abs(here()-was)>1e-4}
 
 /* ---- the points themselves: adding and removing them. All the options and weights of a letter share the same points in the same order,
    so what is new in one state waits in the others with no size, and nothing there looks different ----
@@ -380,13 +392,14 @@ function splice(l,path,a,b,mine,sample){
 const mv=(v,ps,k,d)=>{v=v.slice();for(const i of ps)v[2*i+k]=num(v[2*i+k]+d);return v};
 /* a point moves with the points that stand exactly on it: on the screen they are one */
 const movePoint=(st,v,i,dx,dy)=>{const ps=new Set([i]);for(const way of[st.nx,st.p])for(let j=way[i];!ps.has(j)&&apart(v,i,j)<1e-6;j=way[j])ps.add(j);return mv(mv(v,ps,0,dx),ps,1,dy)};
-const Rm=(st,name,i,id='r'+i)=>({id,n:name,s:.5,get:v=>radius(st,v,i),set:(v,x)=>setR(st,v,i,x),lim:v=>[0,Math.min(8,roomFor(st,v,i))]});
+/* even: the measure is one number for the whole weight. The stems are not: they change with the balance */
+const Rm=(st,name,i,id='r'+i)=>({id,n:name,s:.5,even:1,i,get:v=>radius(st,v,i),set:(v,x)=>setR(st,v,i,x),lim:v=>[0,Math.min(8,roomFor(st,v,i))]});
 const MEAS_OF={
   'מ':(st,I)=>{const x=(v,k)=>X(v,I(k)),y=(v,k)=>Y(v,I(k)),slit=v=>{v=v.slice();for(const k of[4,5])v[2*I(k)]=Math.min(v[2*I(k)],x(v,7));return setR(st,v,I(7),radius(st,v,I(7)))},go=(v,ks,a,d)=>slit(mv(v,ks.map(I),a,d));return[
     {id:'l',n:'גזע שמאל',s:1,use:[4,5,8,10,11,12],get:v=>x(v,12),set:(v,z)=>go(v,[4,5,10,11,12],0,z-x(v,12)),lim:v=>[1,x(v,8)-1]},
     {id:'r',n:'גזע ימין',s:1,use:[1,6,7,8,9,12],get:v=>x(v,1)-x(v,8),set:(v,z)=>go(v,[6,7,8,9],0,x(v,1)-z-x(v,8)),lim:v=>[1,x(v,1)-1-x(v,12)]},
-    {id:'s',n:'רוחב החריץ',s:1,use:[4,5,7,8,12],get:v=>x(v,4)-x(v,12),set:(v,z)=>go(v,[4,5],0,x(v,12)+z-x(v,4)),lim:v=>[1,x(v,8)-x(v,12)]},
-    {id:'f',n:'גובה הרגל',s:1,use:[5,6,7,8],get:v=>15-y(v,5),set:(v,z)=>go(v,[5,6,7],1,15-z-y(v,5)),lim:v=>[1,14-y(v,8)]},
+    {id:'s',n:'רוחב החריץ',s:1,even:1,use:[4,5,7,8,12],get:v=>x(v,4)-x(v,12),set:(v,z)=>go(v,[4,5],0,x(v,12)+z-x(v,4)),lim:v=>[1,x(v,8)-x(v,12)]},
+    {id:'f',n:'גובה הרגל',s:1,even:1,use:[5,6,7,8],get:v=>15-y(v,5),set:(v,z)=>go(v,[5,6,7],1,15-z-y(v,5)),lim:v=>[1,14-y(v,8)]},
     ['פינה פנימית של הרגל',7],['פינה חיצונית של הרגל',3],['פינה פנימית למעלה',11],['כתף',15]]},
   'ח':(st,I)=>{const x=(v,k)=>X(v,I(k));return[
     {id:'l',n:'גזע שמאל',s:1,use:[7,11],get:v=>x(v,11),set:(v,z)=>moveEdge(st,v,I(11),z-x(v,11)),lim:v=>[1,x(v,7)-1]},
@@ -455,7 +468,11 @@ function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(k
 function dup(){const o=opt(),i='u'+Date.now().toString(36),base=o.i==='font'?'מהפונט':o.n;let k=2,name=base+' '+k;while(opts().some(x=>x.n===name))name=base+' '+ ++k;remember('');const l=opts();l.splice(l.indexOf(o)+1,0,{i,n:name,L:copy(o.L)});S.o=i;if(S.view==='one')S.view='opts';save();go()}
 function drop(){const l=opts(),o=opt();if(o.i==='font')return;remember('');l.splice(l.indexOf(o),1);S.o='font';save();go();toast(`${o.n} הוסרה. אפשר להחזיר עם החץ למעלה.`)}
 function toggleLock(o=opt(),k=K()){onStep();remember('');if(o.L[k]){if(Object.keys(o.L).length<2){past.pop();toast('צריך לפחות משקל נעול אחד.');return}delete o.L[k];if(o.fr)delete o.fr[k]}else lock(T[S.n],o.L,k);save();go()}
-function step(m,x){const v=base(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(!isFinite(d)||Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},S.n+S.o+K()+m.id)}
+function step(m,x){if(!isFinite(x))return;const key=()=>S.n+S.o+K()+m.id;
+  if(m.even){stop();onStep();const o=opt(),L=copy(o.L);if(!level(T[S.n],L,K(),S.b,m,x,where()))return;remember(key());o.L=L;mine(o);save();go();return}
+  const v=base(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},key())}
+/* one step up or down. A measure that stands between two steps goes to the nearest one */
+const nudge=(m,d,s=m.s)=>{const x=m.get(now());step(m,m.even?num(d>0?Math.floor(x/s+1e-6)*s+s:Math.ceil(x/s-1e-6)*s-s):x+d*s)};
 /* the notebook sketch */
 function setSk(o){remember('sk');const l=M[S.n];l.sk={x:0,y:0,s:1,...l.sk,...o};save();go()}
 async function addSketch(file){if(!assets){toast('כדי להעלות תמונה צריך חיבור לענן, וכרגע אין.');return}
@@ -752,8 +769,8 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   if(s.t==='p'){const dx=to(X(v,s.i),q[0]),dy=to(Y(v,s.i),q[1]);if(still(0)&&still(1))return;d=dx+','+dy;op=u=>movePoint(st,u,s.i,dx,dy)}
   else if(s.t==='s'){if(still(0)&&still(1))return;const c=boxOf(st,v,s.i),dx=to(c[0],c[0]+q[0]-D.p[0]),dy=to(c[1],c[1]+q[1]-D.p[1]),ids=ofShape(st,s.i);d=dx+','+dy;op=u=>mv(mv(u,ids,0,dx),ids,1,dy)}
   else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=to(x,x+q[k]-D.p[k]);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
-  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),D.many?D.r+half((f(q)-f(D.p))*k):half(D.r+(f(q)-f(D.p))*k))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
-  if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')change(st,o.L,K(),S.b,op,where());go()});
+  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*k)));d=num(r-D.r)+',0';op=r}
+  if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')s.t==='c'?level(st,o.L,K(),S.b,Rm(st,'',s.i),op,where()):change(st,o.L,K(),S.b,op,where());go()});
  const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
   if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}
   if(!D)return;const x=D;D=null;if(x.d!=='0,0'){remember('',S.n,x.j);mine(opt());save()}go();onDragEnd()};B.addEventListener('pointerup',end);B.addEventListener('pointercancel',end);
@@ -793,7 +810,7 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b
   if(b=q('[data-n]')){if(b.dataset.n===S.n&&S.place==='letter')return;S.n=b.dataset.n;S.o='font';S.sel=null;S.shp=-1;pen=null;S.on=false;S.place='letter';if(!M[S.n]&&S.view!=='one')S.view='one';if(!$('over').hidden)over(false);go();$('more').scrollTop=0;return}
   if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=v!=='move';pen=null;if(v!=='move'){S.shp=-1;if(v!=='round'||S.sel?.t!=='c')S.sel=null}}if(b.dataset.set==='view')pen=null;go();return}
   if(b=q('[data-w]')){S.words=b.dataset.w;sig='';go();return}
-  if(b=q('.sq button')){const m=[...marked(),...meas()].find(m=>m.id===b.closest('.m').dataset.m);if(m)step(m,m.get(now())+b.dataset.st*(e.altKey?.5:m.s));return}
+  if(b=q('.sq button')){const m=[...marked(),...meas()].find(m=>m.id===b.closest('.m').dataset.m);if(m)nudge(m,+b.dataset.st,e.altKey?.5:m.s);return}
   if(b=q('[data-opt]')){S.o=b.dataset.opt;S.sel=null;if('t'in b.dataset){stop();S.t=+b.dataset.t;S.b=+b.dataset.b;if(S.tab!=='w')S.want=[S.t,S.b]}go();return}
   if(b=q('[data-t]')){stop();S.t=+b.dataset.t;if('keep'in b.dataset)S.b=snapB(S.t,keepB(S.t));else{S.b=+b.dataset.b;S.want=[S.t,S.b]}go();return}
 });
@@ -823,7 +840,7 @@ addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|TEXT
   if(/^[1-9]$/.test(e.key)){setT((e.key-1)/8);return}
   const dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;if(!dx&&!dy||a?.type==='range')return;e.preventDefault();
   if(!S.sel){if(dx)setT(Math.round(S.t*8+dx)/8);return}const st=T[S.n],s=S.sel,u=e.altKey?.5:1;
-  if(s.t==='p')edit(v=>movePoint(st,v,s.i,dx*u,dy*u),'arrows');else if(s.t==='s'){const p=ofShape(st,s.i);edit(v=>mv(mv(v,p,0,dx*u),p,1,dy*u),'arrows')}else if(s.t==='e'){if(slanted(st,now(),s.i))return;const k=flat(st,now(),s.i)?1:0,d=(k?dy:dx)*u;if(d)edit(v=>moveEdge(st,v,s.i,d),'arrows')}else edit(v=>setR(st,v,s.i,radius(st,v,s.i)+(dx||-dy)*.5),'arrows')});
+  if(s.t==='p')edit(v=>movePoint(st,v,s.i,dx*u,dy*u),'arrows');else if(s.t==='s'){const p=ofShape(st,s.i);edit(v=>mv(mv(v,p,0,dx*u),p,1,dy*u),'arrows')}else if(s.t==='e'){if(slanted(st,now(),s.i))return;const k=flat(st,now(),s.i)?1:0,d=(k?dy:dx)*u;if(d)edit(v=>moveEdge(st,v,s.i,d),'arrows')}else nudge(marked()[0],dx||-dy)});
 addEventListener('keyup',e=>{if(e.code==='Space'&&S.clean){S.clean=false;boards()}});addEventListener('blur',()=>{if(S.clean){S.clean=false;boards()}});
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))go()},60)});
 go();document.querySelector('.lt.on')?.scrollIntoView({block:'nearest',inline:'center'});

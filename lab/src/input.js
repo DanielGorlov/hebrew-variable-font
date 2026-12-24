@@ -44,8 +44,8 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   if(s.t==='p'){const dx=to(X(v,s.i),q[0]),dy=to(Y(v,s.i),q[1]);if(still(0)&&still(1))return;d=dx+','+dy;op=u=>movePoint(st,u,s.i,dx,dy)}
   else if(s.t==='s'){if(still(0)&&still(1))return;const c=boxOf(st,v,s.i),dx=to(c[0],c[0]+q[0]-D.p[0]),dy=to(c[1],c[1]+q[1]-D.p[1]),ids=ofShape(st,s.i);d=dx+','+dy;op=u=>mv(mv(u,ids,0,dx),ids,1,dy)}
   else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=to(x,x+q[k]-D.p[k]);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
-  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),D.many?D.r+half((f(q)-f(D.p))*k):half(D.r+(f(q)-f(D.p))*k))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
-  if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')change(st,o.L,K(),S.b,op,where());go()});
+  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*k)));d=num(r-D.r)+',0';op=r}
+  if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')s.t==='c'?level(st,o.L,K(),S.b,Rm(st,'',s.i),op,where()):change(st,o.L,K(),S.b,op,where());go()});
  const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
   if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}
   if(!D)return;const x=D;D=null;if(x.d!=='0,0'){remember('',S.n,x.j);mine(opt());save()}go();onDragEnd()};B.addEventListener('pointerup',end);B.addEventListener('pointercancel',end);
@@ -85,7 +85,7 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b
   if(b=q('[data-n]')){if(b.dataset.n===S.n&&S.place==='letter')return;S.n=b.dataset.n;S.o='font';S.sel=null;S.shp=-1;pen=null;S.on=false;S.place='letter';if(!M[S.n]&&S.view!=='one')S.view='one';if(!$('over').hidden)over(false);go();$('more').scrollTop=0;return}
   if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=v!=='move';pen=null;if(v!=='move'){S.shp=-1;if(v!=='round'||S.sel?.t!=='c')S.sel=null}}if(b.dataset.set==='view')pen=null;go();return}
   if(b=q('[data-w]')){S.words=b.dataset.w;sig='';go();return}
-  if(b=q('.sq button')){const m=[...marked(),...meas()].find(m=>m.id===b.closest('.m').dataset.m);if(m)step(m,m.get(now())+b.dataset.st*(e.altKey?.5:m.s));return}
+  if(b=q('.sq button')){const m=[...marked(),...meas()].find(m=>m.id===b.closest('.m').dataset.m);if(m)nudge(m,+b.dataset.st,e.altKey?.5:m.s);return}
   if(b=q('[data-opt]')){S.o=b.dataset.opt;S.sel=null;if('t'in b.dataset){stop();S.t=+b.dataset.t;S.b=+b.dataset.b;if(S.tab!=='w')S.want=[S.t,S.b]}go();return}
   if(b=q('[data-t]')){stop();S.t=+b.dataset.t;if('keep'in b.dataset)S.b=snapB(S.t,keepB(S.t));else{S.b=+b.dataset.b;S.want=[S.t,S.b]}go();return}
 });
@@ -115,7 +115,7 @@ addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|TEXT
   if(/^[1-9]$/.test(e.key)){setT((e.key-1)/8);return}
   const dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;if(!dx&&!dy||a?.type==='range')return;e.preventDefault();
   if(!S.sel){if(dx)setT(Math.round(S.t*8+dx)/8);return}const st=T[S.n],s=S.sel,u=e.altKey?.5:1;
-  if(s.t==='p')edit(v=>movePoint(st,v,s.i,dx*u,dy*u),'arrows');else if(s.t==='s'){const p=ofShape(st,s.i);edit(v=>mv(mv(v,p,0,dx*u),p,1,dy*u),'arrows')}else if(s.t==='e'){if(slanted(st,now(),s.i))return;const k=flat(st,now(),s.i)?1:0,d=(k?dy:dx)*u;if(d)edit(v=>moveEdge(st,v,s.i,d),'arrows')}else edit(v=>setR(st,v,s.i,radius(st,v,s.i)+(dx||-dy)*.5),'arrows')});
+  if(s.t==='p')edit(v=>movePoint(st,v,s.i,dx*u,dy*u),'arrows');else if(s.t==='s'){const p=ofShape(st,s.i);edit(v=>mv(mv(v,p,0,dx*u),p,1,dy*u),'arrows')}else if(s.t==='e'){if(slanted(st,now(),s.i))return;const k=flat(st,now(),s.i)?1:0,d=(k?dy:dx)*u;if(d)edit(v=>moveEdge(st,v,s.i,d),'arrows')}else nudge(marked()[0],dx||-dy)});
 addEventListener('keyup',e=>{if(e.code==='Space'&&S.clean){S.clean=false;boards()}});addEventListener('blur',()=>{if(S.clean){S.clean=false;boards()}});
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))go()},60)});
 go();document.querySelector('.lt.on')?.scrollIntoView({block:'nearest',inline:'center'});

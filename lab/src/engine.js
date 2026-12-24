@@ -88,4 +88,16 @@ const lock=(T,L,k)=>{L[k]=kept(T,L,k)};
 function stopAt(T,st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=neat(T,along(st,b));if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
 /* the states a change lands on */
 function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(T,L[j],ownB(j,b)))}}return out}
-function change(T,L,k,b,op,where){for(const s of reached(T,L,k,b,where)){const v=fix(T,op(s.v));s.v=onCubes(s.v)?neat(T,v):v}}
+/* op gets the points of a state and its weight. Returns whether anything moved */
+function change(T,L,k,b,op,where){let c=false;for(const s of reached(T,L,k,b,where)){const v=fix(T,op(s.v,+Object.keys(L).find(j=>L[j].includes(s)))),u=onCubes(s.v)?neat(T,v):v;if(u.some((x,i)=>Math.abs(x-s.v[i])>1e-4))c=true;s.v=u}return c}
+
+/* the least an inner corner needs so that a thin stem holds on to the roof: with a round shoulder over the same stem, stem + corner = shoulder + 1 */
+const hollow=(T,i)=>!!T.arc[i]&&(T.arc[i].w===0)!==!!T.white[T.of[i]];
+function need(T,v,i){if(!hollow(T,i))return-1/0;const body=j=>{const a=T.arc[j];return[a.u[0]-a.i[0],a.u[1]-a.i[1]]},c=cornerOf(T,v,i),d=body(i);let m=-1/0;
+  for(const k in T.arc){const j=+k,e=body(j),q=cornerOf(T,v,j);if(hollow(T,j)||e[0]!==d[0]||e[1]!==d[1]||!isRound(T,v,j)||Math.abs(q[1]-c[1])>1e-6||(c[0]-q[0])*d[0]<=0)continue;m=Math.max(m,radius(T,v,j)+1-Math.abs(c[0]-q[0]))}return m}
+/* one number for a measure in every balance of the weight, whatever it was before. Other weights, when they change too, go the same step.
+   m = {get, set, lim, i}: i is the corner, when the measure is one */
+function level(T,L,k,b,m,x,where){const here=()=>m.get(along(stops(T,L,k),b)),was=here(),d=x-half(was),to=(v,j)=>j===k?x:m.get(v)+d;if(!where.w)lock(T,L,k);
+  // a balance of its own where the corner starts to grow for the thin stem
+  if(!where.b&&m.i!==undefined)for(const j of where.w?Object.keys(L).map(Number):[k])for(const[p,q]of L[j].slice(1).map((s,n)=>[L[j][n],s])){const e=need(T,p.v,m.i)-to(p.v,j),f=need(T,q.v,m.i)-to(q.v,j);if(isFinite(e)&&isFinite(f)&&e*f<-1e-6){const at=p.b+(q.b-p.b)*e/(e-f);if(Math.abs(ownB(j,at)-at)<.012)stopAt(T,L[j],ownB(j,at))}}
+  const c=change(T,L,k,b,(v,j)=>{const[lo,hi]=m.lim(v);return m.set(v,Math.max(lo,Math.min(hi,where.b||m.i===undefined?to(v,j):Math.max(to(v,j),need(T,v,m.i)))))},where);return c||Math.abs(here()-was)>1e-4}
