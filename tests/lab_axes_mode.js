@@ -12,7 +12,7 @@ const S=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('hebfont-lab-v1')));
 const jobs={
 async logic(){const c=await b.newContext({viewport:{width:1440,height:900}}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.addInitScript(mk({}));await p.goto(U);await p.waitForTimeout(500);
  const s0=await S(p),lt=JSON.stringify(s0.letters),ax=async()=>(await S(p)).ax,num=()=>p.textContent('#axnum');
- const go=(t,q)=>p.evaluate(([t,q])=>{const a=document.getElementById('axT'),z=document.getElementById('axB');a.value=100+800*t;a.oninput({target:a});z.value=q*100;z.oninput({target:z})},[t,q]);
+ const go=(t,q)=>p.evaluate(([t,q])=>setAx(t,q),[t,q]);
  // black is the default view; the parts view draws no dashed sides
  assert(await p.$eval('#vBlack',e=>e.classList.contains('on')));await p.click('#vParts');assert.equal(await p.$$eval('#canvas [stroke-dasharray="0.22 0.16"]',x=>x.length),0);
  await p.click('[data-md=axes]');
