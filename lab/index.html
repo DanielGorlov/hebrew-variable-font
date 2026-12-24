@@ -875,7 +875,7 @@ $('toBig').onclick=()=>{if(PHONE.matches){$('big').classList.add('open');drawBig
 const toLab=()=>{$('big').classList.remove('open');if(!PHONE.matches)$('app').scrollIntoView({behavior:smooth()})};
 $('toLab').onclick=toLab;
 // A letter in the large preview opens it for editing
-$('bigStage').onclick=e=>{const a=e.target.closest('g[data-tb]');if(a){const [t,b]=a.dataset.tb.split(',');setAx(+t,+b);toLab();return}const g=e.target.closest('g[data-t]');if(!g)return;S.cur=+g.dataset.t;sel=-1;draw();toLab()};
+$('bigStage').onclick=e=>{const a=e.target.closest('g[data-tb]');if(a){const [t,b]=a.dataset.tb.split(',').map(Number);setAx(t,jumpB(t,b));toLab();return}const g=e.target.closest('g[data-t]');if(!g)return;S.cur=+g.dataset.t;sel=-1;draw();toLab()};
 $('ol').oninput=e=>setOL(+e.target.value);$('olMinus').onclick=()=>setOL(OL.v-0.05);$('olPlus').onclick=()=>setOL(OL.v+0.05);
 $('glyphs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){goAx(b.dataset.m==='live'?null:b.dataset.m);return}if(b.id==='newl'){commit();S.letters.push({n:'?',w:9,p:[R(0,0,9,2,'roof'),R(8,2,1,13)]});S.cur=S.letters.length-1;sel=-1;setTab('letter');draw();$('glyphs').scrollLeft=-1e5;$('lname').select();return}S.cur=+b.dataset.t;sel=-1;draw()};
 $('adds').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(live())return;commit();all().forEach(l=>l.p.push(ADDS[+b.dataset.a][2](l)));sel=L().p.length-1;setTab('part');draw()};
@@ -1586,13 +1586,17 @@ function runs(l){
 }
 const r1=v=>+v.toFixed(1),nums=l=>runs(l).map(r1).join(' | ');
 const steps=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
-// The strip at the bottom: the weight from heavy to light, then the balance from side to side, both through the current point
-const axRow=()=>[...steps(7,k=>inst(1-k,AX.b)),' ',...steps(7,k=>inst(AX.t,k))];
+// The nine weights of the font, 100 to 900 (Danny, 24.12, 04:13)
+const NINE=Array.from({length:9},(_,i)=>1-i/8);
+// The half cube nearest to a balance. It is reckoned from even steps, so it is quick enough for every frame of a drag; jumpB finds the exact place
+const nearB=(t,b)=>t===0?0:Math.round(b*16*t)/(16*t);
+// The strip at the bottom: the nine weights from heavy to light, then the balance from side to side, both through the current point
+const axRow=()=>[...NINE.map(t=>inst(t,AX.mid?.5:nearB(t,AX.b))),' ',...new Set(steps(7,k=>nearB(AX.t,k)))].map(x=>typeof x==='number'?inst(AX.t,x):x);
 function axGrid(st,W){
-  const T=PHONE.matches?[1,0.75,0.5,0.25,0]:[1,0.875,0.75,0.5,0.25,0.125,0],B=[0,0.25,0.5,0.75,1],cw=15,ch=22,FW=T.length*cw,FH=B.length*ch+3;
+  const T=PHONE.matches?NINE.filter((_,i)=>i%2===0):NINE,B=[0,0.25,0.5,0.75,1],cw=15,ch=22,FW=T.length*cw,FH=B.length*ch+3;
   let o='';
   T.forEach((t,i)=>{const cx=FW-(i+0.5)*cw;o+=`<text x="${cx}" y="1.4" font-size="1.5" text-anchor="middle">משקל ${wght(t)}</text>`;
-    B.forEach((b,j)=>{const l=inst(t,b),h=health(l),x=cx-l.w/2,y=j*ch+4,here=Math.abs(t-AX.t)<1e-6&&(t===0||Math.abs(b-AX.b)<1e-6);
+    B.forEach((q,j)=>{const b=nearB(t,q),l=inst(t,b),h=health(l),x=cx-l.w/2,y=j*ch+4,here=Math.abs(t-AX.t)<1e-6&&(t===0||Math.abs(b-AX.b)<.02);
       o+=`<g data-tb="${t},${b}"><rect x="${cx-cw/2+0.6}" y="${y-1.4}" width="${cw-1.2}" height="${ch-1}" rx="0.8" fill="${here?css('--sel-soft'):'transparent'}"/><g transform="translate(${x} ${y})">${ink(l,big.view==='parts')}</g><text x="${cx}" y="${y+17.6}" font-size="1.3" text-anchor="middle" direction="ltr"${h.bad?` style="fill:${css('--corner')};font-weight:700"`:''}>${h.bad||nums(l)}</text></g>`})});
   st.innerHTML=`<svg class="axgrid" viewBox="0 0 ${FW} ${FH}" role="img" aria-label="טבלה: מימין לשמאל מכבד לקל, מלמעלה למטה האיזון עובר מצד לצד">${o}</svg>`;
 }

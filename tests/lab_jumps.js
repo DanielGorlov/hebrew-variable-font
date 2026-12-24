@@ -34,6 +34,9 @@ const his = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions'
     // the map, away from the masters: whole cubes, and freely with Alt
     const XY = (t, q) => p.evaluate(([t, q]) => { const m = document.getElementById('axmap'), x = 132 + (1 - 2 * q) * t * 100, y = 36 + (1 - t) * 116, c = m.getScreenCTM(); return [x * c.a + c.e, y * c.d + c.f]; }, [t, q]);
     await p.mouse.click(...await XY(.68, .37)); assert.match(await num(), ok); await p.keyboard.down('Alt'); await p.mouse.click(...await XY(.68, .37)); await p.keyboard.up('Alt'); assert(!ok.test(await num()));
+    // the big table has all nine weights, each on the grid, and a press on it goes to that very state
+    const cells = await p.$$eval('.axgrid g[data-tb] > text', x => x.map(e => e.textContent.replace(/ /g, ''))); assert.equal(cells.length, 45); for (const v of cells) assert.match(v, ok); assert.deepEqual(await p.$$eval('.axgrid > text', x => x.map(e => e.textContent.replace(/\D/g, ''))), ['900', '800', '700', '600', '500', '400', '300', '200', '100']);
+    for (const i of [2, 7, 17, 33]) { await p.evaluate(i => document.querySelectorAll('.axgrid g[data-tb]')[i].dispatchEvent(new MouseEvent('click', { bubbles: true })), i); assert.equal(await num(), cells[i]); assert.equal(await p.$$eval('.axgrid g[data-tb] > rect', (x, i) => x[i].getAttribute('fill') !== 'transparent', i), true); }
     assert.equal(await S(), all0, name + ': looking around changed something');
     // a master added at a stop sits exactly there, also after a reload, and a new weight in its field keeps its balance
     await slide('axT', 800); await slide('axB', 43); assert.equal(await num(), '5|2|4'); const [t, q] = await at(); await p.click('#mAdd'); const m = JSON.parse(await S()).m, id = Object.keys(m).find(k => !m[k].g && m[k].t === t && m[k].b === q); assert(id); assert.equal(await num(), '5|2|4');
