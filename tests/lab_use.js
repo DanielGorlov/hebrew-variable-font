@@ -26,9 +26,9 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok '
   await letter('ד'); await set('view', 'one'); await tool('v'); await key('7');
   let r = await only('rectangle outside the ink adds ink', 'ד', any, async () => { await tool('m'); await drag([1, 6], [3, 9]); }, 6); await shot('rect'); await back('ד', r);
   r = await only('rectangle inside the ink is white', 'ד', any, async () => { await tool('m'); await drag([4, 6], [6, 9]); }, -6); await shot('hole');
-  let r2 = await only('   turning it over fills the hole', 'ד', any, () => p.click('[data-flips="1"]'), 6); await undo();
-  r2 = await only('   dragging the whole shape', 'ד', any, async () => { await p.click('[data-shp="1"]'); await drag([5, 7.5], [5, 10.5]); }); await undo();
-  r2 = await only('   deleting it with the key', 'ד', any, async () => { await p.click('[data-shp="1"]'); await key('Delete'); }, 6); ok((await count('ד'))[1] === 1, '   and it is gone from the list'); await undo(); await back('ד', r);
+  const hole = (await count('ד'))[1] - 1; let r2 = await only('   turning it over fills the hole', 'ד', any, () => p.click(`[data-flips="${hole}"]`), 6); await undo();
+  r2 = await only('   dragging the whole shape', 'ד', any, async () => { await p.click(`[data-shp="${hole}"]`); await drag([5, 7.5], [5, 10.5]); }); await undo();
+  r2 = await only('   deleting it with the key', 'ד', any, async () => { await p.click(`[data-shp="${hole}"]`); await key('Delete'); }, 6); ok((await count('ד'))[1] === hole, '   and it is gone from the list'); await undo(); await back('ד', r);
 
   // ---- the same, on ח at 700: only that weight changes ----
   await letter('ח'); await key('7'); const V = await p.evaluate(() => ({ m: numsOf('ח', now()), b: S.b })); console.log('ח', V);
