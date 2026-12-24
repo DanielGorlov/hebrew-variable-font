@@ -173,7 +173,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
 .tgrid .c.on,.tgrid .hd.on{background:var(--sel-soft)}
 .tgrid .c svg{background:var(--paper)}.tgrid .c span{display:block;text-align:center;color:var(--mute);font-size:12px;direction:ltr;margin-top:5px;font-variant-numeric:tabular-nums}
 .tpanel h3 bdi{color:var(--sel)}.tk{margin-top:12px;font-size:12px;font-weight:700;color:var(--mute)}.tk .seg{margin-top:5px}.tk .seg button{flex:1;padding-inline:6px;font-weight:500;white-space:nowrap}
-#tFbox.off{opacity:.4;pointer-events:none}.tpanel .axacts{margin-top:18px}
+#tFbox.off{opacity:.4;pointer-events:none}.tcr{margin-top:12px}.tthin{margin:8px 0 0;font-size:12px;color:var(--mute)}.tthin.bad{color:var(--corner)}.tpanel .axacts{margin-top:18px}
 @media(max-width:760px){.app.tr{grid-template-rows:60px minmax(0,1fr) 40dvh}.app.tr>.trial{grid-row:2;padding:12px 12px 32px}.app.tr>.tpanel{grid-column:1;grid-row:3;border:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.tcards{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.tcard{padding:6px}.tcard b{font-size:17px;margin-top:6px}.tgrid{gap:0 2px}.tgrid>*{padding:5px 3px}.tgrid .nm{font-size:13px}.tgrid .c span{font-size:10px}.trial h2{margin-top:24px;padding-top:18px}}
 .fb,.tabs,.addl,#addsec,#skhost{display:none}
 .tools{max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
@@ -356,7 +356,12 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
       <div class="olrow"><input type="range" id="tF" min="200" max="700" step="100"></div></div>
       <div class="tk"><span>גובה הרגל במשקל 100</span><div class="seg" role="group" aria-label="גובה הרגל במשקל 100"><button data-tk="h,1">קובייה</button><button data-tk="h,2">2, כמו הגג</button></div></div>
       <div class="tk"><span>החלל שמעל הרגל</span><div class="seg" role="group" aria-label="החלל שמעל הרגל"><button data-tk="d,0">כמו היום</button><button data-tk="d,1">עמוק בקובייה</button></div></div>
-      <div class="tk"><span>פינה ימנית למטה, במשקל קל</span><div class="seg" role="group" aria-label="פינה ימנית למטה"><button data-tk="c,0">מלאה</button><button data-tk="c,1">פחות דיו</button><button data-tk="c,2">עגולה</button></div></div>
+      <div class="olrow tcr"><label for="tCi">פינה פנימית, מעל הרגל, במשקל 100</label><output id="tCiv" for="tCi"></output></div>
+      <div class="olrow"><input type="range" id="tCi" min="0" max="3" step="0.5"></div>
+      <div class="olrow tcr"><label for="tCo">פינה חיצונית, למטה מימין, במשקל 100</label><output id="tCov" for="tCo"></output></div>
+      <div class="olrow"><input type="range" id="tCo" min="0" max="3" step="0.5"></div>
+      <div class="tk" id="tCa"><span>איפה הפינה החיצונית עגולה</span><div class="seg" role="group" aria-label="איפה הפינה החיצונית עגולה"><button data-tk="ca,0">רק במשקלים קלים</button><button data-tk="ca,1">בכל המשקלים</button></div></div>
+      <p class="tthin" id="tThin" aria-live="polite"></p>
       <div class="axacts"><button id="tDup">לשכפל</button><button id="tDel">להסיר</button><button id="tBack">לבטל את השינויים בה</button></div>
       <div class="links"><button id="tReset">להחזיר את כל ההצעות</button></div>
     </section>
@@ -1712,13 +1717,16 @@ anBar();new IntersectionObserver(([e])=>{AN.seen=e.isIntersecting;anGo()}).obser
 //   d: the white above the foot is a cube deeper.  c: the lower right corner in light weights: 0 as in 700, 1 sharp inside, 2 round outside.
 // Nothing here touches his letters or his masters of ח.
 const TRKEY=KEY+'-trial';
-function TR0(){return[{i:'1',n:'1',s:4,f:700,h:1,d:0,c:0},{i:'m',n:'1+2',s:3,f:500,h:2,d:0,c:1},{i:'d',n:'1+2 עמוק',s:3,f:500,h:2,d:1,c:1},{i:'2',n:'2',s:1,f:700,h:1,d:0,c:0},{i:'3',n:'3',s:7,f:700,h:1,d:0,c:0}]}
+function TR0(){return[{i:'1',n:'1',s:4,f:700,h:1,d:0,c:0},{i:'m',n:'1+2',s:3,f:500,h:2,d:0,c:1},{i:'d',n:'1+2 עמוק',s:3,f:500,h:2,d:1,c:1},{i:'2',n:'2',s:1,f:700,h:1,d:0,c:0},{i:'3',n:'3',s:7,f:700,h:1,d:0,c:0}].map(trFull)}
+// The two lower right corners, each by itself: ci is the radius of the inner one and co of the outer one, in weight 100, and ca keeps the outer one round in every weight.
+// c is the one setting that both had until 24.12, 10:10. It is still written, for a page that is open from before.
+function trFull({i,n,s,f,h,d,c,ci=c===1?0:2,co=c===2?3:0,ca=0}){return{i,n,s:half(s),f:Math.round(f/100)*100,h,d,c:co?2:ci<2?1:0,ci:half(ci),co:half(co),ca}}
 const TRMAX=8,half=v=>Math.round(v*2)/2;
 function cleanTR(o){
   if(!o||typeof o.at!=='number'||!Array.isArray(o.l)||!o.l.length||o.l.length>TRMAX)return null;const seen=new Set(),l=[];
   for(const v of o.l){
-    if(!v||!/^[a-z0-9]{1,8}$/.test(v.i)||seen.has(v.i)||typeof v.n!=='string'||!v.n||v.n.length>24||!(v.s>=1&&v.s<=7)||!(v.f>=200&&v.f<=700)||![1,2].includes(v.h)||![0,1].includes(v.d)||![0,1,2].includes(v.c))return null;
-    seen.add(v.i);l.push({i:v.i,n:v.n,s:half(v.s),f:Math.round(v.f/100)*100,h:v.h,d:v.d,c:v.c});
+    if(!v||!/^[a-z0-9]{1,8}$/.test(v.i)||seen.has(v.i)||typeof v.n!=='string'||!v.n||v.n.length>24||!(v.s>=1&&v.s<=7)||!(v.f>=200&&v.f<=700)||![1,2].includes(v.h)||![0,1].includes(v.d)||![0,1,2].includes(v.c)||[v.ci,v.co].some(r=>r!==undefined&&!(typeof r==='number'&&r>=0&&r<=3))||![undefined,0,1].includes(v.ca))return null;
+    seen.add(v.i);l.push(trFull(v));
   }
   return{v:1,at:o.at,l};
 }
@@ -1731,17 +1739,17 @@ function saveTV(){try{localStorage.setItem(TRKEY+'-view',JSON.stringify(TV))}cat
 const trCur=()=>TR.l.find(v=>v.i===TV.cur)||TR.l[0];
 // The letter at a whole weight: w cubes of white, and a cubes in the left stem. 17 points, the same ones in every option
 function trPts(v,w,a){
-  const x=a+w,end=[a,15,0,15,0,5,3,2,0,2];
-  if(w===1)return[0,0,11,0,11,15,11,15,x,15,x,7,x,7,x,7,x,7,x,7,a,7,a,7,...end]; // 900: only the slot, from row 7 down
-  const w0=10-v.f/100,s=w<=Math.max(2,w0)?1:half(1+(v.s-1)*(w-w0)/(9-w0)),low=Math.min(5+w+v.d,H-v.h),k=(9-w)/6;
-  let rf=Math.min(2,w-s);if(v.c===1&&w>3){const q=half(2*k);rf=Math.min(rf,q<1?0:q)}
-  const ro=v.c===2&&w>4?half(3*(1-k)):0,rl=Math.max(Math.min(3,w-1),4-a),q=Math.max(0,rl-w);
+  const x=a+w,end=[a,15,0,15,0,5,3,2,0,2],k=(9-w)/6,cut=s=>Math.min(11-a-s,v.ca?v.co:w>4?half(v.co*(1-k)):0);
+  if(w===1){const ro=cut(1);return[0,0,11,0,11,15-ro,11-ro,15,x,15,x,7,x,7,x,7,x,7,x,7,a,7,a,7,...end]} // 900: only the slot, from row 7 down
+  const w0=10-v.f/100,s=w<=Math.max(2,w0)?1:half(1+(v.s-1)*(w-w0)/(9-w0)),low=Math.min(5+w+v.d,H-v.h),ro=cut(s);
+  let rf=2;if(w>3){rf=half(v.ci+(2-v.ci)*k);if(!v.ci&&rf<1)rf=0}rf=Math.min(rf,w-s);
+  const rl=Math.max(Math.min(3,w-1),4-a),q=Math.max(0,rl-w);
   return[0,0,11,0,11,15-ro,11-ro,15,a+s,15,a+s,low,x-rf,low,x,low-rf,x,2+1.5*q,x+q,2,a+rl,2,a,2+rl,...end];
 }
 // Between the whole weights and the ends of the balance the font fills in, by the same rule as in ח
 const TRM=new Map();
 function trAt(v,t,b){
-  const key=[v.s,v.f,v.h,v.d,v.c].join();let f=TRM.get(key);
+  const key=[v.s,v.f,v.h,v.d,v.ci,v.co,v.ca].join();let f=TRM.get(key);
   if(!f){
     const ms=[{t:0,b:0,v:trPts(v,9,1)}];
     for(let w=8;w;w--){const top=10-w;for(const a of new Set([top,...(w===2?[3,2]:w===3?[2]:[]),1]))ms.push({t:(9-w)/8,b:(top-a)/(top-1),v:trPts(v,w,a)})}
@@ -1761,7 +1769,9 @@ const trT=(v,free)=>{TV.t=free?qT(v):Math.round(to01(v)*8)/8;const b=trKeep(TV.t
 const trB=(v,free)=>{TV.b=free?to01(v):trSnap(TV.t,to01(v));TV.want=[TV.t,TV.b];trShow()};
 const trShow=()=>{saveTV();trDraw()};
 // In words: what this option does
-const trSay=v=>[v.s===1?'החריץ תמיד קובייה אחת':v.f===700?`החריץ נפתח עד ${v.s}`:`החריץ קובייה עד ${v.f}, ואז נפתח עד ${v.s}`,v.h===2&&'רגל בגובה הגג',v.d&&'חלל עמוק בקובייה',v.c===1&&'פחות דיו בפינה',v.c===2&&'פינה עגולה'].filter(Boolean).join(', ');
+const trSay=v=>[v.s===1?'החריץ תמיד קובייה אחת':v.f===700?`החריץ נפתח עד ${v.s}`:`החריץ קובייה עד ${v.f}, ואז נפתח עד ${v.s}`,v.h===2&&'רגל בגובה הגג',v.d&&'חלל עמוק בקובייה',v.ci!==2&&`פינה פנימית ${v.ci||'חדה'}`,v.co&&`פינה חיצונית ${v.co}${v.ca?' בכל המשקלים':''}`].filter(Boolean).join(', ');
+// The ink left in the lower right corner, between its two curves
+function trThin(p){const arc=(x,y,r)=>Array.from({length:13},(_,i)=>[x+r*Math.sin(i*Math.PI/24),y+r*Math.cos(i*Math.PI/24)]),o=11-p[6],r=p[14]-p[12],I=arc(p[12],p[15],r);return Math.min(...arc(p[6],p[5],o).flatMap(a=>I.map(b=>Math.hypot(a[0]-b[0],a[1]-b[1]))))}
 const trNums=p=>[p[22],p[14]-p[22],11-p[14]].map(r1).join(' | ');
 function trDraw(){
   const v=trCur(),{t,b}=TV,N=PHONE.matches?NINE.filter((_,i)=>i%2===0||NINE[i]===t):NINE;TV.cur=v.i;
@@ -1777,13 +1787,15 @@ function trDraw(){
   const put=(id,x)=>{if($(id).value!==String(x))$(id).value=x};
   put('tT',wght(t));$('tTv').textContent=wght(t);put('tB',num(b*100));$('tBv').textContent=trNums(trAt(v,t,b));$('tBv').dir='ltr';$('tB').disabled=t===0;
   $('tName').textContent=v.n;put('tS',v.s);$('tSv').textContent=v.s===1?'קובייה אחת':v.s+' קוביות';put('tF',v.f);$('tFv').textContent=v.f;$('tFbox').classList.toggle('off',v.s===1);$('tF').disabled=v.s===1;
+  const cr=r=>r?r===1?'קובייה':r+' קוביות':'חדה',thin=trThin(trAt(v,t,b))+2*olW();put('tCi',v.ci);$('tCiv').textContent=cr(v.ci);put('tCo',v.co);$('tCov').textContent=cr(v.co);$('tCa').hidden=!v.co;
+  $('tThin').hidden=!v.co;$('tThin').textContent=`הדיו בפינה במשקל ${wght(t)}: ${thin.toFixed(1)} קוביות${thin<.7?', דק מאוד':''}`;$('tThin').classList.toggle('bad',thin<.7);
   document.querySelectorAll('[data-tk]').forEach(e=>{const [k,x]=e.dataset.tk.split(','),y=v[k]===+x;e.classList.toggle('on',y);e.setAttribute('aria-pressed',y)});
   $('tDup').disabled=TR.l.length>=TRMAX;$('tDel').hidden=TR.l.length<2;const o=TR0().find(x=>x.i===v.i);$('tBack').hidden=!o||JSON.stringify(o)===JSON.stringify(v);
   olPanel();
 }
-const trSet=(k,x)=>{const v=trCur();if(v[k]===x)return;v[k]=x;touchTR();trDraw()};
+const trSet=(k,x)=>{const v=trCur();if(v[k]===x)return;v[k]=x;Object.assign(v,trFull(v));touchTR();trDraw()};
 $('tT').oninput=e=>trT(toT(+e.target.value),altOn);$('tB').oninput=e=>trB(e.target.value/100,altOn);
-$('tS').oninput=e=>trSet('s',+e.target.value);$('tF').oninput=e=>trSet('f',+e.target.value);
+$('tS').oninput=e=>trSet('s',+e.target.value);$('tF').oninput=e=>trSet('f',+e.target.value);$('tCi').oninput=e=>trSet('ci',+e.target.value);$('tCo').oninput=e=>trSet('co',+e.target.value);
 const trStep=(k,n)=>{if(k==='t')trT((n>0?Math.floor(TV.t*8+1e-6)+1:Math.ceil(TV.t*8-1e-6)-1)/8);else if(TV.t>0)trB(TV.b+n/(16*TV.t))};
 for(const [id,k] of[['tT','t'],['tB','b']])$(id).onkeydown=e=>{const n={ArrowUp:1,ArrowDown:-1,ArrowLeft:1,ArrowRight:-1}[e.key];if(!n)return;e.preventDefault();trStep(k,n)};
 $('trial').onclick=e=>{
