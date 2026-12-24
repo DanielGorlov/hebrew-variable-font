@@ -8,6 +8,13 @@ const inkAt=(k,x,y)=>p.evaluate(([k,x,y])=>{const v=document.querySelector(`#gly
 const shapes=async()=>p.$$eval('#glyphs [data-m]:not([data-m=live])',g=>Object.fromEntries(g.map(e=>[e.dataset.m,e.querySelector('svg path').getAttribute('d')])));
 const s0=await S(),g0=await shapes();
 const others=async(me,ref)=>{const g=await shapes();for(const k in ref)if(k!==me)assert.equal(g[k],ref[k],'other master changed '+k)};
+// 0 the points show only while editing: after a press on the letter, until Escape, a press outside, or another master
+{const marks=()=>p.$$eval('#canvas [data-g]',()=>document.querySelectorAll('#canvas rect[stroke-width="1.5"],#canvas circle[stroke-width="1.5"]').length);
+assert.equal(await marks(),0);await cl(3,9);assert(await marks()>8);await p.keyboard.press('Escape');assert.equal(await marks(),0);await cl(3,9);await cl(-1.5,9);assert.equal(await marks(),0);
+await cl(3,9);await p.click('[data-m=h]');assert.equal(await marks(),0);await p.click('[data-m=m]');await p.keyboard.press('KeyP');assert(await marks()>8);await p.keyboard.press('Escape');assert.equal(await marks(),0);
+// a press straight on a line edits at once
+const A=await X(7,9),B=await X(6,9);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move(...B,{steps:4});await p.mouse.up();assert.equal((await S()).m.m.c[14],6);assert(await marks()>8);await p.keyboard.press('Control+z');await p.keyboard.press('Escape');await p.keyboard.press('Escape');
+await p.click('#vParts');await p.screenshot({path:'/tmp/calm.png'});await p.click('#vBlack');console.log('calm ok')}
 // 1 foot: ink added on the left stem's right side into the white (7..9, 11..15)
 await p.keyboard.press('KeyP');
 await cl(7,11);await cl(9,11);await p.mouse.move(...await X(9,15));await cl(9,15);await p.waitForTimeout(50);
