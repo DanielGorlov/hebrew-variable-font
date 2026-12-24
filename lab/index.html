@@ -475,35 +475,23 @@ const newAx=()=>({v:3,at:0,k:K0.slice(),x:[],m:clone(DRAFT),g:false});
 const AXKEY=KEY+'-axes';
 const AX={on:false,at:'m',t:0.75,b:0};
 try{const v=JSON.parse(localStorage.getItem(AXKEY));if(v&&v.t>=0&&v.t<=1&&v.b>=0&&v.b<=1){AX.on=v.on===true;AX.t=v.t;AX.b=v.b}}catch(e){}
-// What lies between the masters is worked out the way a variable font does it (OpenType variations, same steps as the
-// VariationModel of fontTools), so any set of places works and the lab shows what the font will show.
-// Every master adds its difference from what the earlier ones already give; the difference fades out towards its neighbours.
-const fade=([lo,pk,hi],v)=>v===pk?1:v<=lo||v>=hi?0:v<pk?(v-lo)/(pk-lo):(v-hi)/(pk-hi);
-const reach=(r,t,b)=>(r.t?fade(r.t,t):1)*(r.b?fade(r.b,b):1);
-// Each side of the map is worked out from its own masters only (Danny, 24.12: what is the same in all the masters of a side stays the same
-// between them). In the plain model of fonts a master on one side pulls the other sides too. Here the usual side (balance 0) and the flipped
-// side (balance 1) are blended by the balance, and what the masters of the heavy letter (weight 1) add to that fades out with the weight.
-// A master in the middle adds its difference and fades out before the sides. All of it is products of steps in t and in b, so a font with the
-// axes weight and balance holds exactly the same (tests/lab_font.py).
+// What lies between the masters. The rule (Danny, 24.12: what is the same in the masters around a place stays the same there):
+// - each side of the map, usual (balance 0) and flipped (balance 1), is worked out from its own masters only;
+// - between the two sides the letter is blended by the balance;
+// - a weight with masters at both ends of the balance, or with one in the middle, is a row. The masters inside a row add what they have beyond
+//   the blend, and that fades out by the next row above and below, so a row is worked out from its own masters only.
+// All of it is products of steps in t and in b, so a font with the axes weight and balance holds exactly the same (tests/lab_font.py).
+// The plain model of fonts (VariationModel of fontTools) does not keep the rule: there a master pulls the other sides and weights too.
 function between(ms){
-  const row=f=>ms.filter(f).sort((p,q)=>p.t-q.t||p.b-q.b),at0=row(m=>m.b===0),at1=[row(m=>m.t===0)[0],...row(m=>m.t&&m.b===1)],top=row(m=>m.t===1);
+  const by=(f,a)=>ms.filter(f).sort((p,q)=>p[a]-q[a]),light=ms.find(m=>m.t===0),at0=[light,...by(m=>m.t&&m.b===0,'t')],at1=[light,...by(m=>m.t&&m.b===1,'t')];
   const along=(r,a,x)=>{let i=0;while(i<r.length-2&&x>r[i+1][a])i++;const p=r[i],q=r[i+1],k=(x-p[a])/(q[a]-p[a]);return p.v.map((v,j)=>v+k*(q.v[j]-v))};
-  const h=top[0].v,f=top[top.length-1].v,sides=(t,b)=>{const p=along(at0,'t',t),q=along(at1,'t',t),g=along(top,'b',b);return p.map((v,j)=>(1-b)*v+b*q[j]+t*(g[j]-(1-b)*h[j]-b*f[j]))};
-  const mid=row(m=>m.t&&m.t<1&&m.b&&m.b<1),own=mid.length&&varModel(mid.map(m=>{const s=sides(m.t,m.b);return{t:m.t,b:m.b,v:m.v.map((v,j)=>v-s[j])}}),1);
-  return(t,b)=>{const s=sides(t,b);if(own&&t&&t<1&&b&&b<1){const d=own(t,b);return s.map((v,j)=>num(v+d[j]))}return s.map(num)};
-}
-function varModel(ms,end){
-  const onT=new Set([0]),onB=new Set([0]);for(const {t,b} of ms){if(t&&!b)onT.add(t);if(b&&!t)onB.add(b)}
-  const key=({t,b})=>[!!t+!!b,-(onT.has(t)+onB.has(b)),t?0:1,t,b];
-  const M=ms.map(m=>({...m,key:key(m)})).sort((p,q)=>{const i=p.key.findIndex((v,j)=>v!==q.key[j]);return i<0?0:p.key[i]-q.key[i]});
-  const mt=end||Math.max(...M.map(m=>m.t)),mb=end||Math.max(...M.map(m=>m.b)),R=M.map(m=>({...(m.t&&{t:[0,m.t,mt]}),...(m.b&&{b:[0,m.b,mb]})}));
-  R.forEach((r,i)=>{for(const q of R.slice(0,i)){
-    const ax=Object.keys(r);if(Object.keys(q).join()!==ax.join()||!ax.every(a=>q[a][1]===r[a][1]||r[a][0]<q[a][1]&&q[a][1]<r[a][2]))continue;
-    let best=-1,set={};
-    for(const a of ax){const v=q[a][1],[lo,pk,hi]=r[a];if(v===pk)continue;const k=v<pk?(v-pk)/(lo-pk):(v-pk)/(hi-pk);if(k>best){best=k;set={}}if(k===best)set[a]=v<pk?[v,pk,hi]:[lo,pk,v]}
-    Object.assign(r,set)}});
-  const D=[];M.forEach((m,i)=>{const d=m.v.slice();for(let j=0;j<i;j++){const k=reach(R[j],m.t,m.b);if(k)D[j].forEach((x,n)=>{d[n]-=k*x})}D.push(d)});
-  return(t,b)=>{const o=M[0].v.map(()=>0);R.forEach((r,j)=>{const k=reach(r,t,b);if(k)D[j].forEach((x,n)=>{o[n]+=k*x})});return o.map(num)};
+  const sides=(t,b)=>{const p=along(at0,'t',t),q=along(at1,'t',t);return p.map((v,j)=>v+b*(q[j]-v))},none=light.v.map(()=>0);
+  const rows=[{t:0,v:none}];
+  for(const t of [...new Set(ms.map(m=>m.t))].sort((p,q)=>p-q)){
+    const r=by(m=>m.t===t,'b'),mid=r.filter(m=>m.b&&m.b<1);if(!t||!mid.length&&r.length<2)continue;
+    rows.push({t,r:[{b:0,v:none},...mid.map(m=>{const s=sides(t,m.b);return{b:m.b,v:m.v.map((v,j)=>v-s[j])}}),{b:1,v:none}]});
+  }
+  return(t,b)=>{const s=sides(t,b),d=along(rows.map(o=>({t:o.t,v:o.r?along(o.r,'b',b):none})),'t',t);return s.map((v,j)=>num(v+d[j]))};
 }
 let mdl=null,mdlFor='';
 function inst(t,b){

@@ -14,17 +14,13 @@ LAB = pathlib.Path(__file__).resolve().parent.parent / "lab" / "index.html"
 UNIT = 1000  # units in a cube, so that rounding does not hide anything
 RAMP = (0, 1, 1)
 JS = """const s=require('fs').readFileSync(process.argv[1],'utf8'),num=v=>+(+v).toFixed(6);
-const f=new Function('num',s.slice(s.indexOf('const fade='),s.indexOf('let mdl=null'))+';return between')(num);
+const f=new Function('num',s.slice(s.indexOf('function between(ms)'),s.indexOf('let mdl=null'))+';return between')(num);
 const [ms,at]=JSON.parse(require('fs').readFileSync(0));const g=f(ms);console.log(JSON.stringify(at.map(p=>g(...p))))"""
 
 
 def lab(masters, at):
     ms = [{"t": t, "b": b, "v": v} for (t, b), v in masters.items()]
     return json.loads(subprocess.run(["node", "-e", JS, str(LAB)], input=json.dumps([ms, at]), capture_output=True, text=True, check=True).stdout)
-
-
-def mix(p, q, k):
-    return [a + k * (b - a) for a, b in zip(p, q)]
 
 
 def tents(keys):
@@ -34,42 +30,24 @@ def tents(keys):
 
 def tuples(ms):
     """Regions and deltas, the way they are written in a font. The default is the light letter."""
-    light, heavy, turned = ms[0, 0], ms[1, 0], ms[1, 1]
+    light = ms[0, 0]
     sub = lambda p, q: [a - b for a, b in zip(p, q)]
     out = []
+    # the two sides, blended by the balance
     for side in (0, 1):
         for t, reg in tents([0] + sorted(t for t, b in ms if t and b == side)).items():
             d = sub(ms[t, side], light)
             out += [({"wght": reg}, d), ({"wght": reg, "BALN": RAMP}, [-x for x in d])] if side == 0 else [({"wght": reg, "BALN": RAMP}, d)]
-    for b, reg in tents(sorted(b for t, b in ms if t == 1)).items():
-        if b < 1:
-            out.append(({"wght": RAMP, "BALN": reg}, sub(ms[1, b], mix(heavy, turned, b))))
-    inside = [k for k in ms if 0 < k[0] < 1 and 0 < k[1] < 1]
-    if inside:
-        so_far = lambda k: [sum(x) for x in zip(light, *([supportScalar({"wght": k[0], "BALN": k[1]}, r) * v for v in d] for r, d in out))]
-        sup, done = [], []
-        for t, b in sorted(inside):
-            reg = {"wght": [0, t, 1], "BALN": [0, b, 1]}
-            for q in done:
-                same = {"wght": q[0], "BALN": q[1]}
-                if not all(same[a] == r[1] or r[0] < same[a] < r[2] for a, r in reg.items()):
-                    continue
-                best, new = -1, {}
-                for a, (lo, pk, hi) in reg.items():
-                    v = same[a]
-                    if v == pk:
-                        continue
-                    k, r = ((v - pk) / (lo - pk), [v, pk, hi]) if v < pk else ((v - pk) / (hi - pk), [lo, pk, v])
-                    if k > best:
-                        best, new = k, {}
-                    if k == best:
-                        new[a] = r
-                reg.update(new)
-            done.append((t, b))
-            sup.append(({a: tuple(r) for a, r in reg.items()}, (t, b)))
-        for reg, k in sup:
-            out.append((reg, sub(ms[k], so_far(k))))
-    return out
+    sides = lambda t, b: [sum(x) for x in zip(light, *([supportScalar({"wght": t, "BALN": b}, r) * v for v in d] for r, d in out))]
+    # the rows: weights with masters at both ends of the balance, or with one in the middle
+    at = {t: sorted(b for q, b in ms if q == t) for t in sorted({t for t, _ in ms}) if t}
+    rows = {t: [b for b in bs if 0 < b < 1] for t, bs in at.items() if len(bs) > 1 or 0 < bs[0] < 1}
+    inside = []
+    for t, reg in tents([0] + list(rows)).items():
+        for b, seg in tents([0] + rows[t] + [1]).items():
+            if b < 1:
+                inside.append(({"wght": reg, "BALN": seg}, sub(ms[t, b], sides(t, b))))
+    return out + inside
 
 
 def font(ms):
@@ -115,6 +93,10 @@ def main():
            (0.875, 1): [6, 2, 11, 2, 11, 15, 3, 15, 3, 5] + thin, (1, 1): [4, 2, 11, 2, 11, 15, 2, 15, 2, 5] + thin}
     at = [(rnd.randrange(0, 25) / 24, rnd.randrange(0, 41) / 40) for _ in range(40)] + list(his)
     compare("Danny's masters", his, at)
+    # Danny's masters of 24.12, 02:58: two at the weight of 750, and a sharp heavy one between them
+    his = {(0, 0): one + thin, (1, 0): his[1, 0], (0.75, 0): his[0.75, 0], (1, 1): his[1, 1], (0.75, 1): [4, 2, 11, 2, 11, 15, 4, 15, 4, 2] + thin,
+           (1, 0.625): [5, 2, 11, 2, 11, 15, 5, 15, 5, 2, 4, 2, 4, 2, 4, 15, 0, 15, 0, 5, 3, 2]}
+    compare("with a heavy one between them", his, at)
     # every step on the three sides, and some places inside, with loose points
     loose = lambda v: [x + rnd.choice([-1, 0, 0, 0.5]) for x in v]
     many = dict(his)
