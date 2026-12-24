@@ -20,6 +20,8 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
   const walk = async (k, n) => { const o = [await num()]; for (let i = 0; i < 9; i++) { await p.click(`[data-axd="${k},${n}"]`); o.push(await num()); } return o.map(v => v.replace(/ /g, '')).join(' '); };
   await go(1, 0); assert.equal(await walk('b', 1), '9|1|1 8|1|2 7|1|3 6|1|4 5|1|5 4|1|6 3|1|7 2|1|8 1|1|9 1|1|9'); await go(1, 0); assert.equal(await walk('t', -1), '9|1|1 8|2|1 7|3|1 6|4|1 5|5|1 4|6|1 3|7|1 2|8|1 1|9|1 1|9|1');
   await go(1, 1); assert.equal(await walk('t', -1), '1|1|9 1|2|8 1|3|7 1|4|6 1|5|5 1|6|4 1|7|3 1|8|2 1|9|1 1|9|1'); await go(.7, 0); await p.click('[data-axd="t,1"]'); assert.equal(await num(), '7 | 3 | 1');
+  // the scale is 100 to 900, and a cube of white is 100
+  for (let w = 1; w <= 9; w++) { await go((9 - w) / 8, 0); assert.equal(await p.textContent('#axTv'), String(1000 - 100 * w)); assert.equal((await num()).split(' | ')[1], String(w)); }
   // a computed master follows a drawn one, and what Danny changes becomes his
   await go(.5, 0); assert.equal(await num(), '5 | 5 | 1'); assert.match(await p.textContent('#axname'), /מחושב/);
   const mid = () => S().then(a => a.m.gw4 && a.m.gw4.c.join()), w0 = await mid(), arc = await p.evaluate(() => [...document.querySelectorAll('#axarcs [data-arc]')].map(e => +e.dataset.arc));

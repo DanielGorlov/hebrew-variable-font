@@ -12,12 +12,12 @@ const S=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('hebfont-lab-v1')));
 const jobs={
 async logic(){const c=await b.newContext({viewport:{width:1440,height:900}}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.addInitScript(mk({}));await p.goto(U);await p.waitForTimeout(500);
  const s0=await S(p),lt=JSON.stringify(s0.letters),ax=async()=>(await S(p)).ax,num=()=>p.textContent('#axnum');
- const go=(t,q)=>p.evaluate(([t,q])=>{const a=document.getElementById('axT'),z=document.getElementById('axB');a.value=300+600*t;a.oninput({target:a});z.value=q*100;z.oninput({target:z})},[t,q]);
+ const go=(t,q)=>p.evaluate(([t,q])=>{const a=document.getElementById('axT'),z=document.getElementById('axB');a.value=100+800*t;a.oninput({target:a});z.value=q*100;z.oninput({target:z})},[t,q]);
  // black is the default view; the parts view draws no dashed sides
  assert(await p.$eval('#vBlack',e=>e.classList.contains('on')));await p.click('#vParts');assert.equal(await p.$$eval('#canvas [stroke-dasharray="0.22 0.16"]',x=>x.length),0);
  await p.click('[data-md=axes]');
  // every point of the draft space is whole
- const seen={};for(let t=0;t<=24;t+=3)for(let q=0;q<=40;q+=5){await go(t/24,q/40);const w=await p.textContent('#axw');seen[w]=(seen[w]||0)+1;assert(!/מתנתק|נסגר/.test(w),`${t} ${q} ${w}`)}
+ const seen={};for(let t=0;t<=32;t+=4)for(let q=0;q<=40;q+=5){await go(t/32,q/40);const w=await p.textContent('#axw');seen[w]=(seen[w]||0)+1;assert(!/מתנתק|נסגר/.test(w),`${t} ${q} ${w}`)}
  console.log('drafts',seen);
  // the sketches lie on the space
  for(const [t,q,n] of [[1,0,'9 | 1 | 1'],[1,.625,'4 | 1 | 6'],[.75,0,'7 | 3 | 1'],[.125,0,'2 | 8 | 1'],[0,0,'1 | 9 | 1'],[1,1,'1 | 1 | 9'],[.75,1,'1 | 3 | 7']]){await go(t,q);assert.equal(await num(),n)}
@@ -54,7 +54,7 @@ async logic(){const c=await b.newContext({viewport:{width:1440,height:900}}),p=a
  await md([1,0],[.6,0]);await md([0,0],[.4,.5]);assert.deepEqual((await ax()).m,before);assert(await p.isHidden('#mDel'));
  // a new master starts as what is there, on whole cubes; numbers place it exactly; deleting brings the space back
  await go(.5,.5);const was=await num();await p.click('#mAdd');a=(await ax()).m;assert.deepEqual([a.x1.t,a.x1.b],[.5,.5]);assert(a.x1.c.every(Number.isInteger));console.log('new master',was,'->',await num());
- await p.fill('#mT','600');await p.keyboard.press('Tab');assert.equal((await ax()).m.x1.t,.5);await p.fill('#mT','700');await p.keyboard.press('Tab');assert.equal((await ax()).m.x1.t,16/24);
+ await p.fill('#mT','500');await p.keyboard.press('Tab');assert.equal((await ax()).m.x1.t,.5);await p.fill('#mT','625');await p.keyboard.press('Tab');assert.equal((await ax()).m.x1.t,21/32);
  await p.waitForTimeout(700);await p.screenshot({path:'/tmp/place.png'});
  await p.click('#mDel');assert.deepEqual((await ax()).m,before);
  await p.click('[data-mm="0"]');

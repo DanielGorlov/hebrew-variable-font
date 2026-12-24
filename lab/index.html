@@ -251,13 +251,13 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
       <div class="axtop"><svg id="axmap" viewBox="0 0 264 186" role="img" aria-label="מפת המרחב: למעלה כבד, למטה קל. ימין ושמאל: איפה נמצא הלבן"></svg>
       <div><div class="axv"><b id="axnum"></b><span id="axname"></span></div><ul class="axw" id="axw" aria-live="polite"></ul></div></div>
       <div class="olrow"><label for="axT">משקל</label><output id="axTv" for="axT"></output></div>
-      <div class="olrow"><button data-axd="t,-1" aria-label="קל יותר">−</button><input type="range" id="axT" min="300" max="900" step="25"><button data-axd="t,1" aria-label="כבד יותר">+</button></div>
+      <div class="olrow"><button data-axd="t,-1" aria-label="קל יותר">−</button><input type="range" id="axT" min="100" max="900" step="25"><button data-axd="t,1" aria-label="כבד יותר">+</button></div>
       <div class="olrow"><label for="axB">איזון</label><output id="axBv" for="axB"></output></div>
       <div class="olrow"><button data-axd="b,-1" aria-label="משקל שמאלה">−</button><input type="range" id="axB" min="0" max="100" step="2.5"><button data-axd="b,1" aria-label="משקל ימינה">+</button></div>
       <div class="olrow swrow mrow"><span>במפה</span><div class="seg" role="group" aria-label="מה עושה גרירה במפה"><button data-mm="0">מסתכלים</button><button data-mm="1">מזיזים מאסטרים</button></div></div>
       <div class="olrow swrow mrow"><span>מאסטר בכל קובייה</span><div class="seg" role="group" aria-label="מאסטרים מחושבים בכל קפיצה של קובייה"><button data-mg="0">כבוי</button><button data-mg="1">דלוק</button></div></div>
       <p class="msay" id="mSay" aria-live="polite"></p>
-      <div class="fields two" id="mPos"><label class="f"><i>משקל</i><input type="number" id="mT" min="325" max="900" step="25"></label><label class="f"><i>איזון</i><input type="number" id="mB" min="0" max="100" step="2.5"></label></div>
+      <div class="fields two" id="mPos"><label class="f"><i>משקל</i><input type="number" id="mT" min="125" max="900" step="25"></label><label class="f"><i>איזון</i><input type="number" id="mB" min="0" max="100" step="2.5"></label></div>
       <div class="axacts"><button id="mAdd">להוסיף מאסטר כאן</button><button id="mDel">למחוק את המאסטר</button></div>
       <div class="links"><button id="axReset">המאסטר הזה לטיוטה</button><button id="axResetAll">כל המאסטרים לטיוטה</button></div>
     </section>
@@ -418,8 +418,8 @@ const LL=()=>S.letters[S.cur];
 const MS={h:['כבד',1,0],c:['כבד מוזז',1,0.625],f:['כבד הפוך',1,1],m:['בינוני',0.75,0],l:['קל',0,0]},ENDS=['h','f','l'],MMAX=40;
 // A master at every cube, when S.ax.g is on: along the weight (gw), the balance of the heavy letter (gv) and the weight of the flipped side (gu).
 const STEPS=[];for(let k=1;k<8;k++)STEPS.push(['gw'+k,k/8,0],['gv'+k,1,k/8],['gu'+k,k/8,1]);
-// Places sit on a grid: 25 units of weight, 2.5 of balance
-const qT=v=>Math.round(Math.min(1,Math.max(0,v))*24)/24,qB=v=>Math.round(Math.min(1,Math.max(0,v))*40)/40;
+// The weight goes from 100 to 900 (Danny, 24.12): in ח a cube of white is 100. Places sit on a grid: 25 units of weight, 2.5 of balance
+const wght=t=>Math.round(100+800*t),toT=v=>(v-100)/800,qT=v=>Math.round(Math.min(1,Math.max(0,v))*32)/32,qB=v=>Math.round(Math.min(1,Math.max(0,v))*40)/40;
 const MK=()=>Object.keys(S.ax.m).sort((a,b)=>S.ax.m[b].t-S.ax.m[a].t||S.ax.m[a].b-S.ax.m[b].b);
 // The masters Danny drew himself; the others are worked out from them
 const HK=()=>MK().filter(k=>!S.ax.m[k].g);
@@ -464,7 +464,7 @@ function cleanAx(o){
   for(const k of ks){
     const l=o.m[k];if(!DRAFT[k]&&!/^(x[1-9]\d?|g[wvu][1-7])$/.test(k)||!l||!fin(l.w)||l.w<=0||!Array.isArray(l.c)||l.c.length!==o.k.length*2||!l.c.every(fin)||!fin(l.t)||!fin(l.b))return null;
     if(X.length&&!(Array.isArray(l.x)&&X.every((s,i)=>Array.isArray(l.x[i])&&l.x[i].length===s.k.length*2&&l.x[i].every(fin))))return null;
-    const t=ENDS.includes(k)?MS[k][1]:qT(l.t),b=ENDS.includes(k)?MS[k][2]:qB(l.b);
+    const t=ENDS.includes(k)?MS[k][1]:Math.round(Math.min(1,Math.max(0,l.t))*96)/96,b=ENDS.includes(k)?MS[k][2]:qB(l.b);
     if(seen.has(t+','+b)||t===0&&k!=='l')return null;seen.add(t+','+b);
     m[k]={n:DRAFT[k]?.n||'ח',t,b,...(k[0]==='g'&&{g:true}),w:l.w,p:[],x:X.map((s,i)=>l.x[i].slice()),c:o.v>=2?l.c.slice():upright(l.c,o.k)};
   }
@@ -1021,14 +1021,15 @@ canvas.addEventListener('pointerdown',e=>{
 });
 // ---- axes mode: moving in the space, the map, and the check for breaks ----
 function setAx(t,b){
-  AX.t=qT(t);AX.b=qB(b);
+  // A master that was placed on the older grid, of 24 steps, keeps its place
+  [AX.t,AX.b]=masterAt(t,b)==='live'?[qT(t),qB(b)]:[t,b];
   const at=masterAt(AX.t,AX.b);if(at!==AX.at){AX.at=at;pick=null;sh=-1;editing=tool!=='move'}
   draw();
 }
 // The buttons beside the sliders. With a master at every cube they go from cube to cube (an eighth of the axis); the sliders stay fine.
 // Below the heaviest weight an eighth of the balance is less than a cube, so there the balance keeps its small step.
 function axStep(k,n){
-  const cube=S.ax.g&&(k==='t'||AX.t===1),v=AX[k],w=cube?(n>0?Math.floor(v*8+1e-6)+1:Math.ceil(v*8-1e-6)-1)/8:v+n/(k==='t'?24:40);
+  const cube=S.ax.g&&(k==='t'||AX.t===1),v=AX[k],w=cube?(n>0?Math.floor(v*8+1e-6)+1:Math.ceil(v*8-1e-6)-1)/8:v+n/(k==='t'?32:40);
   setAx(k==='t'?w:AX.t,k==='b'?w:AX.b);
 }
 // ---- a master at every cube (Danny, 24.12: the stem goes by steps of one cube, and between them the font fills in) ----
@@ -1053,12 +1054,12 @@ function setSteps(on){if(on===!!S.ax.g)return;commit();S.ax.g=on;pick=null;draw(
 let lastLive=[0.5,0];
 function goAx(k){if(k){setAx(S.ax.m[k].t,S.ax.m[k].b);return}setAx(...(live()?[AX.t,AX.b]:lastLive))}
 function tabName(){const t=$('tabs').querySelector('[data-tab=letter] span'),p=$('tabs').querySelector('[data-tab=part] span');t.textContent=AX.on?'צירים':'אות';p.textContent=AX.on?'קו':'חלק';if(AX.on)setTab('letter')}
-$('axT').oninput=e=>setAx((e.target.value-300)/600,AX.b);$('axB').oninput=e=>setAx(AX.t,e.target.value/100);
+$('axT').oninput=e=>setAx(toT(e.target.value),AX.b);$('axB').oninput=e=>setAx(AX.t,e.target.value/100);
 // ---- placing the masters ----
 let placing=false; // on: a drag on the map moves a master instead of only looking around
 const canMove=k=>!!S.ax.m[k]&&!S.ax.m[k].g&&!ENDS.includes(k);
 // A place is free when no other master sits there. At the light end all the balances are one place, and it is taken.
-function place(k,t,b){t=Math.max(1/24,qT(t));b=qB(b);const m=S.ax.m[k],o=masterAt(t,b);if(!canMove(k)||o!=='live'&&!S.ax.m[o].g||t===m.t&&b===m.b)return false;m.t=t;m.b=b;AX.at=k;return true}
+function place(k,t,b){t=Math.max(1/32,qT(t));b=qB(b);const m=S.ax.m[k],o=masterAt(t,b);if(!canMove(k)||o!=='live'&&!S.ax.m[o].g||t===m.t&&b===m.b)return false;m.t=t;m.b=b;AX.at=k;return true}
 // A new master starts as the letter that is already there, put on whole cubes
 function whole(c,K){
   const o=c.map((v,i)=>i%2?Math.min(H,Math.max(0,Math.round(v))):Math.round(v));K.forEach((k,i)=>{if(isArc(k)){const g=curve(c,i,K);if(Math.abs(g.rx-g.ry)<0.01){const y=curve(o,i,K).y;setR(o,i,Math.min(Math.round(g.rx),g.sy>0?H-y:y),undefined,K)}}});return o;
@@ -1069,7 +1070,7 @@ $('mAdd').onclick=()=>{
   const m={n:'ח',t:AX.t,b:AX.b,w:l.w,p:[],x:l.x.map((c,i)=>whole(c,S.ax.x[i].k)),c:whole(l.c,S.ax.k)};S.ax.m[id]=m;settle(m);AX.at=id;pick=null;draw();
 };
 $('mDel').onclick=()=>{if(!canMove(AX.at))return;commit();delete S.ax.m[AX.at];AX.at='live';pick=null;draw()};
-for(const [id,f] of[['mT',(v,m)=>[(v-300)/600,m.b]],['mB',(v,m)=>[m.t,v/100]]])$(id).onchange=e=>{
+for(const [id,f] of[['mT',(v,m)=>[toT(v),m.b]],['mB',(v,m)=>[m.t,v/100]]])$(id).onchange=e=>{
   const m=S.ax.m[AX.at];if(e.target.value===''||!canMove(AX.at)||!fin(+e.target.value)){draw();return}
   commit();if(!place(AX.at,...f(+e.target.value,m)))past.pop();draw()};
 $('axReset').onclick=()=>{if(live())return;commit();
@@ -1556,7 +1557,6 @@ function runs(l){
   xs.sort((a,b)=>a-b);return xs.slice(1).map((x,i)=>num(x-xs[i]));
 }
 const r1=v=>+v.toFixed(1),nums=l=>runs(l).map(r1).join(' | ');
-const wght=t=>Math.round(300+600*t);
 const steps=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1)));
 // The strip at the bottom: the weight from heavy to light, then the balance from side to side, both through the current point
 const axRow=()=>[...steps(7,k=>inst(1-k,AX.b)),' ',...steps(7,k=>inst(AX.t,k))];

@@ -67,7 +67,7 @@ def font(ms):
     fb.setupNameTable({"familyName": "Lab check", "styleName": "Regular"})
     fb.setupOS2()
     fb.setupPost()
-    fb.setupFvar([("wght", 300, 300, 900, "Weight"), ("BALN", 0, 0, 100, "Balance")], [])
+    fb.setupFvar([("wght", 100, 100, 900, "Weight"), ("BALN", 0, 0, 100, "Balance")], [])
     var = [TupleVariation(reg, [(round(d[2 * i] * UNIT), round(d[2 * i + 1] * UNIT)) for i in range(n)] + [(0, 0)] * 4) for reg, d in tuples(ms)]
     fb.setupGvar({"het": var, ".notdef": []})
     data = io.BytesIO()
@@ -79,7 +79,7 @@ def compare(name, ms, at):
     data, regions = font(ms)
     want, worst = lab(ms, at), 0
     for (t, b), v in zip(at, want):
-        g = instancer.instantiateVariableFont(TTFont(io.BytesIO(data)), {"wght": 300 + 600 * t, "BALN": 100 * b})["glyf"]["het"].coordinates
+        g = instancer.instantiateVariableFont(TTFont(io.BytesIO(data)), {"wght": 100 + 800 * t, "BALN": 100 * b})["glyf"]["het"].coordinates
         worst = max(worst, max(abs(p - q * UNIT) for p, q in zip([c for xy in g for c in xy], v)))
     print(f"{name}: {len(ms)} masters, {regions} regions, {len(at)} places, off by {worst / UNIT:.4f} of a cube at most")
     assert worst <= 12, worst
@@ -91,9 +91,9 @@ def main():
     # Danny's masters of 24.12
     his = {(0, 0): one + thin, (1, 0): one + [9, 2, 9, 2, 9, 15, 0, 15, 0, 5, 3, 2], (0.75, 0): one + [9, 2, 7, 4, 7, 15, 0, 15, 0, 5, 3, 2],
            (0.875, 1): [6, 2, 11, 2, 11, 15, 3, 15, 3, 5] + thin, (1, 1): [4, 2, 11, 2, 11, 15, 2, 15, 2, 5] + thin}
-    at = [(rnd.randrange(0, 25) / 24, rnd.randrange(0, 41) / 40) for _ in range(40)] + list(his)
+    at = [(rnd.randrange(0, 33) / 32, rnd.randrange(0, 41) / 40) for _ in range(40)] + list(his)
     compare("Danny's masters", his, at)
-    # Danny's masters of 24.12, 02:58: two at the weight of 750, and a sharp heavy one between them
+    # Danny's masters of 24.12, 02:58: two at the weight of 700, and a sharp heavy one between them
     his = {(0, 0): one + thin, (1, 0): his[1, 0], (0.75, 0): his[0.75, 0], (1, 1): his[1, 1], (0.75, 1): [4, 2, 11, 2, 11, 15, 4, 15, 4, 2] + thin,
            (1, 0.625): [5, 2, 11, 2, 11, 15, 5, 15, 5, 2, 4, 2, 4, 2, 4, 15, 0, 15, 0, 5, 3, 2]}
     compare("with a heavy one between them", his, at)
