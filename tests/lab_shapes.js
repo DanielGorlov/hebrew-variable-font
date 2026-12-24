@@ -84,6 +84,21 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
     const see = () => n.$$eval('#glyphs [data-m]:not([data-m=live]) svg path', g => g.map(v => { const q = v.ownerSVGElement.createSVGPoint(); let o = ''; for (q.y = .1; q.y < 15; q.y += .3) for (q.x = .1; q.x < 11; q.x += .3) o += +v.isPointInFill(q); return o; }));
     const v0 = await see(); await n.click('[data-xa=parts]'); assert.deepEqual(await see(), v0); assert.equal(await n.$$eval('[data-sh]', x => x.length), 4);
   }
+  { // the letter in three parts: the inner corner of the left stem can grow along the roof, and the masters of one side do not pull the other
+    const n = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); n.on('pageerror', e => er.push('sides ' + e.message)); n.setDefaultTimeout(3000);
+    const roof = [0, 0, 11, 0, 11, 2, 0, 2], m = (n, t, b, right, left) => ({ n, t, b, w: 11, p: [], c: roof, x: [right, left] }), thin = [4, 2, 1, 5, 1, 15, 0, 15, 0, 5, 3, 2], one = [10, 2, 11, 2, 11, 15, 10, 15, 10, 2];
+    const ax = { v: 3, at: 1, k: ['v', 'h', 'v', 'h'], x: [{ q: 'ink', k: ['V++', 'h', 'v', 'h', 'v'] }, { q: 'ink', k: ['h', 'H++', 'v', 'h', 'v', 'V++'] }], m: {
+      l: m('a', 0, 0, one, thin), h: m('b', 1, 0, one, [9, 2, 9, 2, 9, 15, 0, 15, 0, 5, 3, 2]), x2: m('c', .75, 0, one, [9, 2, 7, 4, 7, 15, 0, 15, 0, 5, 3, 2]),
+      f: m('d', 1, 1, [4, 2, 11, 2, 11, 15, 2, 15, 2, 5], thin), x1: m('e', .875, 1, [6, 2, 11, 2, 11, 15, 3, 15, 3, 5], thin) } };
+    await n.goto(U); await n.click('[data-md=axes]'); await n.waitForTimeout(300);
+    const st = JSON.parse(await n.evaluate(() => localStorage.getItem('hebfont-lab-v1'))); st.ax = ax;
+    const o = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); o.on('pageerror', e => er.push('sides ' + e.message)); o.setDefaultTimeout(3000);
+    await o.addInitScript(t => localStorage.setItem('hebfont-lab-v1', t), JSON.stringify(st)); await o.goto(U); await o.click('[data-md=axes]');
+    const at = (t, b) => o.evaluate(([t, b]) => { const l = inst(t, b), [r, s] = l.x; return [s[2], r[6], s[0] - s[2], s[3] - 2].map(v => +v.toFixed(3)); }, [t, b]);
+    for (let i = 0; i <= 24; i++) { const t = i / 24, [left, right, rx, ry] = await at(t, 1); assert.deepEqual([left, rx, ry], [1, 3, 3], 'the flipped side moves at ' + t); assert(Math.abs(right - (10 - 8 * t)) < .01); }
+    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) { const [left, right] = await at(i / 10, j / 10); assert(Math.abs(left - (1 + .8 * i * (1 - j / 10))) < .01 && Math.abs(right - (10 - .08 * i * j)) < .01, `stems at ${i} ${j}`); }
+    const val = () => o.$eval('#axarcs input', e => e.value); for (const k of ['x2', 'l']) { await o.click(`[data-m=${k}]`); await o.click('[data-sh="1"]'); const v = +await val(); await o.click('#axarcs [data-ar="1,0.5"]'); assert.equal(+await val(), v + .5, 'the inner corner cannot grow in ' + k); }
+  }
   // a phone: the tool is within reach, and a finger draws
   const q = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); q.on('pageerror', e => er.push('phone ' + e.message)); q.setDefaultTimeout(3000);
   await q.goto(U); await q.tap('[data-md=axes]'); await q.waitForTimeout(300); await q.tap('#tabs [data-tab=part]'); await q.waitForTimeout(100); await q.tap('.axtp [data-to=rect]');

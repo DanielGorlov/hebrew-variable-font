@@ -475,6 +475,11 @@ try{const v=JSON.parse(localStorage.getItem(AXKEY));if(v&&v.t>=0&&v.t<=1&&v.b>=0
 // Every master adds its difference from what the earlier ones already give; the difference fades out towards its neighbours.
 const fade=([lo,pk,hi],v)=>v===pk?1:v<=lo||v>=hi?0:v<pk?(v-lo)/(pk-lo):(v-hi)/(pk-hi);
 const reach=(r,t,b)=>(r.t?fade(r.t,t):1)*(r.b?fade(r.b,b):1);
+// The two directions are the weight of the left stem and the weight of the right stem, not weight and balance (Danny, 24.12: the inner corner
+// was 3 in all the flipped masters and still changed between them). With weight and balance, a master on the usual side also pulls the flipped
+// side; with the two stems each side of the map belongs to its own masters, and the stems are plain straight functions, so any set of places works.
+const stemAxes=(t,b)=>[t*(1-b),t*b].map(v=>+v.toFixed(6));
+function between(ms){const f=varModel(ms.map(({t,b,v})=>{[t,b]=stemAxes(t,b);return{t,b,v}}));return(t,b)=>f(...stemAxes(t,b))}
 function varModel(ms){
   const onT=new Set([0]),onB=new Set([0]);for(const {t,b} of ms){if(t&&!b)onT.add(t);if(b&&!t)onB.add(b)}
   const key=({t,b})=>[!!t+!!b,-(onT.has(t)+onB.has(b)),t?0:1,t,b];
@@ -490,7 +495,7 @@ function varModel(ms){
 }
 let mdl=null,mdlFor='';
 function inst(t,b){
-  const key=axText();if(key!==mdlFor){mdl=varModel(Object.values(S.ax.m).map(l=>({t:l.t,b:l.b,v:[l.w,...l.c,...l.x.flat()]})));mdlFor=key}
+  const key=axText();if(key!==mdlFor){mdl=between(Object.values(S.ax.m).map(l=>({t:l.t,b:l.b,v:[l.w,...l.c,...l.x.flat()]})));mdlFor=key}
   const [w,...v]=mdl(t,b),cut=k=>v.splice(0,2*k.length),c=cut(S.ax.k);return{n:'ח ·',w,p:[],x:S.ax.x.map(s=>cut(s.k)),c};
 }
 // The master that sits exactly at a point of the space, if there is one. At the light end the balance does nothing.
@@ -1112,7 +1117,8 @@ function settle(l){
 const fits=(c,c0,alone)=>{
   if(!c.every((v,i)=>i%2===0||v>=0&&v<=H))return false;if(!c0||!pick||alone||pick[0]==='s')return true;
   const [what,i]=pick,K=KS(),n=K.length,q=isArc(K[i])?i:what==='n'&&isArc(K[(i+1)%n])?(i+1)%n:-1;if(q<0)return true;
-  const {hi}=curve(c,q),x=c.filter((_,j)=>j%2===0&&j!==2*hi);return c[2*hi]>=Math.min(...x)&&c[2*hi]<=Math.max(...x);
+  // A curve stays inside the letter. The letter, not the shape: the inner corner of a stem runs out along the roof
+  const l=L(),{hi}=curve(c,q),x=[l.c,...l.x].flatMap((o,k)=>(k-1===sh?c:o).filter((_,j)=>j%2===0&&(k-1!==sh||j!==2*hi)));return c[2*hi]>=Math.min(...x)&&c[2*hi]<=Math.max(...x);
 };
 // Straight lines that are not upright or level
 const slanted=(c,i,K=KS())=>{const k=K[i];if(isArc(k))return false;const x=k==='v'?0:1;return Math.abs(PT(c,i-1)[x]-PT(c,i)[x])>1e-6};
