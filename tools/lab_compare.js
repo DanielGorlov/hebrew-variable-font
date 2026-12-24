@@ -1,7 +1,7 @@
 // Compare two saved lab versions. Usage: node tools/lab_compare.js before.json|start after.json out-prefix
 // Uses the lab's own outline code, so what is compared is exactly what the lab draws.
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
-const src=fs.readFileSync(path.join(__dirname,'../lab/index.html'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'../lab/old/lab-2026-12-24.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error('lab code moved: '+a);return src.slice(i,j)};
 const lib=cut('/* polygon-clipping','</script>');
 const w={};new Function('window','self','globalThis',lib.replace(/^\/\*.*?\*\//,'')).call(w,w,w,w);
