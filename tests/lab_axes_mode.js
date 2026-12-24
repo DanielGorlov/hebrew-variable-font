@@ -34,7 +34,7 @@ async logic(){const c=await b.newContext({viewport:{width:1440,height:900}}),p=a
  await p.keyboard.press('Control+z');await p.keyboard.press('Control+z');await p.keyboard.press('Control+z');assert.deepEqual((await ax()).m,before);
  // a curve grows and disappears by dragging; Delete makes a sharp corner here only
  await drag(6,2,2);a=(await ax()).m;assert(a.m.c[10]-a.m.c[12]>2);await p.keyboard.press('Delete');a=(await ax()).m;assert.deepEqual(a.m.c.slice(10,14),[7,2,7,2]);assert.deepEqual(a.l,before.l);
- await p.click('[data-ar="6,1"]');await p.click('[data-ar="6,1"]');assert.deepEqual((await ax()).m,before);
+ for(let i=0;i<4;i++)await p.click('[data-ar="6,0.5"]');assert.deepEqual((await ax()).m,before);
  // the outer edge: the width follows and the letter starts at 0
  await drag(2,1,0);a=(await ax()).m;assert.equal(a.m.w,12);await p.keyboard.press('Control+z');
  // a new step and a new curve appear in all the masters, and can go away again

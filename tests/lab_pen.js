@@ -39,7 +39,7 @@ await cl(8.5,9);console.log('note:',await p.textContent('#axsel'));await cl(0,8)
 await p.keyboard.press('KeyC');await cl(10,2);a=await S();console.log('round m',a.k.length,a.m.m.c.slice(8,16).join(' '));await others('m',g0);
 await p.keyboard.press('Control+z');
 await p.evaluate(()=>0);await p.keyboard.press('KeyV');await cl(8.4,3);// pick arc? then grow to the full width 3
-for(let i=0;i<1;i++)await p.click('[data-ar="6,1"]');a=await S();console.log('inner 3',a.m.m.c.slice(8,14).join(' '));
+for(let i=0;i<2;i++)await p.click('[data-ar="6,0.5"]');a=await S();console.log('inner 3',a.m.m.c.slice(8,14).join(' '));
 await p.keyboard.press('KeyC');await cl(10,2);a=await S();console.log('shared',a.k.length,a.m.m.c.slice(6,18).join(' '));assert(a.k.length===13);
 // drag it bigger: the other yields
 {const A=await X(10,2),B=await X(8,4);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move(...B,{steps:5});await p.mouse.up();a=await S();console.log('grown',a.m.m.c.slice(6,18).join(' '))}
@@ -57,6 +57,12 @@ await d([7,4],[5,4]);await cl(6,9.5);await p.click('[data-xa=level]');assert(!/×
 c=await d([7,4],[5,4],'Shift');assert.deepEqual(c.slice(10,16),[7,2,5,4,5,15]);await p.keyboard.press('Control+z');
 await p.click('.solo [data-so="0"]');c=await d([7,4],[5,4]);assert.deepEqual(c.slice(10,16),[7,2,5,4,5,15]);c=await d([5,4],[5,5]);assert.deepEqual(c.slice(10,16),[8,2,5,5,5,15]);c=await d([5,5],[6,4]);assert.deepEqual(c.slice(10,16),[8,2,6,4,6,15]);
 c=await d([0,5],[-1,5]);assert.equal((await S()).m.m.w,12);for(let i=0;i<4;i++)await p.keyboard.press('Control+z');await p.click('.solo [data-so="1"]');console.log('points ok')}
+// 8b2 a radius goes by half cubes without Alt: by its curve, by its end, with the round tool, in the field; a line still by whole ones
+{const d=async(F,G)=>{const A=await X(...F),B=await X(...G);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move(...B,{steps:5});await p.mouse.up();return(await S()).m.m.c.slice(10,14)},back=async n=>{while(n--)await p.keyboard.press('Control+z')};
+assert.deepEqual(await d([7.59,2.59],[8.05,2.7]),[9.5,2,7,4.5]);assert.equal(await p.inputValue('[data-xf=r]'),'2.5');await p.fill('[data-xf=r]','1.5');await p.keyboard.press('Enter');assert.deepEqual((await S()).m.m.c.slice(10,14),[8.5,2,7,3.5]);await back(2);
+assert.deepEqual(await d([7,4],[7.1,4.55]),[9,2,7,4.5]);await back(1);
+await p.keyboard.press('KeyC');assert.deepEqual(await d([7.59,2.59],[9.5,3]),[9.5,2,7,4.5]);await p.keyboard.press('KeyV');await back(1);
+await p.keyboard.press('Escape');await d([10,9],[9.4,9]);assert.equal((await S()).m.m.c[6],9);await back(1);assert.deepEqual((await S()).m.m.c.slice(6,14),[10,15,10,2,9,2,7,4]);console.log('half ok')}
 // 8c a curve turns over and back; the others keep their shape
 {const g1=await shapes();await p.keyboard.press('KeyP');await cl(7,5);await cl(9,5);await cl(9,8);await cl(7,8);await p.keyboard.press('KeyC');await cl(9,5);await p.keyboard.press('KeyV');assert(await inkAt('m',8.3,5.7)&&!await inkAt('m',8.8,5.2));
 await p.click('[data-xa=turn]');assert(!await inkAt('m',8.3,5.7)&&await inkAt('m',7.3,6.5));await others('m',g1);const k=(await S()).k;assert(k.some(x=>x[3]==='~'));
