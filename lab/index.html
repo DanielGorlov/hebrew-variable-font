@@ -144,6 +144,16 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
 .toLab{margin-inline-start:auto}
 .bigstage{flex:1;padding:36px 32px 56px}
 .bigstage svg{display:block;width:100%}.bigstage g[data-t]{cursor:pointer}
+/* the letter in motion, under the table of the axes */
+.anim{border-top:1px solid var(--line);margin-top:28px;padding-top:28px}
+.anbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px}
+#anPlay{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:96px;height:32px;padding:0 14px;border-radius:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:500}
+#anPlay svg{width:12px;height:12px}
+.anrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:40px;margin-top:30px}
+.anim #anL{width:auto;height:min(62vh,560px);cursor:pointer}
+.anim #anM{width:190px;justify-self:start}
+.annum{justify-self:end;text-align:start;min-width:150px;font-variant-numeric:tabular-nums}
+.annum b{display:block;font-size:22px;font-weight:700;direction:ltr;text-align:right;margin-bottom:8px}.annum span{display:block;color:var(--mute);font-size:14px;line-height:1.7}
 .fb,.tabs,.addl,#addsec,#skhost{display:none}
 .tools{max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
 @media(hover:hover){.tools{overflow:visible}}
@@ -195,6 +205,7 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
   .big{display:none;position:fixed;inset:0;z-index:20;border:0}.big.open{display:flex}
   .bigstage{order:-1;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(20px + env(safe-area-inset-top)) 14px 20px;min-height:0}
   .bigbar{position:static;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;border:0;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .anim{margin-top:20px;padding-top:20px}.anim .bf{justify-content:center}#anPlay{height:44px;min-width:132px;font-size:14px}.anrow{grid-template-columns:1fr auto;gap:18px 14px;margin-top:20px}.anim #anL{grid-column:1/-1;justify-self:center;height:auto;width:min(76vw,320px);order:-1}.anim #anM{width:120px;justify-self:end}.annum{justify-self:start}
   .bf{justify-content:space-between;flex:none!important}.bf.txt{flex-direction:column;align-items:stretch}.bf.txt input{flex:none}
   .bf>span{font-size:14px}.bf.rng>span{width:112px;flex:none}.bf.rng input{flex:1}.toLab{order:-1;margin:0;justify-content:center;flex:none;background:var(--ink);color:#fff}
   #addsec #adds{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important}
@@ -319,6 +330,12 @@ select{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;
     <button class="toLab" id="toLab">חזרה לעריכה</button>
   </div>
   <div class="bigstage" id="bigStage"></div>
+  <div class="anim" id="anim" hidden>
+    <div class="anbar"><button id="anPlay"></button>
+      <div class="bf"><span>מה זז</span><div class="seg" role="group" aria-label="מה זז באנימציה"><button data-aw="all">הכול</button><button data-aw="t">רק המשקל</button><button data-aw="b">רק האיזון</button></div></div>
+      <div class="bf"><span>מהירות</span><div class="seg" role="group" aria-label="מהירות האנימציה"><button data-as="0.5">איטי</button><button data-as="1">רגיל</button><button data-as="2">מהיר</button></div></div></div>
+    <div class="anrow"><div class="annum"><b id="anN"></b><span id="anT"></span><span id="anB"></span></div><svg id="anL" role="img" aria-label="האות זזה בין הצירים"></svg><svg id="anM" viewBox="0 0 264 160" aria-hidden="true"></svg></div>
+  </div>
 </section>
 <div class="readout" id="readout"></div>
 <script>/* polygon-clipping 0.15.7, MIT, github.com/mfogel/polygon-clipping */
@@ -1598,10 +1615,41 @@ function axGrid(st,W){
   T.forEach((t,i)=>{const cx=FW-(i+0.5)*cw;o+=`<text x="${cx}" y="1.4" font-size="1.5" text-anchor="middle">משקל ${wght(t)}</text>`;
     B.forEach((q,j)=>{const b=nearB(t,q),l=inst(t,b),h=health(l),x=cx-l.w/2,y=j*ch+4,here=Math.abs(t-AX.t)<1e-6&&(t===0||Math.abs(b-AX.b)<.02);
       o+=`<g data-tb="${t},${b}"><rect x="${cx-cw/2+0.6}" y="${y-1.4}" width="${cw-1.2}" height="${ch-1}" rx="0.8" fill="${here?css('--sel-soft'):'transparent'}"/><g transform="translate(${x} ${y})">${ink(l,big.view==='parts')}</g><text x="${cx}" y="${y+17.6}" font-size="1.3" text-anchor="middle" direction="ltr"${h.bad?` style="fill:${css('--corner')};font-weight:700"`:''}>${h.bad||nums(l)}</text></g>`})});
-  st.innerHTML=`<svg class="axgrid" viewBox="0 0 ${FW} ${FH}" role="img" aria-label="טבלה: מימין לשמאל מכבד לקל, מלמעלה למטה האיזון עובר מצד לצד">${o}</svg>`;
+  if(anim.parentNode!==st){st.replaceChildren(document.createElement('div'),anim);anim.hidden=false}
+  st.firstChild.innerHTML=`<svg class="axgrid" viewBox="0 0 ${FW} ${FH}" role="img" aria-label="טבלה: מימין לשמאל מכבד לקל, מלמעלה למטה האיזון עובר מצד לצד">${o}</svg>`;
+  anDraw();anGo();
 }
 // The map is a triangle: up = heavy, and left or right = where the white sits. The light end is one point.
 const MX=132,MY=36,MW=100,MH=116,at2=(t,b)=>[MX+(1-2*b)*t*MW,MY+(1-t)*MH];
+// ---- the letter moving smoothly through the axes, under the table (Danny, 24.12, 04:18) ----
+// It goes through the font's own in-between states, not only the stops on the grid. 'all' goes around the map: heavy, flipped, light and back.
+// 'רק המשקל' keeps the balance that is chosen in the lab, and 'רק האיזון' keeps the weight.
+const anim=$('anim'),AN={on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1,leg:0,p:0,seen:false,last:0,raf:0};
+const anWay=()=>AN.way==='t'?[[1,AX.mid?.5:AX.b],[0,AX.mid?.5:AX.b]]:AN.way==='b'?[[AX.t||1,0],[AX.t||1,1]]:[[1,0],[1,1],[0,1],[0,0]];
+const anLeg=()=>{const W=anWay(),n=W.length;return[W[AN.leg%n],W[(AN.leg+1)%n]]};
+// Every leg starts and ends gently, and rests for a moment
+function anAt(){const [a,b]=anLeg(),e=Math.min(1,AN.p),k=e*e*e*(e*(6*e-15)+10);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
+function anDraw(){
+  const [t,b]=anAt(),l=inst(t,b),W=anWay(),at=([t,b])=>at2(t,b).map(v=>v.toFixed(1)).join(' '),[x,y]=at2(t,b);
+  $('anL').setAttribute('viewBox',`-0.6 -0.6 ${l.w+1.2} ${H+1.2}`);$('anL').innerHTML=ink(l,big.view==='parts');
+  $('anM').innerHTML=`<path d="M${at([1,0])}L${at([1,1])}L${at([0,0])}Z" fill="${css('--chrome')}" stroke="${css('--line')}"/><path d="M${W.map(at).join('L')}Z" fill="none" stroke="${css('--mute')}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="7" fill="${css('--sel')}"/>`;
+  $('anN').textContent=runs(l).map(v=>v.toFixed(1)).join(' | ');$('anT').textContent='משקל '+wght(t);$('anB').textContent='איזון '+Math.round(b*100);
+}
+function anStep(now){
+  if(!AN.on||!AN.seen||!AX.on||!anim.isConnected){AN.raf=0;return}
+  AN.p+=Math.min(50,now-AN.last)*AN.speed/2800;AN.last=now;
+  if(AN.p>=1.12){AN.p=0;AN.leg=(AN.leg+1)%anWay().length;const [a,b]=anLeg();if(a[0]===0&&b[0]===0)AN.leg=(AN.leg+1)%anWay().length} // at the light end the balance does nothing
+  anDraw();AN.raf=requestAnimationFrame(anStep);
+}
+function anGo(){if(!AN.raf&&AN.on&&AN.seen&&AX.on){AN.last=performance.now();AN.raf=requestAnimationFrame(anStep)}}
+function anBar(){
+  $('anPlay').innerHTML=AN.on?'<svg viewBox="0 0 12 12" fill="currentColor"><path d="M1 0h3.5v12H1zM7.5 0H11v12H7.5z"/></svg>עצירה':'<svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 0l10 6-10 6z"/></svg>הפעלה';
+  for(const [q,k] of[['aw','way'],['as','speed']])anim.querySelectorAll(`[data-${q}]`).forEach(b=>{const y=b.dataset[q]===String(AN[k]);b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
+}
+anim.onclick=e=>{
+  const b=e.target.closest('button');if(e.target.closest('#anPlay,#anL'))AN.on=!AN.on;else if(b?.dataset.aw){AN.way=b.dataset.aw;AN.leg=AN.p=0}else if(b?.dataset.as)AN.speed=+b.dataset.as;else return;
+  anBar();anDraw();anGo()};
+anBar();new IntersectionObserver(([e])=>{AN.seen=e.isIntersecting;anGo()}).observe(anim);
 let axCells='',axFor='',axTimer=0;
 function axScan(){
   const key=axText();if(key===axFor)return;clearTimeout(axTimer);
