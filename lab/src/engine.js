@@ -2,7 +2,9 @@
    A letter is a few shapes made of points, and a few locked weights. Everything else fills in from its locked neighbours.
    v is one state of the letter: x0,y0,x1,y1,… and then one rounding for each point (r0,r1,…).
    A rounding above 0 rounds the corner, below 0 it scoops the corner out. T is what all the states of a letter share: how the points are joined. */
-const num=v=>+(+v).toFixed(4),half=v=>Math.sign(v)*Math.round(Math.abs(v)*2)/2,to01=v=>Math.min(1,Math.max(0,v)),sgn=v=>v>1e-6?1:v<-1e-6?-1:0;
+const num=v=>+(+v).toFixed(4),half=v=>Math.sign(v)*Math.round(Math.abs(v)*2)/2,to01=v=>Math.min(1,Math.max(0,v)),
+  /* the weights: 100 to 900 are t from 0 to 1, and 1000 is one more step */
+  TOP=1.125,toT=v=>Math.min(TOP,Math.max(0,v)),WTS=[10,9,8,7,6,5,4,3,2,1],sgn=v=>v>1e-6?1:v<-1e-6?-1:0;
 
 /* shapes → rings → points. A point is [x,y], or [x,y,w,dx,dy] when a quarter circle leads to it: w is the way it turns, dx and dy the way it goes */
 function mkST(w,shapes,white=[]){
@@ -42,7 +44,9 @@ const straight=(T,v,i)=>!T.arc[i]&&square(dirs(T,v,i));
 const radius=(T,v,i)=>T.arc[i]?Math.max(...reach(T,v,i)):Math.abs(R(T,v,i));
 /* the most a corner can take: the lines beside it, without what their other ends already took */
 function roomFor(T,v,i){const n=around(T,v,i),c=cornerOf(T,v,i),C={x:c[0],y:c[1]};if(!T.arc[i])return n?num(Math.max(0,Math.min(span(C,n.p)-Math.abs(n.p.r),span(C,n.s)-Math.abs(n.s.r)))):0;
-  const A=T.p[i],P=T.p[A],N=T.nx[i],at=j=>({x:X(v,j),y:Y(v,j)});return num(Math.max(0,Math.min(span(C,at(P)),span(C,at(N)))))}
+  /* where the outline comes back on itself beside the curve, as under the roof over a shoulder, that side sets no limit */
+  const a=T.arc[i],A=T.p[i],side=(j,e,d)=>{const s=(X(v,e)-X(v,j))*d[0]+(Y(v,e)-Y(v,j))*d[1],l=span(C,{x:X(v,j),y:Y(v,j)});return s<-1e-6||l<1e-6&&!hollow(T,i)?1/0:l};
+  return num(Math.max(0,Math.min(side(T.p[A],A,a.i),side(T.nx[i],i,a.u.map(x=>-x)))))}
 function setR(T,v,i,r){v=v.slice();r=Math.max(0,Math.min(r,roomFor(T,v,i)));const a=T.arc[i];if(!a){v[2*T.N+i]=R(T,v,i)<0?-r:r;return v}
   const c=cornerOf(T,v,i),A=T.p[i];v[2*A]=num(c[0]-r*a.i[0]);v[2*A+1]=num(c[1]-r*a.i[1]);v[2*i]=num(c[0]+r*a.u[0]);v[2*i+1]=num(c[1]+r*a.u[1]);return v}
 /* an arc may not turn inside out */
@@ -60,17 +64,23 @@ const lerp=(p,q,k)=>k<=0?p:k>=1?q:p.map((x,j)=>num(x+k*(q[j]-x)));
 const along=(st,b)=>{if(st.length===1||b<=st[0].b)return st[0].v;let i=0;while(i<st.length-2&&b>st[i+1].b)i++;const p=st[i],q=st[i+1];return b>=q.b?q.v:lerp(p.v,q.v,(b-p.b)/(q.b-p.b))};
 /* half cubes, and a round corner stays round */
 function neat(T,v){const o=v.map(half);for(const k in T.arc){const i=+k,a=T.arc[i],[p,q]=reach(T,v,i);if(Math.abs(p-q)>.02)continue;const c=cornerOf(T,v,i).map(half),r=half(p),A=T.p[i];o[2*A]=c[0]-r*a.i[0];o[2*A+1]=c[1]-r*a.i[1];o[2*i]=c[0]+r*a.u[0];o[2*i+1]=c[1]+r*a.u[1]}return o}
+/* 1000, as long as nobody touched it: the 900 with its white closed (spec, chapter 7). T.end says where that white is: the lines on its two sides, and then a thin
+   slit is left in the middle of it, as wide as slit10 says; or one point of a ring, and then the whole ring closes */
+let slit10=()=>.45;
+function closed(T,v){const[i,j]=T.end,o=v.slice();
+  if(j===undefined){const g=T.rings.find(r=>i>=r.o&&i<r.o+r.n),x=Array.from({length:g.n},(_,k)=>X(v,g.o+k)),c=num((Math.min(...x)+Math.max(...x))/2);for(let k=0;k<g.n;k++)o[2*(g.o+k)]=c;return o}
+  const d=Math.max(0,(X(v,j)-X(v,i)-slit10())/2);for(const[e,q]of[[i,d],[j,-d]])for(const p of riders(T,v,e)[1])if(Math.abs(X(v,p)-X(v,e))<1e-6)o[2*p]=num(X(v,p)+q);return o}
 /* the balances of one weight: its own when it is locked, otherwise worked out from the locked weights beside it */
-function stops(T,L,k){if(L[k])return L[k];const ks=Object.keys(L).map(Number).sort((a,b)=>a-b),lo=ks.filter(x=>x<k).pop(),hi=ks.find(x=>x>k);if(lo===undefined)return L[hi];if(hi===undefined)return L[lo];
+function stops(T,L,k){if(L[k])return L[k];if(k===10&&T.end)return stops(T,L,9).map(s=>({b:s.b,v:closed(T,s.v)}));const ks=Object.keys(L).map(Number).sort((a,b)=>a-b),lo=ks.filter(x=>x<k).pop(),hi=ks.find(x=>x>k);if(lo===undefined)return L[hi];if(hi===undefined)return L[lo];
   const A=L[lo],B=L[hi],f=(k-lo)/(hi-lo),bs=[...new Set([...A,...B].map(s=>s.b))].sort((a,b)=>a-b),mix=b=>lerp(along(A,b),along(B,b),f),e0=mix(0),n0=neat(T,e0),e1=mix(1),n1=neat(T,e1);
   return bs.map(b=>({b,v:b===0?n0:b===1?n1:mix(b).map((x,j)=>num(x+(1-b)*(n0[j]-e0[j])+b*(n1[j]-e1[j])))}))}
-const shape=(T,L,t,b)=>{const x=1+8*t,k=Math.min(9,Math.floor(x+1e-6)),p=along(stops(T,L,k),b);return x-k<1e-5?p:lerp(p,along(stops(T,L,k+1),b),x-k)};
+const shape=(T,L,t,b)=>{const x=1+8*t,k=Math.min(10,Math.floor(x+1e-6)),p=along(stops(T,L,k),b);return x-k<1e-5?p:lerp(p,along(stops(T,L,k+1),b),x-k)};
 
-/* the balances of a weight stand half a cube of stem apart: the one nearest to b, and the same for a weight by its number */
-const snapB=(t,b)=>t<=0?0:to01((8*t+1-half(8*t+1-b*8*t))/(8*t)),ownB=(k,b)=>snapB((k-1)/8,b);
+/* the balances of a weight stand half a cube of stem apart: the one nearest to b, and the same for a weight by its number. 1000 has those of 900 */
+const snapB=(t,b)=>{t=Math.min(1,t);return t<=0?0:to01((8*t+1-half(8*t+1-b*8*t))/(8*t))},ownB=(k,b)=>snapB((k-1)/8,b);
 const onCubes=v=>v.every(x=>Math.abs(2*x-Math.round(2*x))<1e-6);
 /* a weight the way it is kept when it is locked: at balances of its own, on whole and half cubes */
-function kept(T,L,k){if(L[k])return L[k];const st=stops(T,L,k),bs=k<2?st.map(s=>s.b):[...new Set(st.map(s=>ownB(k,s.b)))].sort((p,q)=>p-q);return bs.map(b=>({b,v:neat(T,along(st,b))}))}
+function kept(T,L,k){if(L[k])return L[k];const st=stops(T,L,k);if(k===10&&T.end)return st;const bs=k<2?st.map(s=>s.b):[...new Set(st.map(s=>ownB(k,s.b)))].sort((p,q)=>p-q);return bs.map(b=>({b,v:neat(T,along(st,b))}))}
 
 const areaOf=l=>Math.abs(l.reduce((s,p,i)=>{const q=l[(i+1)%l.length];return s+p.x*q.y-q.x*p.y},0))/2;
 /* one path for each shape, empty for a shape that is not used here */
@@ -85,7 +95,7 @@ function paths(T,v){const out=[];for(const g of T.rings){out[g.s]??='';const l=n
 
 /* change a shape in the weight and balance on the screen. where = {w: all weights, b: only this balance} */
 const lock=(T,L,k)=>{L[k]=kept(T,L,k)};
-function stopAt(T,st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=neat(T,along(st,b));if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
+function stopAt(T,st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const e=along(st,b),v=st.every(s=>onCubes(s.v))?neat(T,e):e;if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
 /* the states a change lands on */
 function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(T,L[j],ownB(j,b)))}}return out}
 /* op gets the points of a state and its weight. Returns whether anything moved */

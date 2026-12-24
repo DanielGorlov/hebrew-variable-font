@@ -11,7 +11,7 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok '
   const drag = async (a, z, sel, mod) => { const A = await at(...a, sel), B = await at(...z, sel); await p.mouse.move(...A); await p.mouse.down(); if (mod) await p.keyboard.down(mod); await p.mouse.move((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); await p.mouse.move(...B); await p.mouse.up(); if (mod) await p.keyboard.up(mod); await p.waitForTimeout(30); };
   const set = (k, v) => p.click(`[data-set=${k}][data-v="${v}"]`), letter = n => p.click(`#letters [data-n="${n}"]`), key = k => p.keyboard.press(k);
   // a picture of every state of the letter, to see what an edit changed
-  const all = n => p.evaluate(n => { const o = {}; for (const x of opts(n)) for (let k = 1; k <= 9; k++) for (const b of [0, .5, 1]) { const f = inkTest(n, val(n, x, (k - 1) / 8, b)); let s = ''; for (let y = .25; y < 15; y += .5) for (let i = -1.75; i < M[n].w + 2; i += .5) s += f(i, y) ? 1 : 0; o[x.i + k + '/' + b] = s; } return o; }, n);
+  const all = n => p.evaluate(n => { const o = {}; for (const x of opts(n)) for (let k = 1; k <= 10; k++) for (const b of [0, .5, 1]) { const f = inkTest(n, val(n, x, (k - 1) / 8, b)); let s = ''; for (let y = .25; y < 15; y += .5) for (let i = -1.75; i < M[n].w + 2; i += .5) s += f(i, y) ? 1 : 0; o[x.i + k + '/' + b] = s; } return o; }, n);
   const diff = (a, z) => Object.keys(a).filter(k => a[k] !== z[k]), area = (a, z, k) => { let n = 0; for (let i = 0; i < a[k].length; i++) n += +z[k][i] - +a[k][i]; return n / 4; };
   const undo = () => key('Control+z'), count = n => p.evaluate(n => [T[n].N, M[n].sh.length, M[n].w], n);
   // makes one change, checks which states it touched and that undo brings everything back
@@ -50,11 +50,10 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok '
   await fold('letter'); let l0 = await wide('ח'), c0 = await count('ח'); await p.click('[data-wide="l,1"]'); let l1 = await wide('ח'), c1 = await count('ח'); ok(c1[2] === c0[2] + 1 && l1.every((x, i) => x === l0[i] + 1), 'a cube of width on the left moves the letter in every weight', [c0, c1, l0, l1]); await undo(); ok((await count('ח'))[2] === c0[2], '   undo');
   await fold('letter'); await p.click('[data-wide="r,1"]'); ok((await count('ח'))[2] === c0[2] + 1 && String(await wide('ח')) === String(l0), 'a cube of width on the right moves nothing'); await undo();
 
-  // ---- the lower guide line, alone and with the letters ----
+  // ---- the lower guide line: it stands on the foot of the shared table, and moves with it (the table itself: lab_table.js) ----
   const others = await p.evaluate(() => Object.keys(DATA)), states = async () => { const o = {}; for (const n of others) o[n] = await all(n); return o; }, moved = (a, z) => others.filter(n => diff(a[n], z[n]).length).join('');
-  const s0 = await states(); await fold('look'); await p.click('[data-low="1"]'); ok(await p.evaluate(() => S.low) === 9 && !moved(s0, await states()), 'the guide line moves alone'); await p.click('[data-low="-1"]');
-  await p.click('[data-set=lowMove][data-v=true]'); await p.click('[data-low="1"]'); const m1 = moved(s0, await states()); ok(m1.includes('מ') && m1.includes('ס') && m1.includes('א') && !m1.includes('ח') && !m1.includes('ד'), 'with the letters: what sits on it moves', m1);
-  await undo(); ok(await p.evaluate(() => S.low) === 8 && !moved(s0, await states()), '   undo brings back the line and all the letters'); await p.evaluate(() => { S.lowMove = false; go(); });
+  const s0 = await states(), lineY = () => p.evaluate(() => { S.guides = true; go(); const y = +document.querySelector('.bd.on path[stroke="var(--low)"]').getAttribute('d').match(/ (\d+)H/)[1]; S.guides = false; go(); return y; }); ok(await lineY() === 8, 'the lower guide line at 700 is row 8'); await fold('table'); await p.click('[data-m="t-foot"] [data-st="-1"]'); const m1 = moved(s0, await states());
+  ok(await lineY() === 9 && m1.includes('מ') && m1.includes('ס') && m1.includes('א') && !m1.includes('ח') && !m1.includes('ד'), '   a lower foot in the table takes it down, with what sits on it', m1); await undo(); ok(await lineY() === 8 && !moved(s0, await states()), '   undo brings back the line and all the letters');
 
   // ---- מ: moving, locks, corners, options, balances. Only 100, 400 and 600 to 900 are locked here ----
   await letter('מ'); await p.evaluate(() => { const f = opt('font'); delete f.L[2]; delete f.L[3]; delete f.L[5]; S.b = 0; S.want = [.75, 0]; go(); }); await set('view', 'one'); await tool('v');

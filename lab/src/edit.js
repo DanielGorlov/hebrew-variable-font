@@ -50,6 +50,7 @@ const ACT={
     reshape((l,m)=>{for(const x of m)x.v=fix(st,erase(st,x.v,s.t,s.i));tidy(l)});S.sel=null;if(S.shp>=M[S.n].sh.length)S.shp=-1;go()},
   level(){const i=S.sel.i,st=T[S.n],k=flat(st,now(),i)?1:0;edit(v=>{v=v.slice();v[2*i+k]=v[2*st.p[i]+k];return v},'')},
   turn(){const i=S.sel.i,st=T[S.n];if(st.arc[i]){reshape(l=>{turnArc(l,i)},{all:1});go();toast('העיגול התהפך בכל המשקלים.')}else edit(v=>{v=v.slice();v[2*st.N+i]=-v[2*st.N+i];return v},'')},
+  table(){const i=S.sel.i,r=kindOf(S.n,i);if(!r)return;stop();onStep();remember('');const o=opt(),st=T[S.n];for(const j of S.allW?Object.keys(o.L).map(Number):[K()])level(st,o.L,j,S.b,Rm(st,'',i),MT[r][j-1],{w:false,b:S.oneB&&j>1});mine(o);save();go()},
   sharp(){const i=S.sel.i,st=T[S.n];edit(v=>setR(st,v,i,0),'')},
   whole(){S.shp=T[S.n].of[S.sel.i];S.sel={t:'s',i:S.shp};S.tool='move';go()},
   dropS(s){if(M[S.n].sh.length<2){toast('זו הצורה היחידה באות. אפשר למחוק את האות כולה, תחת ״האות״.');return}reshape(l=>dropShape(l,s),{all:1});S.sel=null;S.shp=-1;go();toast('הצורה נמחקה מכל המשקלים. אפשר להחזיר עם החץ למעלה.')},
@@ -64,14 +65,6 @@ const ACT={
 const waitWithout=(v,s,w)=>{const st=T[S.n],u=v.slice();for(const i of ofShape(st,s))u[2*i]=u[2*i+1]=0;return w(u)};
 /* a new letter: empty, or with the shape of another one in the font */
 function start(from){const n=S.n;remember('');M[n]=from?{...copy(M[from]),o:[{...copy(opt('font',from)),n:'הפונט'}]}:{w:FAM[n]||8,sh:[],q:[],o:[{i:'font',n:'הפונט',L:{7:[{b:0,v:[]}]}}]};delete M[n].sk;tie(n);S.o='font';S.t=.75;S.b=snapB(.75,keepB(.75));S.view='one';if(!from){S.tool='rect';S.on=true}save(n);go()}
-/* the lower guide line, alone or together with what sits on it, in every weight: level lines of the edge, and a curve that ends level on it, such as the top of a foot */
-function moveLow(d){const a=S.low,b=Math.max(6,Math.min(10,a+d));if(a===b)return;if(!S.lowMove){S.low=b;pushSet('guide');go();return}
-  remember('','*');for(const n in M){const st=T[n],on=(v,i)=>Math.abs(Y(v,i)-a)<1e-6;let c=false;if(!st.N)continue;
-    everyState(M[n],s=>{const v=s.v,go=new Set,vis=edgeOf(n,v,-1);for(const i of vis.e)if(on(v,i)&&flat(st,v,i)&&!slanted(st,v,i))for(const j of riders(st,v,i)[1])go.add(j);
-      for(const k in st.arc){const i=+k,A=st.p[i],q=st.arc[i];if(!isRound(st,v,i))continue;for(const[e,level,way]of[[i,q.u[0],'nx'],[A,q.i[0],'p']])if(level&&on(v,e)&&vis.p.has(e)){go.add(i);go.add(A);for(let j=st[way][e];apart(v,j,e)<1e-6&&!go.has(j);j=st[way][j])go.add(j)}}
-      if(go.size){c=true;s.v=fix(st,mv(v,[...go],1,b-a))}});if(c)save(n)}
-  S.low=b;pushSet('guide');go()}
-
 /* options: the font is one of them, and any weight can be taken from another one */
 const same=(p,q)=>p.length===q.length&&p.every((s,i)=>Math.abs(s.b-q[i].b)<.001&&s.v.every((x,j)=>Math.abs(x-q[i].v[j])<.001));
 const inFont=(o,k)=>same(kept(T[S.n],o.L,k),kept(T[S.n],opt('font').L,k));
@@ -79,7 +72,7 @@ function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(k
 function dup(){const o=opt(),i='u'+Date.now().toString(36),base=o.i==='font'?'מהפונט':o.n;let k=2,name=base+' '+k;while(opts().some(x=>x.n===name))name=base+' '+ ++k;remember('');const l=opts();l.splice(l.indexOf(o)+1,0,{i,n:name,L:copy(o.L)});S.o=i;if(S.view==='one')S.view='opts';save();go()}
 function drop(){const l=opts(),o=opt();if(o.i==='font')return;remember('');l.splice(l.indexOf(o),1);S.o='font';save();go();toast(`${o.n} הוסרה. אפשר להחזיר עם החץ למעלה.`)}
 function toggleLock(o=opt(),k=K()){onStep();remember('');if(o.L[k]){if(Object.keys(o.L).length<2){past.pop();toast('צריך לפחות משקל נעול אחד.');return}delete o.L[k];if(o.fr)delete o.fr[k]}else lock(T[S.n],o.L,k);save();go()}
-function step(m,x){if(!isFinite(x))return;const key=()=>S.n+S.o+K()+m.id;
+function step(m,x){if(!isFinite(x))return;if(m.r){setShared(m.r,x);return}const key=()=>S.n+S.o+K()+m.id;
   if(m.even){stop();onStep();const o=opt(),L=copy(o.L);if(!level(T[S.n],L,K(),S.b,m,x,where()))return;remember(key());o.L=L;mine(o);save();go();return}
   const v=base(),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},key())}
 /* one step up or down. A measure that stands between two steps goes to the nearest one */
@@ -90,5 +83,5 @@ async function addSketch(file){if(!assets){toast('כדי להעלות תמונה
   try{const im=await createImageBitmap(file),k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);say('מעלה…');const n=S.n,r=await assets.upload(await new Promise(f=>c.toBlob(f,'image/jpeg',.86)));if(S.n!==n)return;setSk({img:r.id,a:num(c.width/c.height),x:0,y:0,s:1});if(!S.sk)S.sk=1;go()}
   catch(e){toast('התמונה לא עלתה. '+(e?.code==='unsupported_type'?e.message:'אפשר לנסות שוב, או תמונה אחרת.'))}}
 /* all the letters as text, to keep or to bring back */
-const allText=()=>JSON.stringify({hebrewFontLab:3,at:new Date().toISOString(),letters:M});
-function loadText(t){let o;try{o=JSON.parse(t)}catch{return'הטקסט הזה לא נקרא. צריך להדביק את כל מה שהועתק.'}const L=o?.letters;if(!L)return'אין כאן אותיות של המעבדה.';const ok=Object.keys(L).filter(n=>ABC.includes(n)&&n.length===1&&sound(L[n]));if(!ok.length)return'אין כאן אותיות של המעבדה.';remember('','*');for(const n of ok){M[n]=sound(L[n]);tie(n);save(n)}S.sel=null;S.shp=-1;S.o='font';go();return''}
+const allText=()=>JSON.stringify({hebrewFontLab:3,at:new Date().toISOString(),letters:M,measures:MT});
+function loadText(t){let o;try{o=JSON.parse(t)}catch{return'הטקסט הזה לא נקרא. צריך להדביק את כל מה שהועתק.'}const L=o?.letters;if(!L)return'אין כאן אותיות של המעבדה.';const ok=Object.keys(L).filter(n=>ABC.includes(n)&&n.length===1&&sound(L[n]));if(!ok.length)return'אין כאן אותיות של המעבדה.';remember('','*');for(const n of ok){M[n]=sound(L[n]);tie(n);save(n)}if(o.measures){putTable({v:o.measures});pushSet('measures')}S.sel=null;S.shp=-1;S.o='font';go();return''}

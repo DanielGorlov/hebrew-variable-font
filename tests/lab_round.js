@@ -28,6 +28,8 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok '
   const A = await at(...c), B = await at(c[0] + .35, c[1] + .35); await p.mouse.move(...A); await p.mouse.down(); await p.mouse.move((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); await p.mouse.move(...B); await p.mouse.up(); r = await read('r7'); ok(r.now < 2.875 && r.now * 2 % 1 === 0 && r.all.every(x => x === r.now), 'dragging the corner lands on half cubes, in every balance', r);
   // stems are different in every balance, so they still move together
   await begin(); await press('l', 1); r = await read('l'); ok(String(r.all) === '4,3.5,3,2.5,2', 'the left stem still moves by a cube in every balance', r);
+  // the shoulder, where the outline comes back on itself under the roof
+  await begin(); await press('r15', -1); r = await read('r15'); ok(r.all.every(x => x === 2.5), 'the shoulder of מ goes down by one step', r); await press('r15', 1); await press('r15', 1); r = await read('r15'); ok(r.all.every(x => x === 3.5), '   and up', r); await type('r15', 0); await type('r15', 3); r = await read('r15'); ok(r.all.every(x => x === 3), '   and back from a sharp one', r);
   // the upper inner corner may not cut a thin stem off the roof
   await begin(); await type('r11', 2); r = await read('r11'); ok(String(r.all) === '2,2,2,2.5,3', 'the upper corner stays round enough to hold a thin stem', r);
   await begin(true, .25, 1); await type('r11', 2); r = await read('r11'); ok(r.all[4] === 2, '   but only this balance can be set to anything', r);

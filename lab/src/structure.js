@@ -1,12 +1,14 @@
 /* ---- the points themselves: adding and removing them. All the options and weights of a letter share the same points in the same order,
    so what is new in one state waits in the others with no size, and nothing there looks different ----
-   L is a letter: {w, sh, q, o, ms, ix}. sh: shapes, q: which of them are white, o: the options, ms and ix: which measures it has and where their points went. */
-const bare=l=>mkST(l.w,l.sh,l.q);
+   L is a letter: {w, sh, q, o, ms, ix, kd, e10}. sh: shapes, q: which of them are white, o: the options, ms and ix: which measures it has and where their points went,
+   kd: which row of the shared table a corner belongs to, e10: the white that closes at 1000. */
+const bare=l=>{const T=mkST(l.w,l.sh,l.q);if(l.e10)T.end=l.e10;return T};
 const everyState=(l,f)=>{for(const o of l.o)for(const k in o.L)for(const s of o.L[k])f(s,o,+k)};
 /* plan = {sh, q, from, at}: the new shapes, for every new point the old one it came from (or -1), and at(v, mine) → [x,y,r] of every new point */
 function rebuild(l,plan,mine=new Set){
   everyState(l,s=>{const p=plan.at(s.v,mine.has(s));s.v=[...p.flatMap(q=>[num(q[0]),num(q[1])]),...p.map(q=>num(q[2]||0))]});
-  l.sh=plan.sh;l.q=plan.q||l.q;if(l.ix)l.ix=l.ix.map(i=>i<0?-1:plan.from.indexOf(i));return bare(l)}
+  l.sh=plan.sh;l.q=plan.q||l.q;const to=i=>i<0?-1:plan.from.indexOf(i);if(l.ix)l.ix=l.ix.map(to);
+  if(l.kd)l.kd=l.kd.map(([r,...p])=>[r,...p.map(to)]).filter(q=>!q.includes(-1));if(l.e10){l.e10=l.e10.map(to);if(l.e10.includes(-1))delete l.e10}return bare(l)}
 const keep=(T,v,i)=>[X(v,i),Y(v,i),R(T,v,i)],bend=(T,i)=>{const a=T.arc[i];return a?[0,0,a.w,a.h?a.i[0]:a.u[0],a.h?a.u[1]:a.i[1]]:[0,0]};
 /* replaces ring g by a list of [old point or -1, how it is joined] */
 function withRing(l,T,g,list){const sh=l.sh.map(rs=>rs.slice()),from=[];let r=0;for(const x of T.rings){const k=T.rings.filter(y=>y.s===x.s).indexOf(x);if(x===g){sh[g.s][k]=list.map(e=>e[1]);from.push(...list.map(e=>e[0]))}else for(let j=0;j<x.n;j++)from.push(x.o+j)}return{sh,from}}
