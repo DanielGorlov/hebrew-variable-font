@@ -44,7 +44,7 @@ async logic(){const c=await b.newContext({viewport:{width:1440,height:900}}),p=a
  await (async()=>{const g=await p.$eval('#canvas [data-n="1"]',e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}});await p.mouse.click(g.x,g.y)})();
  await p.click('[data-xa=round]');x=await ax();assert.equal(x.k.length,13);await p.click('[data-xa=drop]');x=await ax();assert.deepEqual(x.k,s0.ax.k);assert.deepEqual(x.m,before);
  // ---- placing masters ----
- const pos=async(t,q)=>p.evaluate(([t,q])=>{const m=document.getElementById('axmap').getScreenCTM(),x=132+(1-2*q)*t*100,y=36+(1-t)*116;return[x*m.a+m.e,y*m.d+m.f]},[t,q]);
+ const pos=async(t,q)=>p.evaluate(([t,q])=>{const e=document.getElementById('axmap');e.scrollIntoView({block:'center'});const m=e.getScreenCTM(),x=132+(1-2*q)*t*100,y=36+(1-t)*116;return[x*m.a+m.e,y*m.d+m.f]},[t,q]);
  const md=async(A,B)=>{const [x,y]=await pos(...A),[X,Y]=await pos(...B);await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move((x+X)/2,(y+Y)/2);await p.mouse.move(X,Y);await p.mouse.up()};
  // looking around never moves a master
  await md([.75,0],[.5,0]);assert.deepEqual((await ax()).m,before);

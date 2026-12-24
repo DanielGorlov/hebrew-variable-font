@@ -40,6 +40,16 @@ await p.keyboard.press('KeyC');await cl(10,2);a=await S();console.log('shared',a
 while(JSON.stringify((await S()).m)!==JSON.stringify(s0.m))await p.keyboard.press('Control+z');
 // 8 delete: notch, then delete its inner edge -> back
 await p.keyboard.press('KeyP');await cl(0,8);await cl(3,8);await cl(3,11);await cl(0,11);await p.keyboard.press('KeyV');await cl(3,9.5);await p.keyboard.press('Delete');a=await S();assert.deepEqual(a.k,s0.k);const g=await shapes();console.log('delete edge ok',g.m===g0.m);
+// 8b a point moves: alone by default, with straight lines by the switch or with Shift
+{await p.keyboard.press('Escape');const d=async(F,G,key)=>{const A=await X(...F),B=await X(...G);if(key)await p.keyboard.down(key);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move(...B,{steps:5});await p.mouse.up();if(key)await p.keyboard.up(key);return(await S()).m.m.c};
+const c0=(await S()).m.m.c;let c=await d([7,4],[5,6]);assert.deepEqual(c,c0.map((v,i)=>i===12?5:i===13?6:v));assert(/אלכסוני/.test(await p.textContent('#axw')));await p.screenshot({path:'/tmp/solo.png'});
+c=await d([7,15],[5,15]);assert.deepEqual(c.slice(12,16),[5,6,5,15]);assert(!/אלכסוני/.test(await p.textContent('#axw')));
+c=await d([10,2],[9.6,4.2]);await p.keyboard.press('Control+z');await p.keyboard.press('Control+z');await p.keyboard.press('Control+z');assert.deepEqual((await S()).m.m.c,c0);
+// a slanted line can be made straight again
+await d([7,4],[5,4]);await cl(6,9.5);await p.click('[data-xa=level]');assert(!/אלכסוני/.test(await p.textContent('#axw')));await p.keyboard.press('Control+z');await p.keyboard.press('Control+z');assert.deepEqual((await S()).m.m.c,c0);await p.keyboard.press('Escape');
+c=await d([7,4],[5,4],'Shift');assert.deepEqual(c.slice(10,16),[7,2,5,4,5,15]);await p.keyboard.press('Control+z');
+await p.click('.solo [data-so="0"]');c=await d([7,4],[5,4]);assert.deepEqual(c.slice(10,16),[7,2,5,4,5,15]);c=await d([5,4],[5,5]);assert.deepEqual(c.slice(10,16),[8,2,5,5,5,15]);c=await d([5,5],[6,4]);assert.deepEqual(c.slice(10,16),[8,2,6,4,6,15]);
+c=await d([0,5],[-1,5]);assert.equal((await S()).m.m.w,12);for(let i=0;i<4;i++)await p.keyboard.press('Control+z');await p.click('.solo [data-so="1"]');console.log('points ok')}
 // 9 blank state
 await p.evaluate(()=>{const a=document.getElementById('axT');a.value=500;a.oninput({target:a})});console.log('live:',await p.textContent('#axsel'));await p.click('#mAdd');assert.equal(Object.keys((await S()).m).length,6);
 // a slanted line left by an earlier version is put right when it loads

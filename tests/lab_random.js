@@ -1,8 +1,8 @@
 // Random edits of every kind on random masters: nothing may throw, all masters keep the same points,
 // lines stay straight and take turns, and undo returns to the start.
 const { chromium } = require('playwright');
-// Usage: node tests/lab_random.js <seed>
-const seed = +process.argv[2] || 11;
+// Usage: node tests/lab_random.js <seed> [solo]   solo: points move alone, so slanted lines are allowed
+const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -12,6 +12,7 @@ const seed = +process.argv[2] || 11;
   await p.goto('file://'+require('path').resolve(__dirname,'../lab/index.html'));
   await p.click('[data-md=axes]');
   await p.waitForTimeout(300);
+  await p.click(`.solo [data-so="${solo ? 1 : 0}"]`);
   const S = () => p.evaluate(() => JSON.parse(localStorage.getItem('hebfont-lab-v1')).ax);
   const s0 = await S(), log = {}, T = Date.now();
   let r = seed;
@@ -65,7 +66,7 @@ const seed = +process.argv[2] || 11;
       if (l.c.length !== 2 * n || !l.c.every(Number.isFinite) || Math.min(...xs) !== 0 || Math.min(...ys) < 0 || Math.max(...ys) > 15) er.push(`bad ${k} after ${o} ${i} ${l.c.join(",")} | ${a.k.join(" ")}`);
       a.k.forEach((t, j) => {
         const h = (j + n - 1) % n, ax = t === 'v' ? 0 : 1;
-        if (t.length === 1 && Math.abs(l.c[2 * j + ax] - l.c[2 * h + ax]) > 1e-6) er.push(`slanted ${k} ${j} after ${o} ${i} ${a.k.join(' ')}`);
+        if (!solo && t.length === 1 && Math.abs(l.c[2 * j + ax] - l.c[2 * h + ax]) > 1e-6) er.push(`slanted ${k} ${j} after ${o} ${i} ${a.k.join(' ')}`);
       });
     }
     a.k.forEach((t, j) => {
