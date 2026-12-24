@@ -110,7 +110,7 @@ textarea.show{display:block}
 .app.ax .g.live{border-inline-start:1px solid var(--line);border-radius:0 8px 8px 0;margin-inline-start:6px;padding-inline-start:12px}
 .app.ax #adds,.app.ax .panel>#insp,.app.ax .panel>#laysec{display:none!important}
 .axed{display:none}.app.ax .axed{display:block}.axt,.axtp,.here{display:none!important}.axh[hidden]{display:none!important}.solo{margin-bottom:12px}.app.ax.livev .solo{display:none}.app.ax .axt{display:block!important}.app.ax.livev .axt{opacity:.4;pointer-events:none}#canvas.pen,#canvas.pen *,#canvas.rect,#canvas.rect *{cursor:crosshair!important}#canvas.ed [data-b]{cursor:move}#canvas.round [data-g].a,#canvas.round [data-n],#canvas.round [data-z]{cursor:nwse-resize!important}
-.axh{margin-top:14px!important}.arow{display:flex;align-items:center;gap:8px;margin-bottom:6px;border-radius:6px}.arow>span{flex:1;font-size:13px;cursor:pointer}.arow.on>span{color:var(--sel);font-weight:700}.arow>i{font-style:normal;font-size:12px;color:var(--mute)}#axshapes .arow{min-height:26px}@media(pointer:coarse){#axshapes .arow{min-height:44px}}
+.axh{margin-top:14px!important}.arow{display:flex;align-items:center;gap:8px;margin-bottom:6px;border-radius:6px}.arow>span{flex:1;font-size:13px;cursor:pointer}.arow.on>span{color:var(--sel);font-weight:700}.arow>i{font-style:normal;font-size:12px;color:var(--mute)}#axshapes .arow{min-height:26px}#axshapes .wide{margin-top:8px}@media(pointer:coarse){#axshapes .arow{min-height:44px}}
 .arow .stepper input{width:44px}.axsel p{margin:0}.axacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.axacts button{background:var(--chrome);padding:6px 10px;font-size:12px}.axacts button:hover{background:var(--line)}
 #canvas [data-g]{fill:transparent;stroke:transparent;stroke-width:14;vector-effect:non-scaling-stroke;pointer-events:stroke}#canvas.calm *{cursor:pointer}#canvas.ed [data-g].v{cursor:ew-resize}#canvas.ed [data-g].h{cursor:ns-resize}#canvas.ed [data-g].a{cursor:nwse-resize}
 #canvas [data-n]{fill:transparent}#canvas.ed [data-n]{cursor:move}@media(hover:hover){#canvas.ed [data-g]:hover{stroke:rgba(31,111,235,.35);stroke-width:6}}@media(pointer:coarse){#canvas [data-g]{stroke-width:30}.axacts button{min-height:44px;font-size:14px;padding:0 14px}}
@@ -606,15 +606,16 @@ function ringOf(c,K=KS()){
 const segD=(c,i,K=KS())=>{const a=PT(c,i-1),b=PT(c,i),k=K[i];if(!isArc(k))return`M${a}L${b}`;const g=curve(c,i,K);return`M${a}A${g.rx} ${g.ry} 0 0 ${sweep([g.cx,g.cy],a,b)} ${b}`};
 // The coloured parts are only an illustration, worked out from the outline: down to the underside of the roof, and the rest
 function outlineC(l){
-  const ring=(c,k)=>[ringOf(c,k)],xs=S.ax.x.map((s,i)=>({q:s.q,c:l.x[i],k:s.k})).filter(s=>area(s.c,s.k)>1e-6),get=q=>xs.filter(s=>s.q===q).map(s=>ring(s.c,s.k)),cuts=get('cut');
-  let m=pc.union(ring(l.c,S.ax.k),...get('ink')),raw='';
-  if(cuts.length){
-    m=pc.difference(m,...cuts);
+  const ring=(c,k)=>[ringOf(c,k)],xs=[{q:'ink',c:l.c,k:S.ax.k},...S.ax.x.map((s,i)=>({q:s.q,c:l.x[i],k:s.k}))].filter(s=>area(s.c,s.k)>1e-6),get=q=>xs.filter(s=>s.q===q).map(s=>ring(s.c,s.k)),inks=get('ink'),cuts=get('cut');
+  let m=inks.length?pc.union(...inks):[],raw='';
+  if(inks.length&&xs.length>1){
+    if(cuts.length)m=pc.difference(m,...cuts);
     // The same shapes as a font holds them: ink runs one way, white the other, and what is left over is black. Used to find white that would not show
     const way=(r,d)=>{const a=r.reduce((s,p,i)=>{const q=r[(i+1)%r.length];return s+p[0]*q[1]-q[0]*p[1]},0);return'M'+(a*d<0?r.slice().reverse():r).map(q=>q.join(' ')).join('L')+'Z'};
-    raw=[ring(l.c,S.ax.k),...get('ink')].map(([r])=>way(r,1)).join('')+cuts.map(([r])=>way(r,-1)).join('');
+    raw=inks.map(([r])=>way(r,1)).join('')+cuts.map(([r])=>way(r,-1)).join('');
   }
-  const ys=l.c.filter((v,i)=>i%2&&v>0.01),y=Math.min(...ys),band=(a,b)=>[[[-50,a],[90,a],[90,b],[-50,b]]];
+  if(!m.length)return{all:'',m,raw:'',tips:'',roles:['roof','stem'],parts:['','']};
+  const ys=xs.filter(s=>s.q==='ink').flatMap(s=>s.c).filter((v,i)=>i%2&&v>0.01),y=Math.min(...ys),band=(a,b)=>[[[-50,a],[90,a],[90,b],[-50,b]]];
   return{all:toD(m),m,raw,tips:tips(m),roles:['roof','stem'],parts:[toD(pc.intersection(m,band(-50,y))),toD(pc.intersection(m,band(y,90)))]};
 }
 function outline(l){
@@ -650,7 +651,7 @@ function ink(l,colored,attrs){
 const thumb=(l,h=H)=>`<svg viewBox="-0.5 -0.5 ${l.w+1} ${h+1}" xmlns="http://www.w3.org/2000/svg">${ink(l,false)}</svg>`;
 // Main canvas: one fixed frame so a cube is the same size in every letter
 function drawCanvas(){
-  if(S.ax.x[sh]===undefined&&(sh>=0||pick?.[0]==='s')){sh=-1;pick=null}
+  if(sh>=0&&!S.ax.x[sh]){sh=-1;pick=null}
   const l=L(),src=skSrc(l),k=skFit(l),skW=H*k.s*k.a,side=skMode==='side'&&src;
   // The frame is sized for the widest letter and the widest sketch, so a cube never changes size between letters
   const both=skMode==='side',skMax=both?Math.max(0,...S.letters.filter(skSrc).map(x=>{const f=skFit(x);return H*f.s*f.a})):0,wMax=Math.max(11,...S.letters.map(x=>x.w));
@@ -1042,7 +1043,7 @@ for(const [id,f] of[['mT',(v,m)=>[(v-300)/600,m.b]],['mB',(v,m)=>[m.t,v/100]]])$
   commit();if(!place(AX.at,...f(+e.target.value,m)))past.pop();draw()};
 $('axReset').onclick=()=>{if(live())return;commit();
   // A draft fits only while the points are the original ones; otherwise all the masters go back together
-  if(!DRAFT[AX.at])return;if(String(S.ax.k)===String(K0)){const m=S.ax.m[AX.at],d={...clone(DRAFT[AX.at]),t:m.t,b:m.b};d.x=m.x.map((c,i)=>waitAt(d,c,S.ax.x[i].q));S.ax.m[AX.at]=d}else allDraft();pick=null;draw()};
+  if(!DRAFT[AX.at])return;if(String(S.ax.k)===String(K0)){const m=S.ax.m[AX.at],d={...clone(DRAFT[AX.at]),t:m.t,b:m.b};d.x=S.ax.x.map(s=>s.k.flatMap(()=>[0,0]));d.x=m.x.map((c,i)=>waitAt(d,c,S.ax.x[i].q));S.ax.m[AX.at]=d}else allDraft();pick=null;draw()};
 const allDraft=()=>{S.ax.k=K0.slice();S.ax.x=[];S.ax.m=clone(DRAFT);sh=-1};
 $('axResetAll').onclick=()=>{commit();allDraft();pick=null;draw()};
 // ---- editing the outline ----
@@ -1103,7 +1104,7 @@ function nudged(c0,[what,i],dx,dy,to,alone){
 }
 // After an edit the letter starts at 0 again and its width follows the ink
 function settle(l){
-  const ink=[l.c,...l.x.filter((c,i)=>S.ax.x[i].q==='ink'&&area(c,S.ax.x[i].k)>1e-6)],xs=ink.flatMap(c=>c.filter((_,i)=>i%2===0)),x=Math.min(...xs),mv=c=>c.map((v,i)=>i%2?v:num(v-x));
+  const ink=[l.c,...l.x].filter((c,i)=>(!i||S.ax.x[i-1].q==='ink')&&shown(l,i-1));if(!ink.length)return;const xs=ink.flatMap(c=>c.filter((_,i)=>i%2===0)),x=Math.min(...xs),mv=c=>c.map((v,i)=>i%2?v:num(v-x));
   if(x){l.c=mv(l.c);l.x=l.x.map(mv)}l.w=num(Math.max(...xs)-x)||l.w;
 }
 // Inside the height; and a curve that is being changed never reaches past the sides of the letter (it may still run on inside the ink)
@@ -1185,32 +1186,73 @@ function level(i){
 }
 // ---- more shapes in the letter ----
 const box=c=>{const x=c.filter((_,i)=>i%2===0),y=c.filter((_,i)=>i%2);return[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]};
-const shown=(l,i)=>area(l.x[i],S.ax.x[i].k)>1e-6;
+const shown=(l,i)=>(i<0?area(l.c,S.ax.k):area(l.x[i],S.ax.x[i].k))>1e-6;
 const inInk=(m,x,y)=>{let a=false;for(const pg of m)for(const r of pg)for(let i=1;i<r.length;i++){const p=r[i-1],q=r[i];if((p[1]>y)!==(q[1]>y)&&x<p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]))a=!a}return a};
-// Where a shape waits, with size 0, in a master that does not use it: the cube corner nearest to its middle that touches the ink there
-function waitAt(l,c,q){
-  const [x0,y0,x1,y1]=box(c),X=(x0+x1)/2,Y=(y0+y1)/2,m=outline({...l,x:S.ax.x.map(s=>s.k.flatMap(()=>[0,0]))}).m;let best=[0,0],far=Infinity;
+// Where a shape waits, with size 0, in a master that does not use it: the cube corner nearest to its middle
+// that touches the ink of the other shapes there. i = its own number, if it is in the letter already.
+function waitAt(l,c,q,i=null){
+  const [x0,y0,x1,y1]=box(c),X=(x0+x1)/2,Y=(y0+y1)/2,none=k=>k.flatMap(()=>[0,0]),m=outline({...l,c:i===-1?none(S.ax.k):l.c,x:S.ax.x.map((s,j)=>j===i?none(s.k):l.x[j])}).m;let best=[Math.round(X),Math.round(Y)],far=Infinity;
   for(let x=0;x<=l.w;x++)for(let y=0;y<=H;y++){const d=Math.hypot(x-X,y-Y);if(d>=far)continue;
     const t=[[1,1],[1,-1],[-1,1],[-1,-1]].filter(([a,b])=>inInk(m,x+a*0.01,y+b*0.013)).length;if(q==='cut'?t===4:t){best=[x,y];far=d}}
   return c.map((_,i)=>best[i%2]);
 }
+// A new shape shows in this master only, or in all of them (the switch in the panel)
+let wide=false;try{wide=localStorage.getItem(KEY+'-wide')==='1'}catch(e){}
+const setWide=v=>{wide=v;try{localStorage.setItem(KEY+'-wide',v?'1':'0')}catch(e){}};
+const EMPTY=['v','h','v','h'],ms=()=>Object.values(S.ax.m),gone=()=>ms().every(m=>!shown(m,-1));
 // A new shape from its corners, sides taking turns. Drawn inside the ink it is white, otherwise ink; the panel turns it over.
 function newShape(p){
   const k=p.map((q,i)=>dirOf(p.at(i-1),q)),c=p.flat(),l=L();
   if(live()||p.length<4||S.ax.x.length>=XMAX||k.some((t,i)=>t===k.at(i-1))||area(c,k)<0.2)return false;
-  const out=pc.difference([ringOf(c,k)],outline(l).m),q=out.length?'ink':'cut';commit();
-  const wait=new Map(Object.values(S.ax.m).map(m=>[m,m===l?c:waitAt(m,c,q)]));
-  S.ax.x.push({q,k});for(const [m,v] of wait)m.x.push(v);
-  sh=S.ax.x.length-1;pick=['s',0];tool='move';editing=true;settle(l);setTab('part');return true;
+  const had=outline(l).m,q=had.length&&!pc.difference([ringOf(c,k)],had).length?'cut':'ink';commit();
+  const at=new Map(ms().map(m=>[m,m===l||wide?c.slice():waitAt(m,c,q)]));
+  // In a letter with nothing left the new ink becomes the first shape
+  if(q==='ink'&&gone()){S.ax.k=k;for(const [m,v] of at)m.c=v;sh=-1}
+  else{S.ax.x.push({q,k});for(const [m,v] of at)m.x.push(v);sh=S.ax.x.length-1}
+  pick=['s',0];tool='move';editing=true;ms().forEach(settle);setTab('part');return true;
 }
-function dropShape(){if(!S.ax.x[sh]||live())return;commit();S.ax.x.splice(sh,1);for(const m of Object.values(S.ax.m)){m.x.splice(sh,1);settle(m)}sh=-1;pick=null;draw()}
-function flipShape(){commit();const s=S.ax.x[sh];s.q=s.q==='ink'?'cut':'ink';Object.values(S.ax.m).forEach(settle);draw()}
+// Any shape can go, the first one too: then the next ink shape takes its place
+function dropShape(){
+  if(live())return;commit();const i=S.ax.x[sh]?sh:S.ax.x.findIndex(s=>s.q==='ink');
+  if(!S.ax.x[sh]){if(i>=0){S.ax.k=S.ax.x[i].k;ms().forEach(m=>{m.c=m.x[i]})}else{S.ax.k=EMPTY.slice();ms().forEach(m=>{m.c=Array(8).fill(0)});setWide(true)}}
+  if(i>=0){S.ax.x.splice(i,1);ms().forEach(m=>m.x.splice(i,1))}
+  ms().forEach(settle);sh=-1;pick=null;draw();
+}
+function flipShape(){if(!S.ax.x[sh])return;commit();const s=S.ax.x[sh];s.q=s.q==='ink'?'cut':'ink';ms().forEach(settle);draw()}
 // Takes the shape out of this master only, or brings it in as it is in the nearest master that shows it
 function showShape(on){
-  const l=L(),i=sh;if(live()||!S.ax.x[i])return;let c;
-  if(on){const o=Object.values(S.ax.m).filter(m=>m!==l&&shown(m,i)).sort((a,b)=>Math.hypot(a.t-l.t,a.b-l.b)-Math.hypot(b.t-l.t,b.b-l.b))[0];if(!o)return;c=o.x[i].slice()}
-  else c=waitAt(l,l.x[i],S.ax.x[i].q);
-  commit();l.x[i]=c;settle(l);pick=['s',0];editing=true;draw();
+  const l=L(),i=S.ax.x[sh]?sh:-1;if(live())return;let c;
+  if(on){const o=ms().filter(m=>m!==l&&shown(m,i)).sort((a,b)=>Math.hypot(a.t-l.t,a.b-l.b)-Math.hypot(b.t-l.t,b.b-l.b))[0];if(!o)return;c=CO(o).slice()}
+  else c=waitAt(l,CO(l),S.ax.x[i]?.q||'ink',i);
+  commit();setCO(l,c);settle(l);pick=['s',0];editing=true;draw();
+}
+// ח as Danny builds it, a roof and two stems, read from the first shape, the outline he drew. Other shapes stay as they are. Only when the three together are exactly his letter
+// in every master: the roof is 2 high, and every curve under it starts from one of the three upright lines.
+const RY=2;
+let partsFor='',partsAre=null;
+function threeParts(){const t=axText();if(t!==partsFor){partsFor=t;partsAre=findParts()}return partsAre}
+function findParts(){
+  if(S.ax.x.length+2>XMAX)return null;const out={};
+  for(const [id,l] of Object.entries(S.ax.m)){
+    if(!shown(l,-1))return null;let m;try{m=pc.union([ringOf(l.c,S.ax.k)])}catch(e){return null}
+    const xs=[];m.forEach(g=>g.forEach(r=>r.slice(1).forEach((q,i)=>{const p=r[i],y=H-0.01;if((p[1]<y)!==(q[1]<y))xs.push(num(p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1])))})));
+    xs.sort((a,b)=>a-b);if(xs.length!==4||xs[0]!==0)return null;const [,a,b,w]=xs;
+    // The size of the curve that starts at an upright line and runs up to the roof
+    const at=x=>{for(let i=0;i<S.ax.k.length;i++){if(!isArc(S.ax.k[i]))continue;const g=curve(l.c,i,S.ax.k);if(!(g.rx&&g.ry))continue;
+      const e=[PT(l.c,i-1),PT(l.c,i)];for(const [v,h] of[e,[e[1],e[0]]])if(v[0]===x&&h[1]===RY&&h[0]>x&&v[1]>RY&&g.cx===h[0]&&g.cy===v[1])return[g.rx,g.ry]}return[0,0]};
+    const [sx,sy]=at(0),[ix,iy]=at(a),[rx,ry]=at(b);
+    const c=[[0,0,w,0,w,RY,0,RY],[num(b+rx),RY,w,RY,w,H,b,H,b,num(RY+ry)],[num(a+ix),RY,a,num(RY+iy),a,H,0,H,0,num(RY+sy),sx,RY]];
+    if(sx>a+ix)return null;const u=pc.union(...c.map((c,i)=>[ringOf(c,PARTK[i])])),d=pc.xor(m,u);
+    if(d.reduce((s,g)=>s+Math.abs(g[0].reduce((t,p,i)=>{const q=g[0][(i+1)%g[0].length];return t+p[0]*q[1]-q[0]*p[1]},0))/2,0)>0.02)return null;
+    out[id]=c;
+  }
+  return out;
+}
+const PARTK=[['v','h','v','h'],['V++','h','v','h','v'],['h','H++','v','h','v','V++']];
+function toParts(){
+  const o=threeParts();if(!o||live())return;commit();
+  S.ax.k=PARTK[0].slice();S.ax.x=[...PARTK.slice(1).map(k=>({q:'ink',k:k.slice()})),...S.ax.x];for(const id in o){const m=S.ax.m[id],[c,...x]=clone(o[id]);m.c=c;m.x=[...x,...m.x];settle(m)}
+  setWide(true);sh=-1;pick=null;editing=true;tool='move';draw();
 }
 // The rectangle tool: from corner to corner
 let boxSee=null;
@@ -1236,7 +1278,7 @@ function onLine(q,far,s,c=CO(L()),K=KS()){
 // Where the pen would start: on the nearest line of any shape, or on a free corner of a cube
 function penStart(q,far,s){
   const l=L();let best=null;
-  for(let i=-1;i<l.x.length;i++){if(i>=0&&!shown(l,i))continue;const o=i<0?onLine(q,far,s,l.c,S.ax.k):onLine(q,far,s,l.x[i],S.ax.x[i].k);if(o&&(!best||o.d<best.d||o.d===best.d&&i===sh))best={...o,i}}
+  for(let i=-1;i<l.x.length;i++){if(!shown(l,i))continue;const o=i<0?onLine(q,far,s,l.c,S.ax.k):onLine(q,far,s,l.x[i],S.ax.x[i].k);if(o&&(!best||o.d<best.d||o.d===best.d&&i===sh))best={...o,i}}
   return best||{p:[snap(q[0],s),Math.min(H,Math.max(0,snap(q[1],s)))],free:true};
 }
 const linesAt=p=>{const c=CO(L());return KS().map((k,i)=>i).filter(i=>{const k=KS()[i];if(isArc(k)||slanted(c,i))return false;const a=PT(c,i-1),b=PT(c,i),o=k==='v'?0:1;return a[o]===p[o]&&p[1-o]>=Math.min(a[1-o],b[1-o])&&p[1-o]<=Math.max(a[1-o],b[1-o])})};
@@ -1258,7 +1300,7 @@ function trim(p){
 }
 function penDown(e){
   e.preventDefault();const s=e.altKey?0.5:1,q=pt(e);
-  if(!pen){const a=penStart(q,e.pointerType==='touch'?1.2:0.6,s);axNote='';sh=a.free?-1:a.i;pen={pts:[a.p],free:!!a.free};setTab('part')}
+  if(!pen){const a=penStart(q,e.pointerType==='touch'?1.2:0.6,s);axNote='';if(!a.free)sh=a.i;pen={pts:[a.p],free:!!a.free};setTab('part')}
   else if(penAdd(q,s))return;
   pen.from=q;canvas.setPointerCapture(e.pointerId);draw();
 }
@@ -1332,14 +1374,14 @@ const penArt=(u)=>{const blue=css('--sel'),dot=(p,f)=>`<circle cx="${p[0]}" cy="
 function arcName(i){
   const K=KS(),n=K.length,cap=c=>{const g=curve(c,i),next=q=>PT(c,q===i?i+1:(q-1+n)%n),f=next(g.hi),u=next(g.vi);return(f[0]-g.x-g.sx*g.rx)*g.sx<0||(u[1]-g.y-g.sy*g.ry)*g.sy<0};
   // In a flipped letter a line may turn back inside the ink, so most of the masters decide
-  if(S.ax.x[sh])return'פינה'+(K[i][3]?' הפוכה':'');
-  const ms=MK();return(ms.filter(k=>cap(CO(S.ax.m[k]))).length*2>ms.length?'כתף':'פינה פנימית')+(K[i][3]?' הפוכה':'');
+  if(S.ax.x.length)return'פינה'+(K[i][3]?' הפוכה':'');
+  const all=MK();return(all.filter(k=>cap(CO(S.ax.m[k]))).length*2>all.length?'כתף':'פינה פנימית')+(K[i][3]?' הפוכה':'');
 }
 function grips(l,F,FH,lines){
   const blue=css('--sel'),bx=$('canvas').getBoundingClientRect(),u=Math.min(bx.width/F,bx.height/FH)||20,touch=COARSE.matches,r=(touch?7:4.5)/u,hit=(touch?20:9)/u;
-  const all=[[-1,l.c,S.ax.k],...l.x.map((c,i)=>[i,c,S.ax.x[i].k]).filter(([i])=>shown(l,i))],me=S.ax.x[sh]?sh:-1,tag=i=>i<0?'':` data-s="${i}"`;
-  // An extra shape is dragged by its inside. All the insides lie under all the lines, so no line gets covered.
-  let o=all.slice(1).map(([i,c,K])=>`<path data-b="${i}"${tag(i)} d="M${ringOf(c,K).map(q=>q.join(' ')).join('L')}Z" fill="transparent"/>`).join('');
+  const all=[[-1,l.c,S.ax.k],...l.x.map((c,i)=>[i,c,S.ax.x[i].k])].filter(([i])=>shown(l,i)),me=S.ax.x[sh]?sh:-1,tag=i=>i<0?'':` data-s="${i}"`;
+  // A shape is dragged by its inside, unless it is the only one. All the insides lie under all the lines, so no line gets covered.
+  let o=all.slice(all.length>1?0:1).map(([i,c,K])=>`<path data-b="${i}"${tag(i)} d="M${ringOf(c,K).map(q=>q.join(' ')).join('L')}Z" fill="transparent"/>`).join('');
   // Only the places to press, unseen. While editing, the lines of the other shapes show faintly; the parts view keeps its red curves.
   const plain=([s,c,K])=>{
     K.forEach((k,i)=>{if(lines&&isArc(k))o+=`<path d="${segD(c,i,K)}" fill="none" stroke="${css('--corner')}" stroke-width="0.1" pointer-events="none"/>`;else if(editing&&all.length>1)o+=`<path d="${segD(c,i,K)}" fill="none" stroke="${blue}" stroke-width="1" opacity=".55" vector-effect="non-scaling-stroke" pointer-events="none"/>`;o+=`<path data-g="${i}"${tag(s)} class="${isArc(k)?'a':k}" d="${segD(c,i,K)}"/>`});
@@ -1410,28 +1452,31 @@ function axTools(){
   document.querySelectorAll('[data-to]').forEach(b=>{const y=b.dataset.to===tool;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
   document.querySelectorAll('[data-so]').forEach(b=>{const y=(b.dataset.so==='1')===solo;b.classList.toggle('on',y);b.setAttribute('aria-pressed',y)});
   $('canvas').setAttribute('class',live()?'':tool+(editing?' ed':' calm'));
-  const xn=i=>`צורה ${i+1}`,xq=i=>S.ax.x[i].q==='ink'?'דיו':'לבן';
+  const xn=i=>`צורה ${i+2}`,xq=i=>(S.ax.x[i]?.q||'ink')==='ink'?'דיו':'לבן',me=S.ax.x[sh]?sh:-1;
   const say={move:editing?'לוחצים על צלע, נקודה או עיגול, וגוררים.':'לוחצים על האות כדי לערוך אותה.',round:'לוחצים על פינה, וגוררים כדי לעגל אותה.',rect:'גוררים מפינה לפינה, ונוצרת צורה חדשה. בתוך הדיו היא יוצאת לבנה, ומחוץ לו דיו.',pen:pen?(pen.free?'לוחצים על הקוביות, ומסיימים בנקודה הראשונה. Esc מבטל.':'לוחצים על הקוביות, ומסיימים בחזרה על הקו. Esc מבטל.'):'מתחילים מהקו וחוזרים אליו, או מתחילים במקום ריק וסוגרים צורה חדשה.'}[tool];
   let o=`<p class="empty">${axNote||say}</p>`;
   const btn=(a,t)=>`<button data-xa="${a}">${t}</button>`,val=(k,lab,v)=>`<label class="f"><i>${lab}</i><input type="number" step="1" data-xf="${k}" value="${v}">${FB}</label>`;
   if(live())o=`<p class="empty">זה מצב ביניים, והוא מחושב. כדי לצייר בוחרים מאסטר, או מוסיפים אחד כאן.</p>${AX.t>0&&MK().length<MMAX?`<div class="axacts here">${btn('here','להוסיף מאסטר כאן')}</div>`:''}`;
-  else if(pick?.[0]==='s'){const on=shown(l,sh),[x,y]=box(CO(l)),q=S.ax.x[sh].q;
-    o=`<b>${xn(sh)}, ${xq(sh)}</b>${on?`<div class="fields two" style="margin-top:8px">${val('x','X',x)}${val('y','Y',y)}</div>`:'<p class="empty" style="margin-top:6px">הצורה לא מופיעה במאסטר הזה.</p>'}<div class="axacts">${on?btn('hide','להסתיר במאסטר הזה'):btn('show','להציג במאסטר הזה')}${btn('flip',q==='ink'?'להפוך ללבן':'להפוך לדיו')}${btn('dropx','למחוק בכל המאסטרים')}</div>`}
+  else if(pick?.[0]==='s'){const on=shown(l,me),[x,y]=box(CO(l)),q=S.ax.x[me]?.q;
+    o=`<b>${xn(me)}, ${xq(me)}</b>${on?`<div class="fields two" style="margin-top:8px">${val('x','X',x)}${val('y','Y',y)}</div>`:'<p class="empty" style="margin-top:6px">הצורה לא מופיעה במאסטר הזה.</p>'}<div class="axacts">${on?btn('hide','להסתיר במאסטר הזה'):btn('show','להציג במאסטר הזה')}${q?btn('flip',q==='ink'?'להפוך ללבן':'להפוך לדיו'):''}${btn('dropx','למחוק את הצורה')}</div>`}
   else if(pick){const [what,i]=pick,[x,y]=PT(CO(l),i),k=K[i],co=what==='n'?cornerOf(pick):{},corner=co.at!==undefined;
     if(what==='n')o=`<b>${corner?co.arc!==undefined?'פינה וקצה של עיגול':'פינה':'קצה של עיגול'}</b><div class="fields two" style="margin-top:8px">${val('x','X',x)}${val('y','Y',y)}</div><div class="axacts">${corner?btn('round','לעגל את הפינה'):''}${btn('del','למחוק')}</div>`;
     else if(isArc(k)){const g=curve(CO(l),i);o=`<b>${arcName(i)}</b><div class="fields two" style="margin-top:8px">${g.rx===g.ry?val('r','R',g.rx):val('rx','RX',g.rx)+val('ry','RY',g.ry)}</div><div class="axacts">${g.rx||g.ry?btn('turn','להפוך את העיגול')+btn('sharp','פינה חדה, רק כאן'):btn('open','לעגל את הפינה')}${btn('drop','למחוק בכל המאסטרים')}</div>`}
     else o=`<b>${k==='v'?'צלע אנכית':'צלע אופקית'}</b><div class="fields two" style="margin-top:8px">${k==='v'?val('x','X',x):val('y','Y',y)}</div><div class="axacts">${slanted(CO(l),i)?btn('level','ליישר את הקו'):btn('split','להוסיף מדרגה')}${btn('del','למחוק')}</div>`;
   }
   $('axsel').innerHTML=o;
-  $('axsh').hidden=live()||!S.ax.x.length;$('axshapes').innerHTML=live()||!S.ax.x.length?'':[-1,...S.ax.x.keys()].map(i=>`<div class="arow${(S.ax.x[sh]?sh:-1)===i&&editing?' on':''}"><span data-sh="${i}">${i<0?'הקו הראשי':`${xn(i)}, ${xq(i)}`}</span>${i>=0&&!shown(l,i)?'<i>לא במאסטר הזה</i>':''}</div>`).join('');
-  $('axh').hidden=live();$('axarcs').innerHTML=live()?'':K.map((k,i)=>{if(!isArc(k))return'';const g=curve(CO(l),i);return`<div class="arow${pick?.[0]==='g'&&pick[1]===i?' on':''}"><span data-arc="${i}">${arcName(i)}</span><div class="stepper"><button data-ar="${i},-1" aria-label="עיגול קטן יותר">−</button><input readonly tabindex="-1" value="${g.rx===g.ry?r1(g.rx):r1(g.rx)+'×'+r1(g.ry)}" aria-label="רדיוס"><button data-ar="${i},1" aria-label="עיגול גדול יותר">+</button></div></div>`}).join('')||'<p class="empty">אין עיגולים.</p>';
+  const none=gone(),list=live()?[]:[...(none?[]:[-1]),...S.ax.x.keys()];
+  $('axsh').hidden=live();$('axshapes').innerHTML=list.map(i=>`<div class="arow${me===i&&pick?.[0]==='s'?' on':''}"><span data-sh="${i}">${xn(i)}, ${xq(i)}</span>${shown(l,i)?'':'<i>לא במאסטר הזה</i>'}</div>`).join('')
+    +(live()?'':(none&&!S.ax.x.length?'<p class="empty">האות ריקה. מציירים צורה ראשונה במלבן או בעט.</p>':'')+(threeParts()?`<div class="axacts">${btn('parts','לפרק לגג ולשני גזעים')}</div>`:'')
+    +`<div class="olrow swrow wide"><span>צורה חדשה</span><div class="seg" role="group" aria-label="איפה מופיעה צורה חדשה"><button data-wd="0" class="${wide?'':'on'}" aria-pressed="${!wide}">רק כאן</button><button data-wd="1" class="${wide?'on':''}" aria-pressed="${wide}">בכל המאסטרים</button></div></div>`);
+  $('axh').hidden=live();$('axarcs').innerHTML=live()?'':K.map((k,i)=>{if(!isArc(k))return'';const g=curve(CO(l),i);return`<div class="arow${pick?.[0]==='g'&&pick[1]===i?' on':''}"><span data-arc="${i}">${arcName(i)}</span><div class="stepper"><button data-ar="${i},-1" aria-label="עיגול קטן יותר">−</button><input readonly tabindex="-1" value="${g.rx===g.ry?r1(g.rx):r1(g.rx)+'×'+r1(g.ry)}" aria-label="רדיוס"><button data-ar="${i},1" aria-label="עיגול גדול יותר">+</button></div></div>`}).join('')||'<p class="empty">אין עיגולים בצורה הזו.</p>';
 }
 $('axed').addEventListener('click',e=>{
-  const f=e.target.closest('[data-sh]');if(f){sh=+f.dataset.sh;pick=sh<0?null:['s',0];editing=true;tool='move';pen=null;draw();return}
+  const f=e.target.closest('[data-sh]');if(f){sh=+f.dataset.sh;pick=['s',0];editing=true;tool='move';pen=null;draw();return}
   const s=e.target.closest('[data-arc]');if(s){pick=['g',+s.dataset.arc];editing=true;draw();return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.ar){const [i,v]=d.ar.split(',').map(Number);pick=['g',i];editing=true;axEdit(c=>{const g=curve(c,i);setR(c,i,Math.max(0,nudge(g.rx,v)),Math.max(0,nudge(g.ry,v)));yieldTo(c,i);return c});axTools();drawCanvas()}
-  else if(d.xa==='round')roundCorner(cornerOf(pick).at);else if(d.xa==='del')remove();else if(d.xa==='level')level(pick[1]);else if(d.xa==='turn')turnOver(pick[1]);else if(d.xa==='hide')showShape(false);else if(d.xa==='show')showShape(true);else if(d.xa==='flip')flipShape();else if(d.xa==='dropx')dropShape();else if(d.xa==='here')$('mAdd').onclick();
+  else if(d.xa==='round')roundCorner(cornerOf(pick).at);else if(d.xa==='del')remove();else if(d.xa==='level')level(pick[1]);else if(d.xa==='turn')turnOver(pick[1]);else if(d.xa==='hide')showShape(false);else if(d.xa==='show')showShape(true);else if(d.xa==='flip')flipShape();else if(d.xa==='dropx')dropShape();else if(d.xa==='parts')toParts();else if(d.wd){setWide(d.wd==='1');axTools()}else if(d.xa==='here')$('mAdd').onclick();
   else if(d.xa==='open')axEdit(c=>{const i=pick[1],n=KS().length;setR(c,i,Math.max(1,Math.min(2,lenSeg(c,(i+n-1)%n),lenSeg(c,(i+1)%n))));yieldTo(c,i);return c});else if(d.xa==='split')split(pick[1]);else if(d.xa==='drop')dropArc(pick[1]);
   else if(d.xa==='sharp')axEdit(c=>{setR(c,pick[1],0);return c});
   else if(d.d){e.preventDefault();const i=b.parentElement.querySelector('input');axField(i.dataset.xf,nudge(+i.value,+d.d))}
@@ -1456,6 +1501,7 @@ function pieces(a,W,Hh,min){
 function health(l){
   let g;try{g=outline(l)}catch(e){return{bad:'הצורה לא חוקית'}}
   const id=g.all+(g.raw||'');let r=HM.get(id);if(r)return r;
+  if(l.c&&!g.all)return{bad:'אין דיו במאסטר הזה',runs:[]};
   const W=Math.ceil(l.w)*HP+2,Hh=H*HP+2;HC.width=W;HC.height=Hh;HX.setTransform(HP,0,0,HP,1,1);HX.fill(new Path2D(g.all),'evenodd');
   const d=HX.getImageData(0,0,W,Hh).data,a=new Uint8Array(W*Hh);for(let i=0;i<a.length;i++)a[i]=d[i*4+3]>127?1:0;
   const e=new Uint8Array(a.length);
@@ -1531,10 +1577,10 @@ function axPanel(){
   const l=L(),h=health(l),w=[],put=(id,v)=>{const e=$(id);if(e.value!==String(v))e.value=v};
   put('axT',wght(AX.t));put('axB',num(AX.b*100));
   $('axTv').textContent=wght(AX.t);$('axBv').textContent=AX.t===0?'לא משפיע בקל':Math.round(AX.b*100);
-  $('axnum').textContent=nums(l);$('axname').textContent=live()?'מצב ביניים, מחושב':'מאסטר, אפשר לערוך';
+  $('axnum').textContent=nums(l)||'–';$('axname').textContent=live()?'מצב ביניים, מחושב':'מאסטר, אפשר לערוך';
   if(h.bad)w.push(['bad',h.bad]);if(h.thin)w.push(['meh','יש חיבור דק מדי']);if(h.narrow)w.push(['meh','החלל צר מקובייה אחת']);
   if(h.odd)w.push(['bad','לבן שיוצא מהדיו, או עובר על חפיפה, ייצא שחור בפונט']);
-  const sets=[[l.c,S.ax.k],...l.x.map((c,i)=>[c,S.ax.x[i].k]).filter(([c,K])=>area(c,K)>1e-6)];
+  const sets=[[l.c,S.ax.k],...l.x.map((c,i)=>[c,S.ax.x[i].k])].filter(([c,K])=>area(c,K)>1e-6);
   const r=sets.flatMap(([c,K])=>K.map((k,i)=>isArc(k)?curve(c,i,K).rx:0)).filter(v=>v>0&&v<1.95).map(r1);if(r.length)w.push(['meh',`עיגול קטן מ-2: ${[...new Set(r)].join(', ')}`]);
   if(sets.some(([c,K])=>K.some((k,i)=>slanted(c,i,K))))w.push(['meh','יש קו אלכסוני']);
   if(!w.length)w.push(['ok','האות שלמה במצב הזה']);

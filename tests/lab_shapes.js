@@ -12,12 +12,12 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
   const shapes = () => p.$$eval('#glyphs [data-m]:not([data-m=live])', g => Object.fromEntries(g.map(e => [e.dataset.m, e.querySelector('svg path').getAttribute('d')])));
   const note = () => p.textContent('#axw'), panel = () => p.textContent('#axsel');
   const s0 = await S(), g0 = await shapes(), same = async () => { const g = await shapes(); for (const k in g0) if (k !== 'm') assert.equal(g[k], g0[k], 'master changed: ' + k); };
-  assert.deepEqual(s0.x, []); assert(await p.$eval('#axsh', e => e.hidden));
+  assert.deepEqual(s0.x, []); assert.equal(await p.textContent('#axshapes .arow'), 'צורה 1, דיו');
 
   // a rectangle over the white: ink that merges, here only
   await p.keyboard.press('KeyM'); await drag([6, 8], [11, 10]);
   let a = await S(); assert.equal(a.x[0].q, 'ink'); assert.deepEqual(a.m.m.x[0], [6, 8, 11, 8, 11, 10, 6, 10]);
-  assert(await ink('m', 8.5, 9)); assert(!await ink('m', 8.5, 12)); await same(); assert.match(await panel(), /צורה 1, דיו/);
+  assert(await ink('m', 8.5, 9)); assert(!await ink('m', 8.5, 12)); await same(); assert.match(await panel(), /צורה 2, דיו/);
   await p.screenshot({ path: '/tmp/s1.png' });
   // after drawing the hand is back to moving: the inside drags the whole shape
   await drag([8.5, 9], [8.5, 11]); assert.deepEqual((await S()).m.m.x[0], [6, 10, 11, 10, 11, 12, 6, 12]);
@@ -56,6 +56,34 @@ const { chromium } = require('playwright'), assert = require('assert'), U = 'fil
   // a new master takes the shapes along
   await p.keyboard.press('KeyM'); await drag([6, 8], [11, 10]); await p.evaluate(() => setAx(.5, 0)); await p.click('#mAdd'); a = await S(); assert(Object.values(a.m).every(m => m.x.length === 1 && m.x[0].length === 8));
   await p.click('#axResetAll'); a = await S(); assert.deepEqual(a.x, []); assert.deepEqual(a.m, s0.m);
+  // the letter comes apart into a roof and two stems and looks the same in every master
+  await p.click('[data-m=m]');
+  const dots = () => p.$$eval('#glyphs [data-m]:not([data-m=live]) svg path', g => g.map(v => { const q = v.ownerSVGElement.createSVGPoint(); let o = ''; for (q.y = .1; q.y < 15; q.y += .3) for (q.x = .1; q.x < 11; q.x += .3) o += +v.isPointInFill(q); return o; }));
+  const d0 = await dots(); await p.click('[data-xa=parts]'); a = await S(); assert.equal(a.x.length, 2); assert.deepEqual(a.m.m.c, [0, 0, 11, 0, 11, 2, 0, 2]); assert.deepEqual(a.m.m.x[0], [10, 2, 11, 2, 11, 15, 10, 15, 10, 2]);
+  assert.deepEqual(await dots(), d0); assert.equal(await p.$('[data-xa=parts]'), null); await p.screenshot({ path: '/tmp/s5.png' });
+  // each part moves alone, its curve with it; a stem hidden here comes back
+  await cl(3, 13); assert.match(await panel(), /צורה 3/); await p.click('[data-xa=hide]'); assert(!await ink('m', 3, 13)); assert(await ink('h', 3, 13)); await p.click('[data-xa=show]'); assert(await ink('m', 3, 13));
+  await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z');
+  // the first shape can go as well, and so can everything
+  await p.click('[data-sh="-1"]'); await p.keyboard.press('Delete'); a = await S(); assert.equal(a.x.length, 1); assert(!await ink('m', 5, 1)); assert(await ink('m', 10.5, 9));
+  for (let i = 0; i < 2; i++) { await p.click('[data-sh="-1"]'); await p.click('[data-xa=dropx]'); }
+  a = await S(); assert.deepEqual(a.x, []); assert.match(await note(), /אין דיו/); assert.match(await p.textContent('#axshapes'), /האות ריקה/); assert(Object.values(a.m).every(m => m.w > 0)); await p.screenshot({ path: '/tmp/s6.png' });
+  // built again from nothing: the shapes appear in all the masters
+  await p.keyboard.press('KeyM'); await drag([0, 0], [11, 2]); await p.keyboard.press('KeyM'); await drag([10, 1], [11, 15]); a = await S(); assert.equal(a.x.length, 1); for (const k in a.m) assert(await ink(k, 10.5, 12) && await ink(k, 2, 1), 'shape missing in ' + k);
+  await p.click('[data-wd="0"]'); await p.keyboard.press('KeyM'); await drag([0, 1], [7, 15]); assert(await ink('m', 3, 12)); assert(!await ink('h', 3, 12)); assert.doesNotMatch(await note(), /מתנתק/);
+  // after a reload an empty first shape is still fine
+  await p.click('#axResetAll'); await p.click('[data-sh="-1"]'); await p.keyboard.press('Delete'); await p.reload(); await p.waitForTimeout(300); assert.match(await note(), /אין דיו/); await p.click('#axResetAll'); assert.deepEqual((await S()).m, s0.m);
+  // also from a flipped master with a curve that was turned over, and next to a shape that was added before
+  {
+    const c = (a, b, ...m) => [0, 0, 11, 0, 11, 15, b, 15, ...m, a, 15, 0, 15, 0, 5, 3, 2, 0, 2], wait = [6, 6, 6, 6, 6, 6, 6, 6];
+    const ax = { v: 3, at: 5, k: ['v', 'h', 'v', 'h', 'v', 'h', 'H--~', 'v', 'h', 'H++', 'v', 'h', 'v', 'V++', 'h'], x: [{ q: 'ink', k: ['v', 'h', 'v', 'h'] }], m: {
+      f: { t: 1, b: 1, w: 11, c: c(1, 2, 2, 5, 2, 5, 5, 2, 5, 2, 5, 2, 1, 5), x: [wait] }, h: { t: 1, b: 0, w: 11, c: c(9, 10, 10, 5, 10, 5, 10, 5, 10, 2, 9, 2, 9, 2), x: [wait] }, l: { t: 0, b: 0, w: 11, c: c(1, 10, 10, 2, 10, 2, 10, 2, 10, 2, 5, 2, 1, 5), x: [[0, 4, 11, 4, 11, 6, 0, 6]] } } };
+    await p.evaluate(ax => { const k = 'hebfont-lab-v1', s = JSON.parse(localStorage.getItem(k)); s.ax = ax; window.__s = JSON.stringify(s); }, ax);
+    const st = await p.evaluate(() => window.__s), n = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); n.on('pageerror', e => er.push(e.message)); n.setDefaultTimeout(3000);
+    await n.addInitScript(t => { if (!localStorage.getItem('x')) { localStorage.setItem('hebfont-lab-v1', t); localStorage.setItem('x', '1'); } }, st); await n.goto(U); await n.click('[data-md=axes]'); await n.click('[data-m=f]');
+    const see = () => n.$$eval('#glyphs [data-m]:not([data-m=live]) svg path', g => g.map(v => { const q = v.ownerSVGElement.createSVGPoint(); let o = ''; for (q.y = .1; q.y < 15; q.y += .3) for (q.x = .1; q.x < 11; q.x += .3) o += +v.isPointInFill(q); return o; }));
+    const v0 = await see(); await n.click('[data-xa=parts]'); assert.deepEqual(await see(), v0); assert.equal(await n.$$eval('[data-sh]', x => x.length), 4);
+  }
   // a phone: the tool is within reach, and a finger draws
   const q = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); q.on('pageerror', e => er.push('phone ' + e.message)); q.setDefaultTimeout(3000);
   await q.goto(U); await q.tap('[data-md=axes]'); await q.waitForTimeout(300); await q.tap('#tabs [data-tab=part]'); await q.waitForTimeout(100); await q.tap('.axtp [data-to=rect]');

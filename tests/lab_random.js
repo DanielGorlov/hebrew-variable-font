@@ -54,7 +54,7 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
         await p.keyboard.press('KeyP'); const x = R(11), y = R(12);
         for (const [a, b] of [[0, 0], [2 + R(2), 0], [2 + R(2), 3], [0, 0]]) await p.mouse.click(...at(x + a, y + b));
         await p.keyboard.press('Escape'); await p.keyboard.press('KeyV');
-      } else if (o === 'xs') { const e = await vis(['[data-sh]', '[data-xa=hide]', '[data-xa=show]', '[data-xa=flip]', '[data-xa=dropx]'][R(5)]); if (e) await e.click();
+      } else if (o === 'xs') { const e = await vis(['[data-sh]', '[data-xa=hide]', '[data-xa=show]', '[data-xa=flip]', '[data-xa=dropx]', '[data-xa=parts]', '[data-wd]'][R(7)]); if (e) await e.click();
       } else if (o === 'turn') await p.keyboard.press('KeyF');
       else if (o === 'bk') await p.keyboard.press('Delete');
       else if (o === 'arc') { const e = (await isLive()) ? null : await vis('[data-ar]'); if (e) await e.click(); }
@@ -73,8 +73,8 @@ const seed = +process.argv[2] || 11, solo = process.argv[3] === 'solo';
     // The main outline and every extra shape keep the same rules; the ink starts at 0
     const sets = [[a.k, l => l.c, 'main'], ...a.x.map((s, j) => [s.k, l => l.x[j], 'shape ' + j])];
     for (const [k, l] of Object.entries(a.m)) {
-      const xs = [l.c, ...l.x.filter((c, j) => a.x[j].q === 'ink' && size(c))].flatMap(c => c.filter((_, j) => j % 2 === 0));
-      if (Math.min(...xs) !== 0 || l.x.length !== a.x.length) er.push(`start ${k} after ${o} ${i}`);
+      const xs = [l.c, ...l.x].filter((c, j) => (!j || a.x[j - 1].q === 'ink') && size(c)).flatMap(c => c.filter((_, j) => j % 2 === 0));
+      if (xs.length && Math.min(...xs) !== 0 || l.x.length !== a.x.length) er.push(`start ${k} after ${o} ${i}`);
     }
     for (const [K, get, name] of sets) {
       const n = K.length;
