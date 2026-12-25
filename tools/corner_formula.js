@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), { chromium } = require('playwr
   const d = await p.evaluate(A => { for (const n in A) { M[n] = sound(copy(A[n])); tie(n); } S.ol = .1; const opt = n => M[n].o.find(o => o.i === 'all') || M[n].o[0], FOOT = [1, 2, 3, 4, 5, 6, 7, 8, 8], at = (n, k, l) => val(n, opt(n), (k - 1) / 8, k > 1 ? (k - l) / (k - 1) : 0);
     const round = (two, sharp, most) => Math.max(0, Math.min(3, two - (sharp ? 2 : 0), most)), tally = { corners: 0, fit: 0, 'by the thickness': 0 }, off = [];
     for (const n of 'חמםס') for (let k = 1; k <= 9; k++) for (let l = k; l >= 1; l -= .5) for (const [kind, i] of M[n].kd) { const s = 10 - k, r = k + 1 - l, up = kind === 'up'; if (!['up', 'lo', 'heel'].includes(kind) || n === 'מ' && k === 9) continue;
-      const most = n === 'ח' ? (s > 1 ? s : 0) : s - 1, two = up ? l + 2 : r + FOOT[k - 1]; let x = round(two, kind === 'heel', most); const own = x < Math.min(3, most); if (up && 4 - l > x && (k < 9 || l <= 3)) x = 4 - l;
+      const most = s - 1, two = up ? l + 2 : r + FOOT[k - 1]; let x = round(two, kind === 'heel', most); const own = x < Math.min(3, most); if (up && 4 - l > x && (k < 9 || l <= 3)) x = 4 - l;
       tally.corners++; if (own) tally['by the thickness']++; if (Math.abs(x - radius(T[n], at(n, k, l), i)) < .02) tally.fit++; else off.push([n, k, l, kind, x]); }
     // a letter with its two thicknesses, or its space, and the corner itself
     const bar = (x1, y1, x2, y2, c) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width=".55"/>`, X = { stem: '#4dabf7', base: '#ff922b', space: '#0ca678', corner: '#e64980' };
