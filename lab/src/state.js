@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),r1=v=>+(+v).toFixed(2),copy=o=>JSON.parse(JSON.stringify(o)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,'ת':12,'ט':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'צ':10,'ף':10,'ץ':10,'ל':9,'ך':9,'ז':6,'י':3,'ן':3};
 /* M holds the letters, T how the points of each one are joined */
-let M=copy(DATA);const T={},tie=n=>{if(M[n])T[n]=bare(M[n]);else delete T[n]};
+let M=copy(DATA);const T={},tie=n=>{if(!M[n]){delete T[n];return}T[n]=bare(M[n]);if(M[n].kd?.some(q=>q[0]==='heel'))T[n].follow=(a,b,k)=>follow(n,a,b,k)};
 const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',row:'w',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,gap:1.6,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
 const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
 try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','gap','an','ui','open'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
@@ -35,7 +35,7 @@ function sound(l){try{
     const r={i:j?s(p.i).replace(/[^\w-]/g,'')||'u'+j:'font',n:s(p.n)||'בלי שם',L};if(p.from)r.from=s(p.from);if(p.fr)r.fr=Object.fromEntries(Object.entries(p.fr).filter(([k])=>/^([1-9]|10)$/.test(k)).map(([k,v])=>[k,s(v)]));return r});
   if(MEAS_OF[l.ms]&&Array.isArray(l.ix)){o.ms=l.ms;o.ix=l.ix.map(n)}
   // a letter that was saved before it had kinds and names gets those of the same outline
-  const seed=SEED[outline(o)]||{},at=p=>p.every(i=>Number.isInteger(i)&&i>=0&&i<N);o.kd=(Array.isArray(l.kd)?l.kd:seed.kd||[]).filter(q=>ROWS.some(r=>r[0]===q[0])&&q.length>1&&at(q.slice(1))).map(q=>q.slice());
+  const seed=SEED[outline(o)]||{},at=p=>p.every(i=>Number.isInteger(i)&&i>=0&&i<N);o.kd=(Array.isArray(l.kd)?l.kd:seed.kd||[]).filter(q=>[...ROWS,HEEL].some(r=>r[0]===q[0])&&q.length>1&&at(q.slice(1))).map(q=>q.slice());
   const e=l.e10??seed.e10;if(Array.isArray(e)&&at(e.slice(0,2))&&(e.length===1||e.length===2||e.length===3&&e[2]===0))o.e10=e.slice();
   const nm=l.nm??seed.nm;if(Array.isArray(nm)&&nm.length===o.sh.length)o.nm=nm.map(s);
   if(l.sk)o.sk={x:+l.sk.x||0,y:+l.sk.y||0,s:l.sk.s>0?+l.sk.s:1,...(/^[\w-]{8,64}$/.test(l.sk.img||'')?{img:l.sk.img,a:l.sk.a>0?+l.sk.a:.7}:{})};

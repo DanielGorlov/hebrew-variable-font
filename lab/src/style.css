@@ -144,7 +144,7 @@ button svg,#anL *{pointer-events:none}
 /* numbers that can be typed */
 .num{width:100%;min-width:0;border:0;background:none;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;border-radius:5px;padding:2px 0;direction:ltr}
 .num:hover{background:rgba(0,0,0,.05)}.num:focus{background:var(--paper);outline:2px solid var(--sel)}
-.m .r .num{width:52px;text-align:end;padding-inline:5px}.nf{display:grid;gap:3px;flex:1;color:var(--mute);font-size:12px}.nf .num{background:var(--chrome);color:var(--ink);height:28px}
+.m .r .num,.m .r output{width:52px;text-align:end;padding-inline:5px;direction:ltr}.nf{display:grid;gap:3px;flex:1;color:var(--mute);font-size:12px}.nf .num{background:var(--chrome);color:var(--ink);height:28px}
 .scope{padding-top:12px;border-bottom:1px solid var(--line)}.scope div:not(.seg){display:flex;flex-wrap:wrap;gap:6px}
 .here{flex-wrap:wrap}.here>span:not(.warn){flex:1;min-width:150px}.here #freeB{display:inline;padding:0;background:none;color:var(--sel)}
 .warn{flex-basis:100%;color:#8a5a00}.warn.bad{color:#b3261e;font-weight:500}.warn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:6px}

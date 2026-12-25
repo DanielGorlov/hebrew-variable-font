@@ -8,14 +8,14 @@ const HIS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions/
   await p.goto(require('./with_letters')()); await p.waitForTimeout(300); const table0 = await p.evaluate(() => JSON.stringify(MT));
   const begin = (n = 'מ', k = 7) => p.evaluate(([D, n, k, t]) => { document.activeElement?.blur(); for (const c in D) { M[c] = sound(copy(D[c])); tie(c); } MT = JSON.parse(t); past.length = next.length = 0; lastKey = ''; S.n = n; S.o = 'font'; S.view = 'one'; S.place = 'letter'; S.ol = .1; S.allW = S.oneB = false; S.sel = null; S.shp = -1; S.open.table = 1; S.open.sel = 1; S.want = [(k - 1) / 8, 0]; setT((k - 1) / 8); }, [HIS, n, k, table0]);
   await begin();
-  ok(table0 === JSON.stringify({ sh: Array(10).fill(3), up: [3, 3, 3, 3, 3, 3, 2, 1, 0, 0], lo: [0, 2, 3, 3, 3, 3, 2, 1, 0, 0], leg: Array(10).fill(2), big: Array(10).fill(4), slit: [3, 2.5, 1, 1, 1, 1, 1, 1, 1, 1], foot: [1, 2, 3, 4, 5, 6, 7, 8, 8, 8], roof: Array(10).fill(2) }), 'the numbers of the spec', table0);
+  ok(table0 === JSON.stringify({ sh: Array(10).fill(3), up: [3, 3, 3, 3, 3, 3, 2, 1, 0, 0], lo: [0, 2, 3, 3, 3, 3, 2, 1, 0, 0], leg: Array(10).fill(2), big: Array(10).fill(4), slit: [3, 2, 1, 1, 1, 1, 1, 1, 1, 1], foot: [1, 2, 3, 4, 5, 6, 7, 8, 8, 8], roof: Array(10).fill(2) }), 'the numbers of the spec', table0);
   // every corner of every letter, by letter, weight and balance
   const look = () => p.evaluate(() => { const o = {}; for (const n in M) { const L = opt('font', n).L; for (const k in L) for (const h of [0, .5, 1]) { const v = val(n, opt('font', n), (k - 1) / 8, h); M[n].kd.forEach(([kind, i], j) => { if (kind !== 'slit') o[`${n}${k}/${h}/${kind}${j}`] = num(radius(T[n], v, i)); }); o[`${n}${k}/${h}/ink`] = String(paths(T[n], v)); } } return o; });
   const changed = (a, z, f = () => true) => Object.keys(a).filter(k => a[k] !== z[k] && f(k)), radii = k => !k.endsWith('ink'), who = l => [...new Set(l.map(k => k[0]))].sort().join('');
   const all = () => p.evaluate(() => JSON.stringify([M, MT])), type = async (id, x) => { await p.fill(`#n-t-${id}`, String(x)); await p.press(`#n-t-${id}`, 'Enter'); }, press = (id, d) => p.click(`[data-m="t-${id}"] [data-st="${d}"]`), text = () => p.evaluate(() => MT);
   ok(await p.evaluate(() => Object.keys(M).every(n => M[n].kd?.length)), 'every letter knows the kind of its corners');
   const exc = () => p.evaluate(() => { const o = {}; for (let k = 1; k <= 9; k++) for (const r of ROWS) for (const e of strays(r[0], k)) (o[k] ??= []).push(e.n + ' ' + r[0] + ' ' + e.x.join('/')); return o; });
-  const e0 = await exc(); ok(JSON.stringify(e0) === JSON.stringify({ 7: ['א up 3', 'א up 3', 'כ big 5'] }), 'the exceptions today: two in א and one in כ, all at 700', e0);
+  const e0 = await exc(); ok(JSON.stringify(e0) === JSON.stringify({ 2: ['מ slit 2.5'], 7: ['א up 3', 'א up 3', 'כ big 5'] }), 'the exceptions in the letters of 24.12: two in א and one in כ, all at 700, and the slit of מ at 200, which is 2 in the table since 25.12', e0);
 
   // ---- one number, all the letters ----
   const s0 = await look(), a0 = await all(); await type('lo', 1); let s = await look(), d = changed(s0, s);

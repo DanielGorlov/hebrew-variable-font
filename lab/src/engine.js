@@ -100,7 +100,7 @@ function stopAt(T,st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;con
 /* the states a change lands on */
 function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j of where.w?Object.keys(L).map(Number):[k]){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)out.push(...L[j]);else{if(L[j].length===1)L[j].push({b:1,v:L[j][0].v.slice()});out.push(stopAt(T,L[j],ownB(j,b)))}}return out}
 /* op gets the points of a state and its weight. Returns whether anything moved */
-function change(T,L,k,b,op,where){let c=false;for(const s of reached(T,L,k,b,where)){const v=fix(T,op(s.v,+Object.keys(L).find(j=>L[j].includes(s)))),u=onCubes(s.v)?neat(T,v):v;if(u.some((x,i)=>Math.abs(x-s.v[i])>1e-4))c=true;s.v=u}return c}
+function change(T,L,k,b,op,where){let c=false;for(const s of reached(T,L,k,b,where)){const j=+Object.keys(L).find(j=>L[j].includes(s)),w=fix(T,op(s.v,j)),v=T.follow?T.follow(s.v,w,j):w,u=onCubes(s.v)?neat(T,v):v;if(u.some((x,i)=>Math.abs(x-s.v[i])>1e-4))c=true;s.v=u}return c}
 
 /* the least an inner corner needs so that a thin stem holds on to the roof: with a round shoulder over the same stem, stem + corner = shoulder + 1 */
 const hollow=(T,i)=>!!T.arc[i]&&(T.arc[i].w===0)!==!!T.white[T.of[i]];
