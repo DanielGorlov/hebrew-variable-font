@@ -50,7 +50,7 @@ const ACT={
     reshape((l,m)=>{for(const x of m)x.v=fix(st,erase(st,x.v,s.t,s.i));tidy(l)});S.sel=null;if(S.shp>=M[S.n].sh.length)S.shp=-1;go()},
   level(){const i=S.sel.i,st=T[S.n],k=flat(st,now(),i)?1:0;edit(v=>{v=v.slice();v[2*i+k]=v[2*st.p[i]+k];return v},'')},
   turn(){const i=S.sel.i,st=T[S.n];if(st.arc[i]){reshape(l=>{turnArc(l,i)},{all:1});go();toast('העיגול התהפך בכל המשקלים.')}else edit(v=>{v=v.slice();v[2*st.N+i]=-v[2*st.N+i];return v},'')},
-  table(i=S.sel.i){const r=kindOf(S.n,i);if(!r)return;stop();onStep();remember('');const o=opt(),st=T[S.n];for(const j of S.allW?Object.keys(o.L).map(Number):[K()]){const m=Rm(st,'',i),w={w:false,b:S.oneB&&j>1};r==='heel'?change(st,o.L,j,S.b,v=>m.set(v,due(st,m,v,heel(S.n,v,j))),w):level(st,o.L,j,S.b,m,MT[r][j-1],w)}mine(o);save();go()},
+  table(i=S.sel.i){const r=kindOf(S.n,i);if(!r)return;stop();onStep();remember('');const o=opt(),st=T[S.n];for(const j of S.allW?Object.keys(o.L).map(Number):[K()]){const m=Rm(st,'',i),w={w:false,b:S.oneB&&j>1};r==='heel'?change(st,o.L,j,S.b,v=>m.set(v,due(st,m,v,heel(S.n,v,j))),w):level(st,o.L,j,S.b,m,tabled(r,S.n,null,j),w)}mine(o);save();go()},
   sharp(){const i=S.sel.i,st=T[S.n];edit(v=>setR(st,v,i,0),'')},
   whole(){S.shp=T[S.n].of[S.sel.i];S.sel={t:'s',i:S.shp};S.tool='move';go()},
   dropS(s){if(M[S.n].sh.length<2){toast('זו הצורה היחידה באות. אפשר למחוק את האות כולה, תחת ״האות״.');return}reshape(l=>dropShape(l,s),{all:1});S.sel=null;S.shp=-1;go();toast('הצורה נמחקה מכל המשקלים. אפשר להחזיר עם החץ למעלה.')},
