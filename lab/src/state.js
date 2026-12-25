@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),r1=v=>+(+v).toFixed(2),copy=o=>JSON.parse(
 const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,'ת':12,'ט':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'צ':10,'ף':10,'ץ':10,'ל':9,'ך':9,'ז':6,'י':3,'ן':3};
 /* M holds the letters, T how the points of each one are joined */
 let M=copy(DATA);const T={},tie=n=>{if(M[n])T[n]=bare(M[n]);else delete T[n]};
-const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,gap:1.6,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
+const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',row:'w',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,gap:1.6,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
 const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
 try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','gap','an','ui','open'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
 const keepUi=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(S))}catch{}};
