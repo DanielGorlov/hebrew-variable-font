@@ -1,7 +1,7 @@
 /* ---- the shared measures (spec, chapters 5 and 10): one table for all the letters, one number for each weight ----
    The points of a letter stay the only truth. A change in the table moves what sits on it, in this weight and in every balance. A corner with another number is an exception, and stays */
 const ROWS=[['sh','כתף',.5],['up','פינה פנימית למעלה',.5],['lo','פינה פנימית למטה',.5],['leg','עיגול מעל כף רגל',.5],['big','עיגול גדול',.5],['slit','רוחב חריץ',1],['foot','גובה רגל',1],['roof','עובי גג',1]],HEEL=['heel','פינה פנימית של הרגל',.5],KINDS=[...ROWS.slice(0,3),HEEL,...ROWS.slice(3,5)];
-let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[4,4,4,4,4,4,4,4,4,4],slit:[3,2,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,8,8],roof:[2,2,2,2,2,2,2,2,2,2]};
+let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[3,3,3,3,3,3,3,3,3,3],slit:[3,2,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,8,8],roof:[2,2,2,2,2,2,2,2,2,2]};
 const putTable=d=>{for(const[r]of ROWS){const a=d?.v?.[r];if(Array.isArray(a)&&a.length===10&&a.every(x=>typeof x==='number'&&x>=0&&x<=15))MT[r]=a.slice()}};
 const tableLim=r=>r==='slit'?[1,9]:r==='foot'?[1,12]:r==='roof'?[1,6]:[0,8];
 /* the inner corner of the foot has no number of its own: what the right stem and the foot have above one cube, together, and never more than the upper corner across the space, or than the slit leaves of the space. top is that corner */
@@ -21,9 +21,11 @@ function rowOf(n,r){if(r==='heel'&&!heelParts(n))return[];const st=T[n],q=(M[n].
 /* what the number of the table means in one state: a thin stem needs a rounder corner to hold on to the roof, and a corner has only so much room */
 const due=(st,m,v,x)=>{const[a,z]=m.lim(v);return Math.max(a,Math.min(z,m.i===undefined?x:Math.max(x,need(st,v,m.i))))};
 const sits=(st,m,v,x)=>Math.abs(m.get(v)-due(st,m,v,x))<.01;
+/* a corner that is sharp here is not a big round with another number, and a slit that has closed is not a narrow one: neither is an exception */
+const absent=(r,m,v)=>(r==='big'||r==='slit')&&m.get(v)<.01;
 /* the exceptions of a row in one weight, in the letters where that weight is locked */
-const strays=(r,k)=>[...ABC].flatMap(n=>{const l=M[n]&&opt('font',n).L[k];return!l?[]:rowOf(n,r).flatMap(m=>{const x=[...new Set(l.filter(s=>!sits(T[n],m,s.v,tabled(r,n,s.v,k))).map(s=>r1(m.get(s.v))))];return x.length?[{n,i:m.i,x}]:[]})});
-const offTable=v=>{const i=S.sel?.i,r=S.sel?.t==='c'&&i<T[S.n].N&&ruled(S.n,i);return!!r&&!sits(T[S.n],Rm(T[S.n],'',i),v,tabled(r,S.n,v,K()))};
+const strays=(r,k)=>[...ABC].flatMap(n=>{const l=M[n]&&opt('font',n).L[k];return!l?[]:rowOf(n,r).flatMap(m=>{const x=[...new Set(l.filter(s=>!absent(r,m,s.v)&&!sits(T[n],m,s.v,tabled(r,n,s.v,k))).map(s=>r1(m.get(s.v))))];return x.length?[{n,i:m.i,x}]:[]})});
+const offTable=v=>{const i=S.sel?.i,r=S.sel?.t==='c'&&i<T[S.n].N&&ruled(S.n,i);const m=r&&Rm(T[S.n],'',i);return!!r&&!absent(r,m,v)&&!sits(T[S.n],m,v,tabled(r,S.n,v,K()))};
 function setKind(r){const i=S.sel?.i,l=M[S.n];if(S.sel?.t!=='c')return;remember('');l.kd=(l.kd||[]).filter(q=>q[0]==='slit'||q[1]!==i);if(r)l.kd.push([r,i]);tie(S.n);save();go()}
 
 /* a level line of the letter goes from row a to row b, with the curves that end level on it. Of the foot only what shows, of the roof also what lies under it */

@@ -94,7 +94,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k){S.open[
 $('wt').addEventListener('input',e=>setT((e.target.value-100)/800));$('bl').addEventListener('input',e=>setP(1-e.target.value/100));
 const number=t=>{const x=parseFloat(String(t).replace(',','.'));return isFinite(x)?x:null};
 document.addEventListener('input',e=>{const t=e.target,letters=s=>[...s].filter(c=>ABC.includes(c)||c===' ').join('');
-  if(t.id==='olI'){S.ol=+t.value;pushSet('outline');go()}else if(t.id==='sizeI'){S.size=+t.value;go(true);keepUi()}else if(t.id==='gapI'){S.gap=+t.value;go(true);keepUi()}else if(t.id==='wordsI'){S.words=letters(t.value);go(true);keepUi()}else if(t.id==='wordL'){S.words=letters(t.value);drawer();keepUi()}else if(t.id==='skO'){S.skOp=+t.value;boards();keepUi()}
+  if(t.id==='olI'){S.ol=+t.value;pushSet('outline');go()}else if(t.id==='sizeI'){S.size=+t.value;go(true);keepUi()}else if(t.id==='gapI'){S.sp=+t.value;go(true);keepUi()}else if(t.id==='wordsI'){S.words=letters(t.value);go(true);keepUi()}else if(t.id==='wordL'){S.words=letters(t.value);drawer();keepUi()}else if(t.id==='skO'){S.skOp=+t.value;boards();keepUi()}
   else if(t.id==='nameI'){remember('name');opt().n=t.value.slice(0,24)||'בלי שם';save();boards();drawer();axes()}else if(t.closest('.m')&&t.type==='range'){const m=handles().find(m=>m.id===t.closest('.m').dataset.m);if(m)step(m,+t.value)}});
 /* a typed number counts when it is finished: Enter, or leaving the field */
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='kindI'){setKind(t.value);return}if(t.id==='skF'){if(t.files[0])addSketch(t.files[0]);return}if(!t.matches('.num'))return;const x=number(t.value);
