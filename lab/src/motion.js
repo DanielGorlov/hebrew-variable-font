@@ -18,7 +18,7 @@ function anStep(now){if(!anSeen()){AN.raf=0;return}AN.p+=Math.min(50,now-AN.last
 const anGo=()=>{if(!AN.raf&&anSeen()){AN.last=performance.now();AN.raf=requestAnimationFrame(anStep)}};
 
 /* the comparison in motion. It moves the place on the axes itself, so the letters, the sliders and the map go together, along the same tour. When he leaves without stopping it, he is back where he was */
-const FM={to:0,p:0,from:null,was:null,quiet:-1e4},inFilm=()=>S.place==='cmp'&&S.cmp.way==='anim',filmOn=()=>{if(inFilm()&&S.an.on&&!S.play)film()};
+const FM={to:0,p:0,from:null,was:null},inFilm=()=>S.place==='cmp';
 function filmLeg(to,from){const w=anWay()[to];FM.to=to;FM.p=0;FM.from=from;FM.len=Math.max(.2,Math.abs(w[0]-from[0])/TOP,S.an.way==='t'?0:Math.abs(w[1]-from[1]))}
 /* together, from where he stands: it joins the wave at the nearest place on the map, and what is between the two fades away on the way */
 function filmBoth(){let best=1/0;const at=at2(S.t,S.b);for(let i=0;i<24*LOOP;i++){const z=at2(...both(i/24)),d=Math.hypot(z[0]-at[0],z[1]-at[1]);if(d<best-1e-6){best=d;FM.q=i/24}}const z=both(FM.q),off=[S.t-z[0],S.b-z[1]];FM.p=0;let last=0;

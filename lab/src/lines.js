@@ -23,35 +23,3 @@ function lines(n,t,v,f,one,grid){const w=T[n].w,{mx,my,mb,fs=1.25}=f,y1=15+mb,z=
   if(z){const[x,l,s,r]=z,c=x+l+s/2;if(S.bal)o+=`<path class="bal" d="M${r1(c)} ${-Math.min(my,.9)}V15.6" stroke="var(--bal)" stroke-width="${one?.09:.16}" stroke-dasharray=".5 .34" fill="none"/>`;
     if(S.nums)o+=`<g class="nm3" font-size="${r1(fs*10)/10}" text-anchor="middle">${spread([[x+l/2,l],[c,s],[x+l+s+r/2,r]],fs).map(([a,q],i)=>`<text x="${r1(a)}" y="${(15.8+fs*.92).toFixed(2)}" fill="var(${i===1?'--bal':'--ink'})">${+q.toFixed(1)}</text>`).join('')}</g>`}
   return o}
-
-/* ---- comparing: letters, weights and balances beside each other. Only to look at: a press opens the letter where it is edited ---- */
-const CMPB=[100,75,50,25,0],CMPW=[['table','טבלה'],['rows','משקלים ואיזונים'],['anim','אנימציה']];
-const soundCmp=c=>{const pick=(l,from,d)=>{const o=Array.isArray(l)?from.filter(x=>l.includes(x)):d;return o};return{n:pick(c?.n,[...ABC],['ח','מ']),k:pick(c?.k,WTS,[9,7,5,3]),b:pick(c?.b,CMPB,[75]),way:c?.way==='anim'?'anim':['rows','one','two'].includes(c?.way)?'rows':'table'}};
-S.cmp=soundCmp(S.cmp);
-const cmpRows=live=>[...ABC].filter(n=>M[n]&&S.cmp.n.includes(n)).flatMap(n=>{const one=only(n,optFor(n,live)),l=CMPB.filter(b=>S.cmp.b.includes(b)).map(b=>({n,b,one}));return one?l.slice(0,1):l}),cmpKs=()=>WTS.filter(k=>S.cmp.k.includes(k));
-/* a letter that was drawn at one weight only looks the same at all of them, and that is said beside it */
-const only=(n,o)=>{const k=Object.keys(o.L);return k.length===1&&o.L[k[0]].length<2?+k[0]:0};
-const optFor=(n,live)=>live&&n===S.n?opt():opt('font',n);
-function cmpCell({n,b,k,one,now,at},{h,fs},live){const o=optFor(n,live),t=(k-1)/8,v=val(n,o,t,at??snapB(t,bFor(b/100,t))),w=T[n].w,f={mx:.7,my:1,mb:cmpMb(fs),fs},H=15+f.my+f.mb,here=S.place==='letter'&&n===S.n&&Math.abs(t-S.t)<.01&&Math.abs(balance()-b/100)<.01;
-  return`<button class="cc ${here?'on':now?'now':''} ${one&&k!==one&&k<10?'dim':''}" data-cmp="${n},${k},${b}" aria-label="${n}, משקל ${Math.round(100*k)}${one?'':`, איזון ${Math.round(b)}`}"><svg style="height:${h}px;width:${h*(w+2*f.mx)/H}px" viewBox="${-f.mx} ${-f.my} ${w+2*f.mx} ${H}" aria-hidden="true">${ink(n,v)}${lines(n,t,v,f,h>320,true)}</svg></button>`}
-/* fills a place with what was chosen, as large as it fits in one look. When there is too much of it, it scrolls */
-const cmpMb=fs=>S.nums?1+fs*1.04:1,cmpFit=(f,wide,px=10.5,min=1.25)=>{let fs=min,h;for(let i=0;i<4;i++){const H=16+cmpMb(fs);h=Math.max(phone()?62:74,f(wide/H));fs=Math.min(2.6,Math.max(min,px*H/h))}return{h,fs}};
-const label=(n,one,t)=>`<div class="cr"><b>${n}</b>${one?`<span>עוצבה רק ב-${one}00</span>`:t?`<span>${t}</span>`:''}</div>`;
-function compare(el,live){const rows=cmpRows(live),ks=cmpKs(),W=el.clientWidth-30,Hh=el.clientHeight-22,way=S.cmp.way,two=way!=='table',gap=8,ns=[...ABC].filter(n=>M[n]&&S.cmp.n.includes(n));if(two?!ns.length:!rows.length||!ks.length){el.innerHTML=`<p class="none">${two?'בוחרים לפחות אות אחת.':'בוחרים לפחות אות אחת, משקל אחד ואיזון אחד.'}</p>`;return}
-  const wide=Math.max(...ns.map(n=>T[n].w))+1.4;
-  if(!two){const lab=phone()?48:92,h=cmpFit(as=>Math.min((Hh-22)/rows.length-gap,((W-lab)/ks.length-gap)/as),wide);let last='';
-    el.innerHTML=`<div class="cg" style="grid-template-columns:${lab}px repeat(${ks.length},max-content)"><span></span>${ks.map(k=>`<b class="ch">${k}00</b>`).join('')}${rows.map(r=>{const head=r.n!==last;last=r.n;return label(head?r.n:'',r.one,`איזון ${r.b}`)+ks.map(k=>cmpCell({...r,k},h,live)).join('')}).join('')}</div>`;return}
-  // in motion: every letter once, large, all of them at the place on the axes where the sliders stand
-  if(way==='anim'){const kt=1+8*S.t,one=ns.map(n=>only(n,optFor(n,live))),cap=one.some(Boolean)?20:0,N=ns.length,fit=c=>as=>Math.min(Hh/Math.ceil(N/c)-gap-cap,(W/c-gap)/as);let c=1;for(let i=2;i<=N;i++)if(fit(i)(wide/18.3)>fit(c)(wide/18.3)+.5)c=i;const h=cmpFit(fit(c),wide,15,.5);
-    el.innerHTML=`<div class="fg" style="grid-template-columns:repeat(${c},max-content)">${ns.map((n,i)=>`<div>${cmpCell({n,one:one[i],k:kt,b:100*atOf(S.t,S.b),at:S.b},h,live)}${cap?`<small>${one[i]?`עוצבה רק ב-${one[i]}00`:''}</small>`:''}</div>`).join('')}</div>`;return}
-  // two parts, one above the other: all the weights at this balance, and all the balances at this weight. In each of them a row for every letter
-  const once=Object.fromEntries(ns.map(n=>[n,only(n,optFor(n,live))])),lab=Object.values(once).some(Boolean)?phone()?48:92:phone()?26:40,h=cmpFit(as=>Math.min((Hh-108)/(2*ns.length)-gap,((W-lab)/10-gap)/as),wide),cw=Math.ceil(h.h*wide/(16+cmpMb(h.fs))),p=100*balance(),bs=stopsB(),kt=1+8*S.t;
-  const part=(t,s,heads,row)=>`<h3>${t} <span>${s}</span></h3><div class="cg" style="grid-template-columns:${lab}px repeat(10,${cw}px)"><span></span>${heads.map(([x,on])=>`<b class="ch ${on?'on':''}">${x}</b>`).join('')}${'<i></i>'.repeat(10-heads.length)}${ns.map(n=>{const c=row(n);return label(n,once[n])+c.map(x=>cmpCell({n,one:once[n],...x},h,live)).join('')+'<i></i>'.repeat(10-c.length)}).join('')}</div>`,near=k=>k===Math.round(kt),atB=b=>Math.abs(b-S.b)<.02;
-  el.innerHTML=`<div class="c2">${part('כל המשקלים',`באיזון ${Math.round(p)}`,WTS.map(k=>[k+'00',near(k)]),n=>WTS.map(k=>({k,b:p,now:near(k)})))}${part('כל האיזונים',`במשקל ${Math.round(100*kt)}`,bs.map(b=>[Math.round(100*atOf(S.t,b)),atB(b)]),n=>(once[n]?[S.b]:bs).map(b=>({k:kt,b:100*atOf(S.t,b),now:atB(b)})))}</div>`}
-/* what to compare is chosen in the side panel */
-function cmpFold(){const chips=(k,t,l)=>{const all=l.every(([v])=>S.cmp[k].includes(v));return`<div class="chh"><b>${t}</b><button class="lnk" data-chall="${k}">${all?'לנקות':'הכול'}</button></div><div class="chips" role="group" aria-label="${t}">${l.map(([v,n])=>`<button data-chip="${k},${v}" aria-pressed="${S.cmp[k].includes(v)}" class="${S.cmp[k].includes(v)?'on':''}">${n}</button>`).join('')}</div>`};
-  return fold('cmp','מה רואים','',chips('n','אותיות',[...ABC].filter(n=>M[n]).map(n=>[n,n]))+(S.cmp.way==='anim'?'<p>כל האותיות שבחרתם זזות יחד. לחיצה על אות עוצרת, ולחיצה נוספת פותחת אותה לעריכה.</p>':S.cmp.way==='rows'?'<p>סליידר המשקל משנה את החלק התחתון, וסליידר האיזון את העליון.</p>':chips('k','משקלים',WTS.map(k=>[k,k+'00']))+chips('b','איזונים',CMPB.map(b=>[b,b])))+(S.cmp.way==='anim'?'':'<p>המסך הזה רק לתצוגה. לחיצה על אות פותחת אותה לעריכה, באותו משקל ובאותו איזון.</p>'))}
-const chipsOf=k=>k==='n'?[...ABC].filter(n=>M[n]):k==='k'?WTS:CMPB;
-function chip(s){const[k,x]=s.split(','),v=k==='n'?x:+x,l=S.cmp[k];S.cmp[k]=l.includes(v)?l.filter(y=>y!==v):[...l,v];go()}
-function chipAll(k){const l=chipsOf(k);S.cmp[k]=l.every(v=>S.cmp[k].includes(v))?[]:[...l];go()}
-function openCmp(s){const[n,k,b]=s.split(',');stop();if(n!==S.n){S.n=n;S.o='font'}S.sel=null;S.shp=-1;pen=null;S.on=false;S.tool='move';S.place='letter';S.t=(k-1)/8;S.want=[1,b/100];S.b=snapB(S.t,bFor(b/100,S.t));go()}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מעבדת הפונט 2</title>
-<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, a large animation, words set in the letters, guide lines and stem widths that can be turned on and off, and a screen that shows letters, weights and balances side by side. Similar to a small glyph editor such as Glyphs or Fontra.">
+<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, a large animation, words set in the letters, guide lines and stem widths that can be turned on and off, one screen that compares letters, weights and balances, with ready views, before and after against saved states, and a picture of the table to copy. Similar to a small glyph editor such as Glyphs or Fontra.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>/*CSS*/</style>
 </head>
@@ -15,6 +15,7 @@
     <div class="places"><button data-go="letter" id="goL"></button><button data-go="cmp">השוואה</button><button data-go="text">טקסט</button></div>
     <div class="acts">
       <span class="saved" id="saved"></span>
+      <button class="keepB" data-saves title="שומר את כל האותיות כמו שהן עכשיו, כדי להשוות אליהן אחר כך">לשמור מצב</button>
       <button class="ib" id="undo" aria-label="ביטול פעולה"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3.5 7.5 7 11M4 7.5h8a4.5 4.5 0 0 1 0 9H8"/></svg></button>
       <button class="ib" id="redo" aria-label="חזרה על פעולה"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l3.5 3.5L13 11M16 7.5H8a4.5 4.5 0 0 0 0 9h4"/></svg></button>
       <span class="sep"></span>
@@ -43,6 +44,7 @@
         <div class="film" id="film" hidden></div>
       </section>
       <div class="more" id="more"></div>
+      <section class="bigA" id="bigA" aria-label="המצב המסומן, גדול" hidden><div id="bigT"></div><div class="big" id="big"></div></section>
     </aside>
   </div>
 </div>

@@ -5,7 +5,7 @@ const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,
 let M=copy(DATA);const T={},tie=n=>{if(!M[n]){delete T[n];return}T[n]=bare(M[n]);if(M[n].kd?.some(q=>q[0]==='heel'))T[n].follow=(a,b,k)=>follow(n,a,b,k)};
 const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',row:'w',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,sp:1,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
 const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
-try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open','whl'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open','whl','views','viewsAt'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
 const keepUi=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(S))}catch{}};
 const K=()=>Math.round(1+8*S.t),opts=(n=S.n)=>M[n]?.o||[],opt=(i=S.o,n=S.n)=>opts(n).find(o=>o.i===i)||opts(n)[0];
 const val=(n,o,t,b)=>shape(T[n],o.L,t,b),now=()=>val(S.n,opt(),S.t,S.b);
@@ -64,5 +64,5 @@ function arrive(s){if(D){late=s;return}let c=false;const seen={};
     if(l)M[n]=l;else delete M[n];tie(n);AT[n]=x.at;if(n===S.n){S.sel=null;S.shp=-1;pen=null;if(!opts().some(o=>o.i===S.o))S.o='font'}c=true}
   if(first){first=false;say('נשמר');for(const n in AT)if(AT[n]>(seen[n]||0))later(n,300)}if(c)go()}
 const onDragEnd=()=>{if(late){const s=late;late=null;arrive(s)}};
-(async()=>{try{db=await window.claude?.use?.('db')||null;if(!db)return;db.collection('font').onSnapshot(arrive,()=>say('נשמר במכשיר'));
-  let one=true;db.collection('settings').onSnapshot(s=>{let c=false;if(one){one=false;if(SET.measures.at>(s.docs.find(d=>d.id==='measures')?.data()?.at||0))pushSet('measures')}for(const d of s.docs){const o=SET[d.id],x=d.data();if(o&&x&&x.at>o.at){o.at=x.at;o.put(x);c=true}}if(c)go()},()=>{})}catch{}})();
+(async()=>{try{db=await window.claude?.use?.('db')||null;if(!db)return;db.collection('font').onSnapshot(arrive,()=>say('נשמר במכשיר'));db.collection('states').onSnapshot(arriveS,()=>{});
+  let one=true;db.collection('settings').onSnapshot(s=>{let c=false;if(one){one=false;for(const k of['measures','views'])if(SET[k].at>(s.docs.find(d=>d.id===k)?.data()?.at||0)){const at=SET[k].at;pushSet(k);SET[k].at=at}}for(const d of s.docs){const o=SET[d.id],x=d.data();if(o&&x&&x.at>o.at){o.at=x.at;o.put(x);c=true}}if(c)go()},()=>{})}catch{}})();
