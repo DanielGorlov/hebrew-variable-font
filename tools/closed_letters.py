@@ -1,7 +1,7 @@
 """ם and ס in every weight and balance, from the rules that are already closed for ח and מ (spec, chapters 5 and 7).
 
 Usage, from the root of the repository: python3 tools/closed_letters.py letters.json out.json
-It reads the two letters as they are, with only their 700, and writes them with one more option, "all", that has all the weights. ס gets "short" too, another way for its new corner.
+It reads the two letters as they are, with only their 700, and writes them with one more option, "all", that has all the weights. ס gets "short" and "light" too, two other ways for its lower corners.
 Nothing is written to the lab. The only new decisions are the two inner corners at the bottom of ס: LOW (right) and LEFT.
 
 Their form gets one more point, where the right stem meets the roof, because near the flipped end that corner is round, as in ח and מ.
@@ -12,10 +12,14 @@ import sys
 
 FOOT = [1, 2, 3, 4, 5, 6, 7, 8, 8, 8]
 UP = [3, 3, 3, 3, 3, 3, 2, 1, 0, 0]  # the upper inner corner, the shared rule
-LOW = [3, 3, 3, 3, 3, 3, 2, 1, 0, 0]  # ס, below on the right: the same as the corner across the space
+LOW = {  # ס, below on the right
+    "all": [3, 3, 3, 3, 3, 3, 2, 1, 0, 0],  # the same as the corner across the space
+    "light": [2, 2, 3, 3, 3, 3, 2, 1, 0, 0],  # equally thick along the line, only where stem and base are one or two cubes (Danny, 25.12 20:18)
+}
 LEFT = {  # ס, below on the left: only where the base is thin, or the wall tears between it and the round outside
     "all": [3, 2, 1, 0, 0, 0, 0, 0, 0, 0],  # 4 less the height of the base, like the corner over a thin left stem
     "short": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+    "light": [2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
 }
 BIG = 3
 ROUND_RIGHT = {8: {1: (1, 1.5)}, 9: {3: (.5, 1), 2.5: (1, 1.5), 2: (1.5, 2), 1.5: (1.75, 2.5), 1: (2, 3)}}
@@ -39,7 +43,7 @@ def state(n, k, l, way="all"):
         pts += [(r, floor), (r, 2 + ry), (r + rx, 2), (11, 2), (11, 15), (0, 15)]
         left = 0
     else:
-        q, left = LOW[k - 1], LEFT[way][k - 1]
+        q, left = LOW.get(way, LOW["all"])[k - 1], LEFT[way][k - 1]
         pts += [(r - q, floor), (r, floor - q), (r, 2 + ry), (r + rx, 2), (11, 2), (11, 15 - BIG), (11 - BIG, 15), (BIG, 15), (0, 15 - BIG)]
     pts += [(0, 5), (3, 2)]
     rounds = [0] * len(pts)
@@ -87,6 +91,7 @@ def build(letters):
         d["o"].append({"i": "all", "n": "כל המשקלים, הצעה", "L": weights(n)})
         if n == "ס":
             d["o"].append({"i": "short", "n": "כל המשקלים, פינה חדה מ-300", "L": weights(n, "short")})
+            d["o"].append({"i": "light", "n": "כל המשקלים, עובי אחיד רק ב-100 וב-200", "L": weights(n, "light")})
         out[n] = d
     return out
 
