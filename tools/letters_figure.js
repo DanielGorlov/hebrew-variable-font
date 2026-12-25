@@ -13,7 +13,7 @@ const [, , data, out] = process.argv;
     // the parts that are not a stem or the roof, as boxes: x, y, width, height (chapter 3)
     const P = {
       א: [[['arm', 1, 2, 3, 2], ['arm', 1, 4, 3, 3], ['foot', 1, 6, 2, 9]], [UP, LOW]], ג: [[], [UP]], ד: [[['foot', 3, 2, 2, 13]], [UP]], ו: [[['foot', 0, 2, 2, 13]], [UP]],
-      ח: [[['arm', 7, 2, 2, 2]], []], כ: [[], [MID]], מ: [[['foot', 8, 5, 2, 10]], [LOW]], ם: [[['fill', 7, 8, 3, 7]], [LOW]], נ: [[], [MID]], ס: [[['fill', 7, 5, 3, 10]], [LOW]],
+      ח: [[['arm', 7, 2, 3, 3]], []], כ: [[], [MID]], מ: [[['foot', 8, 5, 2, 10]], [LOW]], ם: [[['fill', 7, 8, 3, 7]], [LOW]], נ: [[], [MID]], ס: [[['fill', 7, 5, 3, 10]], [LOW]],
       ר: [[['foot', 4, 2, 2, 13]], [UP]], ת: [[['foot', 0, 6, 2, 9], ['foot', 4, 2, 2, 13]], [LOW]] };
     let k = 0;
     const at = n => shape(T[n], opt('font', n).L, .75, 0);
