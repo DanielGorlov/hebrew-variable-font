@@ -1,7 +1,7 @@
 /* ---- the shared measures (spec, chapters 5 and 10): one table for all the letters, one number for each weight ----
    The points of a letter stay the only truth. A change in the table moves what sits on it, in this weight and in every balance. A corner with another number is an exception, and stays */
 const ROWS=[['sh','כתף',.5],['up','פינה פנימית למעלה',.5],['lo','פינה פנימית למטה',.5],['leg','עיגול מעל כף רגל',.5],['big','עיגול גדול',.5],['slit','רוחב חריץ',1],['foot','גובה רגל',1],['roof','עובי גג',1]],KINDS=ROWS.slice(0,5);
-let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[4,4,4,4,4,4,4,4,4,4],slit:[3,2.5,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,7,7],roof:[2,2,2,2,2,2,2,2,2,2]};
+let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[4,4,4,4,4,4,4,4,4,4],slit:[3,2.5,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,8,8],roof:[2,2,2,2,2,2,2,2,2,2]};
 const putTable=d=>{for(const[r]of ROWS){const a=d?.v?.[r];if(Array.isArray(a)&&a.length===10&&a.every(x=>typeof x==='number'&&x>=0&&x<=15))MT[r]=a.slice()}};
 const tableLim=r=>r==='slit'?[1,9]:r==='foot'?[1,12]:r==='roof'?[1,6]:[0,8];
 const shared=()=>ROWS.map(([r,n,s])=>({id:'t-'+r,n,r,s,even:1,get:(v,k=K())=>MT[r][k-1],lim:()=>tableLim(r)})),handles=()=>[...marked(),...meas(),...shared()];
