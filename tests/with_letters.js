@@ -1,0 +1,4 @@
+// The lab page with the twelve letters as they were on 2026-12-24, when מ still had seven options and א כ still had their exceptions.
+// The tests that need options, exceptions or the old look use it, so they do not depend on what Daniel draws later
+const fs = require('fs'), path = require('path'), os = require('os'), at = p => path.resolve(__dirname, p), put = s => s.trim().replace(/</g, '\\u003c');
+module.exports = () => { const page = fs.readFileSync(at('../lab/index.html'), 'utf8'), now = put(fs.readFileSync(at('../lab/data/letters.json'), 'utf8')), then = put(fs.readFileSync(at('letters-2026-12-24.json'), 'utf8')), a = page.split(now); if (a.length !== 2) throw Error('lab/index.html was not built from lab/data/letters.json'); const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lab-')), 'index.html'); fs.writeFileSync(f, a.join(then)); return 'file://' + f; };

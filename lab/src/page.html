@@ -2,8 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מעבדת צורות לפונט</title>
-<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, a large animation, and words set in the letters. Similar to a small glyph editor such as Glyphs or Fontra.">
+<title>מעבדת הפונט 2</title>
+<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, a large animation, words set in the letters, guide lines and stem widths that can be turned on and off, and a screen that shows letters, weights and balances side by side. Similar to a small glyph editor such as Glyphs or Fontra.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>/*CSS*/</style>
 </head>
@@ -11,8 +11,8 @@
 <div class="app" id="app">
   <nav class="letters" id="letters" aria-label="אותיות"><div class="rail" id="rail"></div><button class="gridB" id="allB" aria-expanded="false">כל האותיות</button><div class="over" id="over" hidden></div><div class="rz t" data-rz="top"></div></nav>
   <header class="top">
-    <span class="brand">מעבדת הפונט</span>
-    <div class="places"><button data-go="letter" id="goL"></button><button data-go="text">טקסט</button></div>
+    <span class="brand">מעבדת הפונט 2</span>
+    <div class="places"><button data-go="letter" id="goL"></button><button data-go="cmp">השוואה</button><button data-go="text">טקסט</button></div>
     <div class="acts">
       <span class="saved" id="saved"></span>
       <button class="ib" id="undo" aria-label="ביטול פעולה"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3.5 7.5 7 11M4 7.5h8a4.5 4.5 0 0 1 0 9H8"/></svg></button>
@@ -30,10 +30,11 @@
       <div class="sub" id="sub"></div>
       <div class="boards" id="boards"></div>
       <div class="textv" id="textv" hidden></div>
+      <div class="cmpv cmp" id="cmpv" hidden></div>
       <section class="draw" id="draw" aria-label="משקלים ואיזונים"><div class="rz b" data-rz="bot"></div><div class="hd" id="drawH"></div><div class="tb" id="tb"></div></section>
     </main>
     <aside class="panel" id="panel" aria-label="הגדרות"><div class="rz s" data-rz="side"></div>
-      <section class="ax">
+      <section class="ax" id="axs">
         <div class="hdl"><span id="who"></span><span class="nums" id="nums"></span></div>
         <svg class="map" id="map" viewBox="0 0 264 146" role="img" aria-label="מפת המשקל והאיזון"></svg>
         <div class="sl"><label for="wt">משקל</label><input type="range" id="wt" min="100" max="1000" step="100"><div class="st2"><button data-ax="t,1" aria-label="כבד יותר">+</button><input class="num" id="wtv" inputmode="numeric" autocomplete="off" aria-label="משקל במספר"><button data-ax="t,-1" aria-label="קל יותר">−</button></div><button class="play" data-play="t" aria-label="להזיז את המשקל"></button></div>

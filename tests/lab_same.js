@@ -9,7 +9,7 @@ const STATES = []; for (let k = 1; k <= 9; k++) for (const b of k === 1 ? [0] : 
   const b = await chromium.launch(), one = await b.newPage(), two = await b.newPage(), er = []; for (const p of [one, two]) p.on('pageerror', e => er.push(e.message));
   await one.addInitScript(mk(store)); // the old page keeps its functions to itself, so a copy of it hands over the four that are needed here
   const page = fs.readFileSync(at('old/lab-2026-12-24.html'), 'utf8'), end = page.lastIndexOf('}\n</script>'); assert(end > 0); const copy = path.join(require('os').tmpdir(), 'old-lab-copy.html'); fs.writeFileSync(copy, page.slice(0, end) + ';window.__old={css,ink,inst,olW,S:()=>S};' + page.slice(end));
-  await Promise.all([one.goto('file://' + copy), two.goto('file://' + at('index.html'))]); await one.waitForTimeout(1000);
+  await Promise.all([one.goto('file://' + copy), two.goto(require('./with_letters')())]); await one.waitForTimeout(1000);
   const old = await one.evaluate(states => { const { css, ink, inst, olW } = window.__old, S = window.__old.S(), fill = css('--glyph'), o = { l: {}, het: states.map(([t, b]) => ink(inst(t, b), false)) }; for (const l of S.letters) o.l[l.n] = ink(l, false); return { ...o, fill, ol: olW() }; }, STATES);
   const got = await two.evaluate(async ([old, states]) => {
     S.ol = old.ol; const px = async s => { const c = new OffscreenCanvas(480, 480), g = c.getContext('2d', { willReadFrequently: true }), i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="-.5 -.5 16 16">${s}</svg>`); await i.decode(); g.drawImage(i, 0, 0); return g.getImageData(0, 0, 480, 480).data; };

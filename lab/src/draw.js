@@ -54,12 +54,11 @@ function sketchOf(n,t=S.t,b=S.b){const k=M[n]?.sk||{};let src,a;if(k.img){src='/
 const VIEWS={one:'אות אחת',opts:'כל האפשרויות',wts:'כל המשקלים'};
 const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):S.view==='wts'?WTS.map(k=>({o:opt(),t:(k-1)/8,b:bAt(k)})):[{o:opt(),t:S.t,b:S.b}];
 const active=c=>c.o.i===S.o&&(S.view!=='wts'||Math.abs(c.t-S.t)<.06);
-const frameOf=()=>{const one=S.view==='one',mx=one?2:1,my=one?1.3:.8;return{mx,my,H:15+2*my}};
+const frameOf=()=>{const one=S.view==='one',mx=one?2:1,my=one?1.3:.8,mb=S.nums&&!S.clean?2.3:my;return{mx,my,mb,H:15+my+mb}};
 function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view==='one',{mx,my,H}=frameOf(),x0=-mx,y0=-my,W=w+2*mx,plain=S.clean;let o='';
   const k=S.sk===2&&!plain&&sketchOf(n,c.t,c.b);if(k)o+=`<image href="${esc(k.src)}" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" preserveAspectRatio="none"/><g opacity="${S.skOp}">${ink(n,v)}</g>`;else o+=ink(n,v);
   if(plain)return`<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="האות ${n}">${o}</svg>`;
-  if(S.grid&&(one||on)){let l='';for(let i=Math.ceil(x0);i<=w+mx;i++)l+=`M${i} ${y0}V${y0+H}`;for(let j=Math.ceil(y0);j<=15+my;j++)l+=`M${x0} ${j}H${w+mx}`;o+=`<path d="${l}" stroke="#8d8d89" stroke-opacity=".34" stroke-width=".035" fill="none"/>`;if(one)o+=`<path d="M0 ${y0}V${y0+H}M${w} ${y0}V${y0+H}M${x0} 0H${w+mx}M${x0} 15H${w+mx}" stroke="#8d8d89" stroke-opacity=".8" stroke-width=".05" fill="none"/>`}
-  if(S.guides)o+=[[4,'--up'],[5,'--mid'],[lineAt(Math.round(1+8*c.t)),'--low']].map(([y,q])=>`<path d="M${x0} ${y}H${w+mx}" stroke="var(${q})" stroke-width=".07"/>`).join('');
+  o+=lines(n,c.t,v,frameOf(),one,one||on);
   if(S.ghost)o+=paths(st,val(n,c.o,S.ghost===1?0:1,S.ghost===1?0:c.b)).map(d=>d?`<path d="${d}" fill="none" stroke="#e8a13a" stroke-width=".1"/>`:'').join('');
   // the marked thing, and the points only while the letter itself is being edited
   if(on&&!S.play&&(editing()||S.sel||S.shp>=0)){const vis=edgeOf(n,v),s=S.sel,q=one?.17:.22,every=editing();

@@ -4,7 +4,7 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok '
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), er = []; p.setDefaultTimeout(4000); p.on('pageerror', e => er.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
   process.on('unhandledRejection', e => { console.log(String(e.stack).slice(0, 600), er); process.exit(1); });
-  await p.goto('file://' + path.resolve(__dirname, '../lab/index.html')); await p.waitForTimeout(300);
+  await p.goto(require('./with_letters')()); await p.waitForTimeout(300);
   const shot = async n => process.env.SHOTS && p.screenshot({ path: `${process.env.SHOTS}/${n}.png` });
   const at = (x, y, sel = '.bd.on>svg') => p.evaluate(([x, y, s]) => { const q = new DOMPoint(x, y).matrixTransform(document.querySelector(s).getScreenCTM()); return [q.x, q.y]; }, [x, y, sel]);
   const press = async (x, y, sel) => { const a = await at(x, y, sel); await p.mouse.click(...a); await p.waitForTimeout(20); };

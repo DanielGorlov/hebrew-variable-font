@@ -3,9 +3,9 @@ const $=i=>document.getElementById(i),r1=v=>+(+v).toFixed(2),copy=o=>JSON.parse(
 const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,'ת':12,'ט':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'צ':10,'ף':10,'ץ':10,'ל':9,'ך':9,'ז':6,'י':3,'ן':3};
 /* M holds the letters, T how the points of each one are joined */
 let M=copy(DATA);const T={},tie=n=>{if(M[n])T[n]=bare(M[n]);else delete T[n]};
-const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,guides:false,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,gap:1.6,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
-const UIKEY='hf-lab3-ui',phone=()=>innerWidth<=760;
-try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','guides','ghost','ol','sk','skOp','words','size','gap','an','ui','open'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
+const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,gap:1.6,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
+const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','gap','an','ui','open'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
 const keepUi=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(S))}catch{}};
 const K=()=>Math.round(1+8*S.t),opts=(n=S.n)=>M[n]?.o||[],opt=(i=S.o,n=S.n)=>opts(n).find(o=>o.i===i)||opts(n)[0];
 const val=(n,o,t,b)=>shape(T[n],o.L,t,b),now=()=>val(S.n,opt(),S.t,S.b);
@@ -16,7 +16,7 @@ const keepB=t=>{const[u,b]=[Math.min(1,S.want[0]),S.want[1]];t=Math.min(1,t);ret
 const rest=()=>{if(S.tool==='move')S.on=false};
 const setT=v=>{stop();rest();S.t=Math.round(toT(v)*8)/8;S.b=snapB(S.t,keepB(S.t));go()},setB=v=>{stop();rest();S.b=snapB(S.t,to01(v));S.want=[S.t,S.b];go()};
 /* a place between the steps, only by typing a number. An edit goes back to the nearest step */
-const typeT=v=>{stop();rest();S.t=toT((v-100)/800);S.b=keepB(S.t);go()},typeB=v=>{stop();rest();S.b=S.t?to01(v/100):0;S.want=[S.t,S.b];go()},onStep=()=>{const t=Math.round(S.t*8)/8;if(t!==S.t||S.oneB){S.t=t;S.b=snapB(t,S.b)}};
+const typeT=v=>{stop();rest();S.t=toT((v-100)/800);S.b=keepB(S.t);go()},typeB=v=>{stop();rest();S.want=[1,to01(v/100)];S.b=keepB(S.t);go()},onStep=()=>{const t=Math.round(S.t*8)/8;if(t!==S.t||S.oneB){S.t=t;S.b=snapB(t,S.b)}};
 const balances=t=>t?[...new Set([0,.17,.33,.5,.67,.83,1].map(b=>snapB(t,b)))]:[0];
 
 /* undo */
@@ -42,7 +42,7 @@ function sound(l){try{
   return o}catch{return null}}
 
 /* saving: in this browser at once, and in the lab's own database, one document per letter. The latest change to a letter wins */
-const KEY='hf-lab3-',AT={},wait={},busy={},idx=n=>'l'+ABC.indexOf(n);let db=null,assets=null,pen=null;
+const KEY='hf-lab4-',AT={},wait={},busy={},idx=n=>'l'+ABC.indexOf(n);let db=null,assets=null,pen=null;
 const say=s=>$('saved').textContent=s;
 function save(n=S.n){AT[n]=Date.now();try{localStorage.setItem(KEY+idx(n),JSON.stringify({at:AT[n],l:M[n]??null}))}catch{}say(db?'שומר…':'נשמר במכשיר');later(n,500)}
 const later=(n,ms)=>{if(!db)return;clearTimeout(wait[n]);wait[n]=setTimeout(()=>push(n),ms)};
