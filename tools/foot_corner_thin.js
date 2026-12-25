@@ -1,0 +1,14 @@
+// מ with a right stem of one cube: the lower corner 3 or 2, and how the corner grows with the stem. Rule: never more than one cube more than the right stem.
+// Usage, from the root of the repository: node tools/foot_corner_thin.js letters.json out.png
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), ALL = JSON.parse(fs.readFileSync(process.argv[2]));
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1240, height: 900 }, deviceScaleFactor: 2 }); await p.goto('file://' + path.resolve(__dirname, '../lab/index.html')); await p.waitForTimeout(300);
+  const d = await p.evaluate(ALL => { const n = 'מ'; M[n] = ALL[n]; tie(n); const L = opt('font', n).L, lo = rowOf(n, 'lo')[0], slit = meas(n).find(m => m.id === 's'), pic = v => `<svg viewBox="-.2 -.2 11.4 15.4">${ink(n, v)}</svg>`, r = (v, c) => fix(T[n], lo.set(v, c));
+    for (const s of L[3]) s.v = r(fix(T[n], slit.set(s.v, 2)), 3);
+    const at = (k, right) => val(n, opt('font', n), (k - 1) / 8, (k - right) / (k - 1) * -1 + 1), thin = v => Math.min(lo.get(v), numsOf(n, v)[2] + 1), KS = [6, 5, 4, 3, 2];
+    return { a: KS.map(k => { const v = at(k, 1); return { k, nums: numsOf(n, v).map(r1).join('|'), c: [lo.get(v), thin(v)], old: pic(v), now: pic(r(v, thin(v))) }; }), grow: [1, 1.5, 2, 3, 4].map(q => { const v = at(5, q); return { q: numsOf(n, v)[2], c: thin(v), svg: pic(r(v, thin(v))) }; }) }; }, ALL);
+  console.log(d.a.map(x => `${x.k}00 ${x.nums} ${x.c.join('->')}`).join(', ')); console.log(d.grow.map(x => `${x.q}: ${x.c}`).join(', '));
+  await p.setContent(`<style>*{margin:0;box-sizing:border-box}html,body{height:auto!important;overflow:visible!important}body{direction:rtl;font:20px/1.4 Heebo,'Noto Sans Hebrew',sans-serif;color:#161616;background:#fff;width:1240px;padding:30px 34px}svg{display:block;width:100%}svg g,svg path{fill:#161616;stroke:#161616;stroke-width:.2}
+    .g{display:grid;grid-template-columns:110px repeat(5,1fr);gap:16px 34px;align-items:center;text-align:center}.g span{color:#555}.g b{text-align:right;font-weight:700}h2{font-size:23px;margin:34px 0 14px;border-top:1px solid #d5d5d1;padding-top:22px}h2:first-child{border:0;margin-top:0;padding-top:0}</style>
+    <h2>גזע ימין ברוחב 1</h2><div class="g"><i></i>${d.a.map(x => `<span>${x.k}00</span>`).join('')}<b>ההצעה הקודמת</b>${d.a.map(x => x.old).join('')}<b>עם החוקיות שלך</b>${d.a.map(x => x.now).join('')}</div>
+    <h2>משקל 500, כשהגזע מתעבה</h2><div class="g"><i></i>${d.grow.map(x => `<span>גזע ${x.q}, פינה ${x.c}</span>`).join('')}<i></i>${d.grow.map(x => x.svg).join('')}</div>`);
+  await p.setViewportSize({ width: 1240, height: await p.evaluate(() => Math.ceil([...document.querySelectorAll('.g')].at(-1).getBoundingClientRect().bottom) + 30) }); await p.screenshot({ path: process.argv[3] }); await b.close(); })();
