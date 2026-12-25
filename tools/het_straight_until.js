@@ -1,5 +1,6 @@
 // ח at 900 and 1000: six options for how far the slit stays straight before it bends with the shoulder, from balance 69 (the font) to 100 (always straight).
 // A seventh option is straight everywhere too, but there the outer shoulder is as wide as the left stem (never more than 3), so the stem stays joined to the roof.
+// Danny chose 69, and 75 stays an open option (25.12 20:35): het-open.png shows only these two.
 // Pictures: every option in every balance, the straight slit from close by with both shoulders, and what happens from 800 to 1000.
 // Usage, from the root of the repository: node tools/het_straight_until.js letters.json outdir   (letters.json: ח as in the font). It draws on a copy, changes no letter, and writes the copy with the options to outdir/het-straight.json
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), A = JSON.parse(fs.readFileSync(process.argv[2])), out = process.argv[3];
@@ -26,6 +27,7 @@ const fs = require('fs'), path = require('path'), { chromium } = require('playwr
   const shot = async (html, f, w) => { await p.setContent(`<style>${css}body{width:${w}px}</style><main>${html}</main>`); await p.setViewportSize({ width: w, height: await p.evaluate(() => Math.ceil(document.querySelector('main').getBoundingClientRect().bottom)) }); await p.screenshot({ path: path.join(out, f) }); };
   const word = x => x.bent ? 'מתעגל' : x.neck < .15 ? '<s>מנותק</s>' : x.neck < .6 ? '<s>כמעט מנותק</s>' : '<u>ישר</u>', cells = q => q.map(x => `<div>${x.svg}<i>${x.bal}</i>${word(x)}</div>`).join('');
   await shot(d.w900.map((o, i) => `<section><h2>${o.n}${i ? '' : ' (עכשיו בפונט)'}</h2><div class="g" style="grid-template-columns:repeat(6,1fr)">${cells(o.q)}</div></section>`).join(''), 'het-straight-900.png', 1500);
+  await shot(d.w900.slice(0, 2).map((o, i) => `<section><h2>${o.n} (${['בפונט', 'אפשרות פתוחה'][i]})</h2><div class="g" style="grid-template-columns:repeat(6,1fr)">${o.q.map(x => `<div>${x.svg}<i>${x.bal}</i></div>`).join('')}</div></section>`).join(''), 'het-open.png', 1500);
   await shot(d.close.map((q, i) => `<section><h2>${['כתף 3, כמו עכשיו', 'כתף שקטנה יחד עם הגזע'][i]}</h2><div class="g" style="grid-template-columns:repeat(5,1fr)">${cells(q)}</div></section>`).join(''), 'het-straight-near.png', 1500);
   await shot(d.steps.map((q, i) => `<section><h2>${['עכשיו בפונט', 'ישר עד 100, עם כתף שקטנה'][i]}</h2><div class="g" style="grid-template-columns:repeat(4,1fr)">${q.map((x, j) => `<div>${x.svg}<i>${d.W4[j]}</i></div>`).join('')}</div></section>`).join(''), 'het-straight-weights.png', 1200);
   const line = q => q.map(x => `${x.bal}:${x.neck}${x.bent ? 'r' : ''}`).join(' '); console.log(d.w900.map(o => o.n + ' ' + line(o.q)).join('\n'), '\nweights that change:', d.reach, d.checks, 'broken:', d.bad.slice(0, 5)); await b.close(); })();
