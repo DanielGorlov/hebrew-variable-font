@@ -150,7 +150,7 @@ button svg,#anL *{pointer-events:none}
 .chh{display:flex;align-items:baseline;gap:8px}.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{min-width:34px;padding:5px 8px;background:var(--chrome);color:var(--mute)}.chips button:hover{color:var(--ink)}.chips button.on{background:var(--ink);color:#fff}
 /* numbers that can be typed */
 .num{width:100%;min-width:0;border:0;background:none;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;border-radius:5px;padding:2px 0;direction:ltr}
-.num:hover{background:rgba(0,0,0,.05)}.num:focus{background:var(--paper);outline:2px solid var(--sel)}
+.num:hover{background:rgba(0,0,0,.05)}.num:not(:focus,[data-sk]){cursor:ew-resize}.scrub,.scrub *{cursor:ew-resize!important;user-select:none}.num:focus{background:var(--paper);outline:2px solid var(--sel)}
 .m .r .num,.m .r output{width:52px;text-align:end;padding-inline:5px;direction:ltr}.nf{display:grid;gap:3px;flex:1;color:var(--mute);font-size:12px}.nf .num{background:var(--chrome);color:var(--ink);height:28px}
 .scope{padding-top:12px;border-bottom:1px solid var(--line)}.scope div:not(.seg){display:flex;flex-wrap:wrap;gap:6px}
 .here{flex-wrap:wrap}.here>span:not(.warn){flex:1;min-width:150px}.here #freeB{display:inline;padding:0;background:none;color:var(--sel)}
@@ -470,7 +470,7 @@ const ACT={
     reshape((l,m)=>{for(const x of m)x.v=fix(st,erase(st,x.v,s.t,s.i));tidy(l)});S.sel=null;if(S.shp>=M[S.n].sh.length)S.shp=-1;go()},
   level(){const i=S.sel.i,st=T[S.n],k=flat(st,now(),i)?1:0;edit(v=>{v=v.slice();v[2*i+k]=v[2*st.p[i]+k];return v},'')},
   turn(){const i=S.sel.i,st=T[S.n];if(st.arc[i]){reshape(l=>{turnArc(l,i)},{all:1});go();toast('העיגול התהפך בכל המשקלים.')}else edit(v=>{v=v.slice();v[2*st.N+i]=-v[2*st.N+i];return v},'')},
-  table(){const i=S.sel.i,r=kindOf(S.n,i);if(!r)return;stop();onStep();remember('');const o=opt(),st=T[S.n];for(const j of S.allW?Object.keys(o.L).map(Number):[K()]){const m=Rm(st,'',i),w={w:false,b:S.oneB&&j>1};r==='heel'?change(st,o.L,j,S.b,v=>m.set(v,due(st,m,v,heel(S.n,v,j))),w):level(st,o.L,j,S.b,m,MT[r][j-1],w)}mine(o);save();go()},
+  table(i=S.sel.i){const r=kindOf(S.n,i);if(!r)return;stop();onStep();remember('');const o=opt(),st=T[S.n];for(const j of S.allW?Object.keys(o.L).map(Number):[K()]){const m=Rm(st,'',i),w={w:false,b:S.oneB&&j>1};r==='heel'?change(st,o.L,j,S.b,v=>m.set(v,due(st,m,v,heel(S.n,v,j))),w):level(st,o.L,j,S.b,m,MT[r][j-1],w)}mine(o);save();go()},
   sharp(){const i=S.sel.i,st=T[S.n];edit(v=>setR(st,v,i,0),'')},
   whole(){S.shp=T[S.n].of[S.sel.i];S.sel={t:'s',i:S.shp};S.tool='move';go()},
   dropS(s){if(M[S.n].sh.length<2){toast('זו הצורה היחידה באות. אפשר למחוק את האות כולה, תחת ״האות״.');return}reshape(l=>dropShape(l,s),{all:1});S.sel=null;S.shp=-1;go();toast('הצורה נמחקה מכל המשקלים. אפשר להחזיר עם החץ למעלה.')},
@@ -563,7 +563,7 @@ const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,
 let M=copy(DATA);const T={},tie=n=>{if(!M[n]){delete T[n];return}T[n]=bare(M[n]);if(M[n].kd?.some(q=>q[0]==='heel'))T[n].follow=(a,b,k)=>follow(n,a,b,k)};
 const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',row:'w',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,sp:1,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
 const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
-try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open','whl'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
 const keepUi=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(S))}catch{}};
 const K=()=>Math.round(1+8*S.t),opts=(n=S.n)=>M[n]?.o||[],opt=(i=S.o,n=S.n)=>opts(n).find(o=>o.i===i)||opts(n)[0];
 const val=(n,o,t,b)=>shape(T[n],o.L,t,b),now=()=>val(S.n,opt(),S.t,S.b);
@@ -578,8 +578,8 @@ const typeT=v=>{stop();rest();S.t=toT((v-100)/800);S.b=keepB(S.t);go()},typeB=v=
 const balances=t=>t?[...new Set([0,.17,.33,.5,.67,.83,1].map(b=>snapB(t,b)))]:[0];
 
 /* undo */
-const past=[],next=[];let lastKey='',lastAt=0;
-const remember=(key,n=S.n,j)=>{const at=Date.now();if(key&&key===lastKey&&at-lastAt<900){lastAt=at;return}lastKey=key;lastAt=at;past.push({n,j:j||JSON.stringify(n==='*'?{M,MT}:M[n]??null)});if(past.length>200)past.shift();next.length=0};
+const past=[],next=[];let lastKey='',lastAt=0,hold=false;
+const remember=(key,n=S.n,j)=>{const at=Date.now();if(key&&key===lastKey&&(hold||at-lastAt<900)){lastAt=at;return}lastKey=key;lastAt=at;past.push({n,j:j||JSON.stringify(n==='*'?{M,MT}:M[n]??null)});if(past.length>200)past.shift();next.length=0};
 function back(from,to){const x=from.pop();if(!x)return;stop();to.push({n:x.n,j:JSON.stringify(x.n==='*'?{M,MT}:M[x.n]??null)});lastKey='';S.sel=null;S.shp=-1;pen=null;
   if(x.n==='*'){const o=JSON.parse(x.j),all=new Set([...Object.keys(M),...Object.keys(o.M)]);M=o.M;MT=o.MT;pushSet('measures');for(const n of all){tie(n);save(n)}}else{const l=JSON.parse(x.j);if(l)M[x.n]=l;else delete M[x.n];tie(x.n);S.n=x.n;save(x.n)}
   if(!opts().some(o=>o.i===S.o))S.o='font';go()}
@@ -800,10 +800,11 @@ function drawer(){if(!S.ui.bot[0]||S.place!=='letter')return;const k=K(),has=!!M
   if(S.tab==='a'){if(!$('anL'))tb.innerHTML='<div class="annum"><b id="anN"></b><span id="anT"></span><span id="anB"></span><p id="anS"></p></div><svg id="anL" role="img" aria-label="האות זזה בין הצירים"></svg><svg id="anM" viewBox="0 0 264 146" aria-hidden="true"></svg>';anDraw();anGo();return}
   if(S.tab==='c'){compare(tb,true);return}
   if(S.tab==='word'){tb.innerHTML=words(S.words,Math.max(30,S.ui.bot[1]-74),true);return}
-  const hh=Math.max(26,Math.min(120,S.ui.bot[1]-68));
-  if(S.tab==='all'){const o=opt(),bs=[0,1,2,3,4,5,6],sz=phone()?34:46;tb.innerHTML=`<div class="g all" style="grid-template-columns:44px repeat(7,minmax(44px,${Math.round(sz*1.5)}px))"><span></span>${bs.map(j=>`<small>${j===0?'מימין':j===6?'משמאל':''}</small>`).join('')}${WTS.map(q=>{const t=(q-1)/8,l=balances(t);return`<b>${q}00</b>`+bs.map(j=>{if(j>=l.length&&(q>1||j))return'<span></span>';const b=l[j],m=numsOf(S.n,val(S.n,o,t,b));return cell(o,t,b,q===k&&Math.abs(b-S.b)<.04,!!o.L[q]&&o.L[q].some(s=>Math.abs(s.b-b)<.012),m?m.map(r1).join('|'):Math.round(atOf(t,b)*100),sz)}).join('')}).join('')}</div>`;return}
-  const rows=opts().length,sz=rows>1?Math.max(30,Math.min(hh,58)):hh,bs=balances(S.t),cols=S.tab==='w'?10:bs.length;
-  tb.innerHTML=`<div class="g" style="grid-template-columns:${phone()?76:104}px repeat(${cols},minmax(46px,${Math.round(sz*1.35)}px))">${opts().map(o=>{const on=o.i===S.o;return`<button class="nm ${on?'on':''}" data-opt="${esc(o.i)}"><bdi>${esc(o.n)}</bdi></button>`+(S.tab==='w'?WTS.map(q=>{const b=bAt(q);return cell(o,(q-1)/8,b,on&&q===k,!!o.L[q],q+'00',sz)}):bs.map(b=>{const m=numsOf(S.n,val(S.n,o,S.t,b));return cell(o,S.t,b,on&&Math.abs(b-S.b)<.04,!!o.L[k]&&o.L[k].some(s=>Math.abs(s.b-b)<.012),m?m.map(r1).join('|'):Math.round(atOf(S.t,b)*100),sz)})).join('')}).join('')}</div>`}
+  // as high as the panel lets it be, and never wider than its own column, so that no letter stands on the next one
+  const hh=Math.max(26,Math.min(120,S.ui.bot[1]-68)),fits=(name,cols)=>Math.max(26,((tb.clientWidth-28-name)/cols-12)*15.9/(T[S.n].w+.9));
+  if(S.tab==='all'){const o=opt(),bs=[0,1,2,3,4,5,6],sz=phone()?34:Math.min(46,fits(44,7));tb.innerHTML=`<div class="g all" style="grid-template-columns:44px repeat(7,minmax(44px,${Math.round(sz*1.5)}px))"><span></span>${bs.map(j=>`<small>${j===0?'מימין':j===6?'משמאל':''}</small>`).join('')}${WTS.map(q=>{const t=(q-1)/8,l=balances(t);return`<b>${q}00</b>`+bs.map(j=>{if(j>=l.length&&(q>1||j))return'<span></span>';const b=l[j],m=numsOf(S.n,val(S.n,o,t,b));return cell(o,t,b,q===k&&Math.abs(b-S.b)<.04,!!o.L[q]&&o.L[q].some(s=>Math.abs(s.b-b)<.012),m?m.map(r1).join('|'):Math.round(atOf(t,b)*100),sz)}).join('')}).join('')}</div>`;return}
+  const rows=opts().length,bs=balances(S.t),cols=S.tab==='w'?10:bs.length,wide=phone()?76:104,sz=phone()?rows>1?Math.max(30,Math.min(hh,58)):hh:Math.min(rows>1?Math.max(30,Math.min(hh,58)):hh,fits(wide,cols));
+  tb.innerHTML=`<div class="g" style="grid-template-columns:${wide}px repeat(${cols},minmax(${Math.max(46,Math.ceil(sz*(T[S.n].w+.9)/15.9)+7)}px,${Math.round(sz*1.35)}px))">${opts().map(o=>{const on=o.i===S.o;return`<button class="nm ${on?'on':''}" data-opt="${esc(o.i)}"><bdi>${esc(o.n)}</bdi></button>`+(S.tab==='w'?WTS.map(q=>{const b=bAt(q);return cell(o,(q-1)/8,b,on&&q===k,!!o.L[q],q+'00',sz)}):bs.map(b=>{const m=numsOf(S.n,val(S.n,o,S.t,b));return cell(o,S.t,b,on&&Math.abs(b-S.b)<.04,!!o.L[k]&&o.L[k].some(s=>Math.abs(s.b-b)<.012),m?m.map(r1).join('|'):Math.round(atOf(S.t,b)*100),sz)})).join('')}).join('')}</div>`}
 
 /* the side panel. It is built again only when what is in it changes, so a slider stays under the finger */
 let sig='';
@@ -902,6 +903,50 @@ let raf=0;function stop(){S.play=null;cancelAnimationFrame(raf)}
 function halt(){const k=S.play;stop();if(k==='film'){const w=S.an.way;if(w!=='t'&&S.t)S.want=[S.t,S.b];setT(S.t);if(w!=='t'&&S.t)setB(S.b)}else if(k==='t')setT(S.t);else if(k)setB(S.b)}
 function play(k){if(S.play===k){halt();return}stop();S.play=k;let last=0;if(k==='b'&&S.t===0)S.t=.75;let ph=Math.acos(1-2*(k==='t'?S.t/TOP:S.b));const f=n=>{if(S.play!==k)return;const d=last?Math.min(60,n-last):0;last=n;ph+=d*S.an.speed*Math.PI/SWEEP;const v=(1-Math.cos(ph))/2;if(k==='t'){S.t=v*TOP;S.b=keepB(S.t)}else{S.b=v;S.want=[S.t,v]}go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}
 
+/* ---- helpers for the hand (spec, chapter 10): the wheel, dragging on a number, a double press on a slider, and a key that shows what was before ---- */
+/* one step on the axes: a whole jump, or with Alt a quarter of it */
+const stepT=(d,fine)=>fine?typeT(Math.round(100+800*S.t)+25*d):setT(((d>0?Math.floor(S.t*8+1e-6):Math.ceil(S.t*8-1e-6))+d)/8),
+stepB=(d,fine)=>{if(!S.t)return;if(fine)typeB(Math.round(1000*balance())/10+2.5*d);else setB(S.b+d*.5/(8*Math.min(1,S.t)))};
+/* what a place on the screen changes. It has a name and not an element, because the panel may be built again in the middle */
+const zone=t=>{const e=t?.closest?.('input[type=range],.num,.sl .st2,#map,#cmpv');if(!e)return'';if(e.id==='map')return'map';if(e.id==='cmpv')return'';if(e.closest('.sl'))return e.closest('.sl').querySelector('#wt')?'t':'b';const m=e.closest('.m');return m?'m:'+m.dataset.m:e.type==='range'&&e.id?'i:'+e.id:''};
+/* d steps up. side says that the hand moved sideways, the way the slider itself goes */
+function turn(z,d,fine,side){if(document.activeElement?.matches?.('.num'))document.activeElement.blur();const[k,id]=z.split(':');
+  if(k==='t')stepT(d,fine);else if(k==='b')stepB(side?-d:d,fine);else if(k==='m'){const m=handles().find(m=>m.id===id);if(m)nudge(m,d,fine?.5:m.s)}
+  else if(k==='i'){const e=$(id);if(e&&!e.disabled){e.value=+e.value+d*(+e.step||1);e.dispatchEvent(new Event('input',{bubbles:true}))}}}
+
+/* the wheel works only where the pointer was brought by hand. A slider that passes under it while the panel scrolls does not move.
+   A notch of a mouse is one step. The small moves of a trackpad are gathered, and the first of them counts at once */
+const MAC=/Mac|iP/.test(navigator.platform||''),NOTCH=50,WH={z:'',x:-1,y:-1,at:-1e4,act:false,u:0,r:0};
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.clientX===WH.x&&e.clientY===WH.y)return;WH.x=e.clientX;WH.y=e.clientY;WH.z=zone(e.target)},true);
+document.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;const z=zone(e.target),now=performance.now(),fresh=now-WH.at>200;WH.at=now;
+  if(fresh){WH.act=!!z&&z===WH.z;WH.u=WH.r=0}if(!WH.act){WH.z='';return}e.preventDefault();if(z!==WH.z)return;
+  // on a Mac the page follows the fingers, so there the numbers of the wheel are the other way round
+  const nat=MAC!==!!S.whl,unit=e.deltaMode===1?NOTCH/3:e.deltaMode===2?NOTCH:1,up=(nat?1:-1)*e.deltaY*unit,right=(nat?-1:1)*e.deltaX*unit,wide=Math.abs(right)>Math.abs(up);
+  const steps=(k,x,raw,notch,lead)=>{if(!x)return 0;if(e.deltaMode===0&&raw&&notch&&notch%120===0)return Math.sign(x)*Math.min(3,Math.round(Math.abs(notch)/120));if(fresh&&lead){WH[k]=0;return Math.sign(x)}if(WH[k]*x<0)WH[k]=0;WH[k]+=x;const n=Math.trunc(WH[k]/NOTCH);WH[k]-=n*NOTCH;return n};
+  const u=steps('u',up,e.deltaY,e.wheelDeltaY,!wide),r=steps('r',right,e.deltaX,e.wheelDeltaX,wide);
+  if(z==='map'){if(u)stepT(u,e.altKey);if(r)stepB(-r,e.altKey)}else{const d=wide?r:u;if(d)turn(z,d,e.altKey,wide)}},{passive:false});
+
+/* a number is dragged like a slider: to the right or up is more. One drag is one step of undo. A press that does not move opens it for typing */
+{let g=null;const end=()=>{if(!g)return;const{t,on}=g;g=null;document.body.classList.remove('scrub');if(!on&&t.isConnected)t.focus()};
+ document.addEventListener('pointerdown',e=>{const t=e.target;if(e.button||e.pointerType==='touch'||!t.matches?.('.num')||t===document.activeElement)return;const z=zone(t);if(!z)return;g={t,z,x:e.clientX,y:e.clientY,n:0,on:false};t.setPointerCapture(e.pointerId)});
+ document.addEventListener('mousedown',e=>{if(g)e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!g)return;const d=e.clientX-g.x-(e.clientY-g.y);if(!g.on&&Math.abs(d)<4)return;g.on=true;document.body.classList.add('scrub');const n=Math.trunc(d/10);if(n!==g.n){const s=n-g.n;g.n=n;hold=!!g.went;g.went=true;turn(g.z,s,e.altKey);hold=false}});
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)}
+
+/* a double press on a slider goes back to the number it starts from. A corner goes back to the shared table */
+const HOME={olI:.1,sizeI:96,gapI:1,skO:.5};
+document.addEventListener('dblclick',e=>{const t=e.target;if(!t.matches?.('input[type=range]'))return;const z=zone(t),[k,id]=z.split(':');
+  if(k==='t')setT(.75);else if(k==='b')setP(.5);else if(k==='i'&&id in HOME){t.value=HOME[id];t.dispatchEvent(new Event('input',{bubbles:true}))}
+  else if(k==='m'){const m=handles().find(m=>m.id===id);if(m&&!m.r&&m.i!==undefined&&kindOf(S.n,m.i))ACT.table(m.i)}});
+
+/* something is drawn with another version of a letter in its place, and then everything is as it was */
+function as(n,l,f){const m=M[n],t=T[n];M[n]=l;tie(n);try{return f()}finally{M[n]=m;if(t)T[n]=t;else delete T[n]}}
+/* the letter before the last change, for as long as the key is held */
+let peek=false;
+const before=n=>{for(let i=past.length-1;i>=0;i--){const x=past[i];if(x.n===n||x.n==='*'){const o=JSON.parse(x.j),l=x.n==='*'?o.M[n]:o;if(l&&JSON.stringify(l)!==JSON.stringify(M[n]))return l}}return null};
+function peekOn(){const l=before(S.n);if(!l){toast('עוד לא השתנה כלום באות הזו.');return}peek=true;const s=[S.sel,S.shp,S.on];S.sel=null;S.shp=-1;S.on=false;as(S.n,l,boards);[S.sel,S.shp,S.on]=s;toast('כך האות הייתה לפני השינוי האחרון.')}
+const peekOff=()=>{if(!peek)return;peek=false;$('toast').hidden=true;boards()};
+
 let tm;const toast=s=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,3200)};
 /* ---- the pen and the rectangle ---- */
 const alongEdge=(st,v,i)=>flat(st,v,i)?0:1;
@@ -965,14 +1010,14 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
 const hideAll=()=>{const u=S.ui,any=u.top[0]||u.bot[0]||u.side[0];if(any){S.was=[u.top[0],u.bot[0],u.side[0]];u.top[0]=u.bot[0]=u.side[0]=0}else[u.top[0],u.bot[0],u.side[0]]=S.was||[1,1,1];go()};
 
 /* ---- help ---- */
-const HELP=`<h2>איך זה עובד</h2><ul><li><b>משקל</b> קובע כמה החלל רחב, ו<b>איזון</b> קובע איפה האמצע שלו. הקו הוורוד הוא קו האיזון, והוא תמיד באמצע החלל. 50 הוא שני גזעים שווים.</li><li><b>השוואה:</b> בוחרים אותיות ורואים אותן זו ליד זו: בטבלה של משקלים ואיזונים שבוחרים, או כל המשקלים למעלה וכל האיזונים למטה, עם סליידרים, או באנימציה שבה כולן זזות יחד. זה רק לתצוגה. אותה השוואה יש גם בפאנל שלמטה, בזמן שעורכים.</li><li><b>עורכים כל אות שרואים.</b> לוחצים על קו, נקודה או פינה וגוררים. זה עובד באות אחת, בכל האפשרויות יחד ובכל המשקלים יחד.</li><li><b>משקל שנגעתם בו ננעל ונשאר בדיוק כך.</b> משקל שלא נגעתם בו מתמלא לבד בין הנעולים. המנעול משחרר אותו.</li><li><b>המידות הן אותה אות עצמה.</b> המחוון מזיז את אותן נקודות שגוררים ביד. אפשר גם להקליד מספר.</li><li><b>מידות משותפות:</b> טבלה אחת לכל האותיות. שינוי בה מזיז כל פינה שיושבת עליה. פינה עם מספר אחר היא חריג, והיא נשארת כמו שהיא.</li><li><b>1000</b> מתמלא לבד מתוך 900, עד שנוגעים בו.</li><li><b>עט:</b> מתחילים על קו באות וחוזרים אליו, וזה מוסיף או חותך. אפשר גם לצייר צורה סגורה חדשה.</li><li><b>מלבן:</b> גוררים מפינה לפינה. מה שמצויר בתוך הדיו הוא לבן, ומה שמצויר מחוץ לו הוא דיו.</li><li><b>הפונט הוא האפשרות הראשונה.</b> לכל משקל אפשר לקחת צורה מאפשרות אחרת, בכפתור ״לפונט״.</li><li><b>בפאנל שלמטה:</b> טבלאות, אנימציה גדולה, והאות בתוך מילה.</li><li><b>פאנלים:</b> גוררים קצה כדי לשנות גודל. לחיצה כפולה על הקצה סוגרת.</li></ul>
-<p><kbd>V</kbd> הזזה, <kbd>C</kbd> עיגול, <kbd>P</kbd> עט, <kbd>M</kbd> מלבן, <kbd>F</kbd> להפוך עיגול, <kbd>Delete</kbd> מחיקה, <kbd>1</kbd> עד <kbd>9</kbd> משקל, <kbd>0</kbd> הוא 1000, חצים מזיזים את מה שמסומן, <kbd>Alt</kbd> חצי קובייה, <kbd>G</kbd> רשת, <kbd>B</kbd> קו איזון, <kbd>H</kbd> קווי גובה, <kbd>N</kbd> מספרים, <kbd>רווח</kbd> אות נקייה, <kbd>Tab</kbd> מסתיר את כל הפאנלים, <kbd>Ctrl D</kbd> שכפול אפשרות, <kbd>Ctrl Z</kbd> ביטול, <kbd>Esc</kbd> עוצר את העט.</p>
+const HELP=`<h2>איך זה עובד</h2><ul><li><b>משקל</b> קובע כמה החלל רחב, ו<b>איזון</b> קובע איפה האמצע שלו. הקו הוורוד הוא קו האיזון, והוא תמיד באמצע החלל. 50 הוא שני גזעים שווים.</li><li><b>השוואה:</b> בוחרים אותיות ורואים אותן זו ליד זו: בטבלה של משקלים ואיזונים שבוחרים, או כל המשקלים למעלה וכל האיזונים למטה, עם סליידרים, או באנימציה שבה כולן זזות יחד. זה רק לתצוגה. אותה השוואה יש גם בפאנל שלמטה, בזמן שעורכים.</li><li><b>עורכים כל אות שרואים.</b> לוחצים על קו, נקודה או פינה וגוררים. זה עובד באות אחת, בכל האפשרויות יחד ובכל המשקלים יחד.</li><li><b>משקל שנגעתם בו ננעל ונשאר בדיוק כך.</b> משקל שלא נגעתם בו מתמלא לבד בין הנעולים. המנעול משחרר אותו.</li><li><b>המידות הן אותה אות עצמה.</b> המחוון מזיז את אותן נקודות שגוררים ביד. אפשר גם להקליד מספר.</li><li><b>מידות משותפות:</b> טבלה אחת לכל האותיות. שינוי בה מזיז כל פינה שיושבת עליה. פינה עם מספר אחר היא חריג, והיא נשארת כמו שהיא.</li><li><b>1000</b> מתמלא לבד מתוך 900, עד שנוגעים בו.</li><li><b>עט:</b> מתחילים על קו באות וחוזרים אליו, וזה מוסיף או חותך. אפשר גם לצייר צורה סגורה חדשה.</li><li><b>מלבן:</b> גוררים מפינה לפינה. מה שמצויר בתוך הדיו הוא לבן, ומה שמצויר מחוץ לו הוא דיו.</li><li><b>הפונט הוא האפשרות הראשונה.</b> לכל משקל אפשר לקחת צורה מאפשרות אחרת, בכפתור ״לפונט״.</li><li><b>בפאנל שלמטה:</b> טבלאות, אנימציה גדולה, והאות בתוך מילה.</li><li><b>עכבר:</b> גלגלת מעל סליידר או מספר היא קפיצה אחת, ועם Alt צעד קטן. על המפה היא מזיזה משקל ואיזון. אפשר גם לגרור מספר לצדדים. לחיצה כפולה על סליידר מחזירה אותו לברירת המחדל. <button class="lnk" data-turnw>הגלגלת הפוכה? להחליף כיוון</button></li><li><b>פאנלים:</b> גוררים קצה כדי לשנות גודל. לחיצה כפולה על הקצה סוגרת.</li></ul>
+<p><kbd>V</kbd> הזזה, <kbd>C</kbd> עיגול, <kbd>P</kbd> עט, <kbd>M</kbd> מלבן, <kbd>F</kbd> להפוך עיגול, <kbd>Delete</kbd> מחיקה, <kbd>1</kbd> עד <kbd>9</kbd> משקל, <kbd>0</kbd> הוא 1000, חצים מזיזים את מה שמסומן, וכשלא מסומן כלום הם משנים משקל ואיזון, <kbd>Z</kbd> לחוץ מראה את האות לפני השינוי האחרון, <kbd>Alt</kbd> חצי קובייה, <kbd>G</kbd> רשת, <kbd>B</kbd> קו איזון, <kbd>H</kbd> קווי גובה, <kbd>N</kbd> מספרים, <kbd>רווח</kbd> אות נקייה, <kbd>Tab</kbd> מסתיר את כל הפאנלים, <kbd>Ctrl D</kbd> שכפול אפשרות, <kbd>Ctrl Z</kbd> ביטול, <kbd>Esc</kbd> עוצר את העט.</p>
 <h2>גיבוי</h2><div class="btns"><button id="copyAll">להעתיק את כל האותיות כטקסט</button><button id="loadAll">לטעון מטקסט</button></div><div id="loadBox" hidden><textarea id="loadT" rows="4" aria-label="הטקסט שהועתק" placeholder="להדביק כאן את הטקסט שהועתק"></textarea><div class="btns"><button id="loadGo" class="main">לטעון</button></div></div><p id="copyS" role="status"></p>`;
 const help=on=>{$('help').innerHTML=on?HELP:'';$('help').hidden=$('shade').hidden=!on},over=on=>{$('over').hidden=!on;$('allB').setAttribute('aria-expanded',on);$('allB').textContent=on?'לסגור':'כל האותיות';rail()};
 
 /* ---- the buttons ---- */
 document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b;
-  if(q('#shade')){help(false);return}if(q('#helpB')){help(true);return}if(q('#allB')){over($('over').hidden);return}if(!$('over').hidden&&!q('#letters'))over(false);
+  if(q('#shade')){help(false);return}if(q('#helpB')){help(true);return}if(q('[data-turnw]')){S.whl=!S.whl;keepUi();e.target.textContent='הכיוון הוחלף. להחזיר?';return}if(q('#allB')){over($('over').hidden);return}if(!$('over').hidden&&!q('#letters'))over(false);
   if(q('#copyAll')){try{await navigator.clipboard.writeText(allText());$('copyS').textContent='הועתק. אפשר להדביק ולשמור איפה שרוצים.'}catch{$('loadBox').hidden=false;$('loadT').value=allText();$('loadT').select();$('copyS').textContent='אי אפשר להעתיק לבד כאן. הטקסט מסומן, אפשר להעתיק אותו ביד.'}return}
   if(q('#loadAll')){$('loadBox').hidden=false;$('loadT').value='';$('loadT').focus();return}if(q('#loadGo')){const s=loadText($('loadT').value);if(s)$('copyS').textContent=s;else{help(false);toast('האותיות נטענו. אפשר לבטל עם החץ למעלה.')}return}
   if(q('#undo')){back(past,next);return}if(q('#redo')){back(next,past);return}
@@ -985,7 +1030,7 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b
   if(b=q('[data-wide]')){const[s,d]=b.dataset.wide.split(',');ACT.wide(s,+d);return}if(q('[data-dropl]')){ACT.dropL();return}if(b=q('[data-exc]')){const[n,i]=b.dataset.exc.split(',');stop();S.n=n;S.o='font';S.shp=-1;pen=null;S.tool='move';S.on=!!i;S.sel=i?{t:'c',i:+i}:null;S.open.sel=1;go();return}if(q('[data-skoff]')){remember('');delete M[S.n].sk;save();go();return}
   if(b=q('[data-take]')){take(b.dataset.take,K());return}if(b=q('[data-takeall]')){take(b.dataset.takeall);return}if(q('[data-dup]')){dup();return}if(q('[data-drop]')){drop();return}
   if(b=q('[data-go]')){S.on=false;S.sel=null;S.shp=-1;S.place=b.dataset.go;if(S.place==='text'){S.open.txt??=1;S.open.look??=1}if(S.place==='cmp')S.open.cmp??=1;go();filmOn();return}
-  if(b=q('[data-chip]')){chip(b.dataset.chip);return}if(b=q('[data-chall]')){chipAll(b.dataset.chall);return}if(b=q('[data-way]')){const was=S.cmp.way;S.cmp.way=b.dataset.way;go();if(was!=='anim')filmOn();return}if(q('[data-film]')){film();return}if(b=q('[data-cmp]')){if(performance.now()-FM.quiet>600)openCmp(b.dataset.cmp);return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')setT((d>0?Math.floor(S.t*8+1e-6):Math.ceil(S.t*8-1e-6))/8+d/8);else setB(S.b+d*.5/(8*S.t));return}
+  if(b=q('[data-chip]')){chip(b.dataset.chip);return}if(b=q('[data-chall]')){chipAll(b.dataset.chall);return}if(b=q('[data-way]')){const was=S.cmp.way;S.cmp.way=b.dataset.way;go();if(was!=='anim')filmOn();return}if(q('[data-film]')){film();return}if(b=q('[data-cmp]')){if(performance.now()-FM.quiet>600)openCmp(b.dataset.cmp);return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')stepT(+d,e.altKey);else stepB(+d,e.altKey);return}
   if(q('#anPlay,#anL')){S.an.on=!S.an.on;drawer();keepUi();return}if(b=q('[data-an]')){const k=b.dataset.an;S.an[k]=k==='speed'?+b.dataset.v:b.dataset.v;if(k==='way')AN.leg=AN.p=0;if(inFilm()){if(k==='way'&&S.play){halt();film()}else go();return}drawer();keepUi();return}
   if(b=q('[data-n]')){if(b.dataset.n===S.n&&S.place==='letter')return;S.n=b.dataset.n;S.o='font';S.sel=null;S.shp=-1;pen=null;S.on=false;S.place='letter';if(!M[S.n]&&S.view!=='one')S.view='one';if(!$('over').hidden)over(false);go();$('more').scrollTop=0;return}
   if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=v!=='move';pen=null;if(v!=='move'){S.shp=-1;if(v!=='round'||S.sel?.t!=='c')S.sel=null}}if(b.dataset.set==='view')pen=null;go();return}
@@ -1008,21 +1053,24 @@ document.addEventListener('focusin',e=>{if(e.target.matches?.('.num'))e.target.s
 {const m=$('map');let d=false;const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.getScreenCTM().inverse()),t=Math.round(toT((136-q.y)/98)*8)/8;stop();S.t=t;S.b=t?snapB(t,to01((1-(q.x-132)/(Math.min(1,t)*104))/2)):0;S.want=[S.t,S.b];go()};m.addEventListener('pointerdown',e=>{d=true;m.setPointerCapture(e.pointerId);at(e)});m.addEventListener('pointermove',e=>d&&at(e));for(const k of['pointerup','pointercancel'])m.addEventListener(k,()=>d=false)}
 
 /* ---- the keyboard ---- */
+/* the numbers are weights. The arrows move on the axes when nothing is marked: to the right is heavier, up is a larger balance */
+const arrow=e=>[{ArrowLeft:-1,ArrowRight:1}[e.key]||0,{ArrowUp:-1,ArrowDown:1}[e.key]||0];
+function axisKey(e,a){if(/^[0-9]$/.test(e.key)){setT(((+e.key||10)-1)/8);return}const[dx,dy]=arrow(e);if(!dx&&!dy||a?.type==='range')return;e.preventDefault();if(dx)stepT(dx,e.altKey);else stepB(-dy,e.altKey)}
 addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|TEXTAREA/.test(a?.tagName||'')&&a.type!=='range',cmd=e.ctrlKey||e.metaKey;if(typing){if(e.key==='Enter'&&a.matches('.num'))a.blur();return}
   if(cmd&&e.code==='KeyZ'){back(...(e.shiftKey?[next,past]:[past,next]));e.preventDefault();return}if(cmd&&e.code==='KeyY'){back(next,past);e.preventDefault();return}if(cmd&&e.code==='KeyD'&&S.place==='letter'&&M[S.n]){dup();e.preventDefault();return}if(cmd)return;
   if(e.key==='Escape'){if(S.play)halt();else if(!$('help').hidden)help(false);else if(!$('over').hidden)over(false);else if(pen)endPen();else{if(S.sel||S.shp<0)S.tool='move';letGo()}return}
   if(e.key==='Tab'&&(!a||a===document.body)){hideAll();e.preventDefault();return}
   const ln=LINES.find(l=>e.code==='Key'+l[2]);if(ln&&S.place!=='text'){S[ln[0]]=!S[ln[0]];go();return}
   if(S.place==='cmp'&&S.cmp.way!=='table'){if(inFilm()&&e.code==='Space'&&!(a?.tagName==='BUTTON'&&a.matches(':focus-visible'))&&a?.tagName!=='SUMMARY'){e.preventDefault();if(!e.repeat)film();return}const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(/^[0-9]$/.test(e.key))setT(((+e.key||10)-1)/8);else if(d&&a?.type!=='range'){e.preventDefault();setT(Math.round(S.t*8+d)/8)}return}
-  if(S.place!=='letter'||!M[S.n])return;
+  if(S.place==='text'){axisKey(e,a);return}if(S.place!=='letter'||!M[S.n])return;
+  if(e.code==='KeyZ'){if(!e.repeat&&!D)peekOn();return}
   if(e.code==='Space'&&!(a?.tagName==='BUTTON'&&a.matches(':focus-visible'))&&a?.tagName!=='SUMMARY'){e.preventDefault();if(!S.clean){S.clean=true;boards()}return}
   const t={KeyV:'move',KeyC:'round',KeyP:'pen',KeyM:'rect'}[e.code];if(t){S.tool=t;S.on=t!=='move';pen=null;if(t!=='move'){S.shp=-1;if(t!=='round'||S.sel?.t!=='c')S.sel=null}go();return}
   if(e.code==='KeyF'&&S.sel?.t==='c'){ACT.turn();return}if((e.key==='Delete'||e.key==='Backspace')&&S.sel){ACT.del();e.preventDefault();return}
-  if(/^[0-9]$/.test(e.key)){setT(((+e.key||10)-1)/8);return}
-  const dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;if(!dx&&!dy||a?.type==='range')return;e.preventDefault();
-  if(!S.sel){if(dx)setT(Math.round(S.t*8+dx)/8);return}const st=T[S.n],s=S.sel,u=e.altKey?.5:1;
+  if(!S.sel||/^[0-9]$/.test(e.key)){axisKey(e,a);return}
+  const[dx,dy]=arrow(e);if(!dx&&!dy||a?.type==='range')return;e.preventDefault();const st=T[S.n],s=S.sel,u=e.altKey?.5:1;
   if(s.t==='p')edit(v=>movePoint(st,v,s.i,dx*u,dy*u),'arrows');else if(s.t==='s'){const p=ofShape(st,s.i);edit(v=>mv(mv(v,p,0,dx*u),p,1,dy*u),'arrows')}else if(s.t==='e'){if(slanted(st,now(),s.i))return;const k=flat(st,now(),s.i)?1:0,d=(k?dy:dx)*u;if(d)edit(v=>moveEdge(st,v,s.i,d),'arrows')}else nudge(marked()[0],dx||-dy)});
-addEventListener('keyup',e=>{if(e.code==='Space'&&S.clean){S.clean=false;boards()}});addEventListener('blur',()=>{if(S.clean){S.clean=false;boards()}});
+addEventListener('keyup',e=>{if(e.code==='KeyZ')peekOff();if(e.code==='Space'&&S.clean){S.clean=false;boards()}});addEventListener('blur',()=>{peekOff();if(S.clean){S.clean=false;boards()}});
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))go()},60)});
 go();document.querySelector('.lt.on')?.scrollIntoView({block:'nearest',inline:'center'});
 

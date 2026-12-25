@@ -5,7 +5,7 @@ const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,
 let M=copy(DATA);const T={},tie=n=>{if(!M[n]){delete T[n];return}T[n]=bare(M[n]);if(M[n].kd?.some(q=>q[0]==='heel'))T[n].follow=(a,b,k)=>follow(n,a,b,k)};
 const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',row:'w',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,sp:1,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
 const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
-try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
+try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open','whl'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
 const keepUi=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(S))}catch{}};
 const K=()=>Math.round(1+8*S.t),opts=(n=S.n)=>M[n]?.o||[],opt=(i=S.o,n=S.n)=>opts(n).find(o=>o.i===i)||opts(n)[0];
 const val=(n,o,t,b)=>shape(T[n],o.L,t,b),now=()=>val(S.n,opt(),S.t,S.b);
@@ -20,8 +20,8 @@ const typeT=v=>{stop();rest();S.t=toT((v-100)/800);S.b=keepB(S.t);go()},typeB=v=
 const balances=t=>t?[...new Set([0,.17,.33,.5,.67,.83,1].map(b=>snapB(t,b)))]:[0];
 
 /* undo */
-const past=[],next=[];let lastKey='',lastAt=0;
-const remember=(key,n=S.n,j)=>{const at=Date.now();if(key&&key===lastKey&&at-lastAt<900){lastAt=at;return}lastKey=key;lastAt=at;past.push({n,j:j||JSON.stringify(n==='*'?{M,MT}:M[n]??null)});if(past.length>200)past.shift();next.length=0};
+const past=[],next=[];let lastKey='',lastAt=0,hold=false;
+const remember=(key,n=S.n,j)=>{const at=Date.now();if(key&&key===lastKey&&(hold||at-lastAt<900)){lastAt=at;return}lastKey=key;lastAt=at;past.push({n,j:j||JSON.stringify(n==='*'?{M,MT}:M[n]??null)});if(past.length>200)past.shift();next.length=0};
 function back(from,to){const x=from.pop();if(!x)return;stop();to.push({n:x.n,j:JSON.stringify(x.n==='*'?{M,MT}:M[x.n]??null)});lastKey='';S.sel=null;S.shp=-1;pen=null;
   if(x.n==='*'){const o=JSON.parse(x.j),all=new Set([...Object.keys(M),...Object.keys(o.M)]);M=o.M;MT=o.MT;pushSet('measures');for(const n of all){tie(n);save(n)}}else{const l=JSON.parse(x.j);if(l)M[x.n]=l;else delete M[x.n];tie(x.n);S.n=x.n;save(x.n)}
   if(!opts().some(o=>o.i===S.o))S.o='font';go()}
