@@ -1,7 +1,7 @@
 """ם and ס in every weight and balance, from the rules that are already closed for ח and מ (spec, chapters 5 and 7).
 
 Usage, from the root of the repository: python3 tools/closed_letters.py letters.json out.json
-It reads the two letters as they are, with only their 700, and writes them with one more option, "all", that has all the weights. ס gets "short" and "light" too, two other ways for its lower corners.
+It reads the two letters as they are, with only their 700, and writes them with one more option, "all", that has all the weights. ס gets "short", "light" and "leaf" too, three other ways for its lower corners.
 Nothing is written to the lab. The only new decisions are the two inner corners at the bottom of ס: LOW (right) and LEFT.
 
 Their form gets one more point, where the right stem meets the roof, because near the flipped end that corner is round, as in ח and מ.
@@ -15,11 +15,13 @@ UP = [3, 3, 3, 3, 3, 3, 2, 1, 0, 0]  # the upper inner corner, the shared rule
 LOW = {  # ס, below on the right
     "all": [3, 3, 3, 3, 3, 3, 2, 1, 0, 0],  # the same as the corner across the space
     "light": [2, 2, 3, 3, 3, 3, 2, 1, 0, 0],  # equally thick along the line, only where stem and base are one or two cubes (Danny, 25.12 20:18)
+    "leaf": [2, 3, 3, 3, 3, 3, 2, 1, 0, 0],  # equally thick only at 100; from 200 on the space is a leaf, the same corner across it (Danny, 25.12 20:31)
 }
 LEFT = {  # ס, below on the left: only where the base is thin, or the wall tears between it and the round outside
     "all": [3, 2, 1, 0, 0, 0, 0, 0, 0, 0],  # 4 less the height of the base, like the corner over a thin left stem
     "short": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0],
     "light": [2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+    "leaf": [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],  # sharp in every weight but 100
 }
 BIG = 3
 ROUND_RIGHT = {8: {1: (1, 1.5)}, 9: {3: (.5, 1), 2.5: (1, 1.5), 2: (1.5, 2), 1.5: (1.75, 2.5), 1: (2, 3)}}
@@ -92,6 +94,7 @@ def build(letters):
         if n == "ס":
             d["o"].append({"i": "short", "n": "כל המשקלים, פינה חדה מ-300", "L": weights(n, "short")})
             d["o"].append({"i": "light", "n": "כל המשקלים, עובי אחיד רק ב-100 וב-200", "L": weights(n, "light")})
+            d["o"].append({"i": "leaf", "n": "כל המשקלים, שמאל למטה ישר מ-200", "L": weights(n, "leaf")})
         out[n] = d
     return out
 
