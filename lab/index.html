@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מעבדת הפונט 2</title>
-<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, a large animation, words set in the letters, guide lines and stem widths that can be turned on and off, one screen that compares letters, weights and balances, with ready views, before and after against saved states, and a picture of the table to copy. Similar to a small glyph editor such as Glyphs or Fontra.">
+<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, motion along the axes, one table of all the states under the letter, words set in the letters, guide lines and stem widths that can be turned on and off, one screen that compares letters, weights and balances, with ready views, before and after against saved states, and a picture of the table to copy. Similar to a small glyph editor such as Glyphs or Fontra.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{color-scheme:light;--chrome:#f1f1ef;--panel:#fbfbfa;--line:#e1e1de;--ink:#1b1b1b;--mute:#6b6b68;--faint:#b5b5b1;--paper:#fff;--glyph:#151515;--sel:#1f6feb;--soft:#e7f0ff;--low:#ff8a00;--mid:#00a3d9;--up:#7a3ff0;--bal:#e0218a;--mine:#151515}
 *{box-sizing:border-box;min-width:0}
@@ -59,8 +59,6 @@ svg{display:block}h2,h3,p{margin:0}
 .bd .cap{flex:none;display:flex;align-items:center;gap:3px;padding:5px 7px 6px;font-size:12.5px;min-height:31px;white-space:nowrap;overflow:hidden}
 .bd .cap b{overflow:hidden;text-overflow:ellipsis}
 .one .cap{display:none}
-.boards.two{display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:hidden}.boards.two.long{overflow-y:auto;justify-content:flex-start}.rw{min-width:0;flex:none;max-width:100%;margin-inline:auto}.rw h3{font-size:13px;font-weight:700;height:26px;display:flex;align-items:center;gap:7px;padding-inline:3px}.rw h3 span{font-weight:400;color:var(--mute)}
-.st{display:flex;overflow-x:auto;overflow-y:hidden;padding:2px;margin:-2px;scrollbar-width:none}.st .bd{flex:none}.st .cap{min-height:28px;padding:3px 5px 4px;gap:1px}.st .cap b{flex:none;overflow:visible}.two .bd:not(.on)>svg{touch-action:pan-x pan-y}.bd.tw{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sel) 45%,transparent)}.own{width:6px;height:6px;border-radius:50%;background:var(--mine);margin-inline:3px}
 .boards.long{overflow-y:auto;place-content:start center}
 .long .bd:not(.on)>svg{touch-action:pan-y}
 .lk{width:22px;height:22px;display:inline-grid;place-items:center;flex:none;color:var(--faint)}.lk svg{width:14px;height:14px}.lk.on{color:var(--mine)}.lk:hover{background:var(--chrome)}
@@ -69,25 +67,18 @@ svg{display:block}h2,h3,p{margin:0}
 .textv{flex:1;overflow:auto;padding:6px 18px 20px;display:grid;gap:26px;align-content:start}
 .row{display:flex;flex-wrap:wrap;gap:.62em}.row .w{display:flex}.row .w>*+*{margin-inline-start:var(--gap,.0063em)}.row svg{height:1em;width:auto}
 
-/* drawer below: every option at every weight */
+/* the panel below the letter: the table of the comparison, the state he is in always first */
 .draw{flex:none;height:var(--bot);background:var(--paper);border-top:1px solid var(--line);display:flex;flex-direction:column;position:relative}
-.draw .hd{flex:none;display:flex;gap:10px;align-items:center;padding:6px 14px 2px;color:var(--mute);font-size:12px}
+.draw .hd{flex:none;display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;padding:6px 14px 2px;color:var(--mute);font-size:12px}
 .draw .hd .seg button{padding:3px 9px;font-size:12px}
-.tb{flex:1;overflow:auto;padding:0 14px 8px;scrollbar-width:thin}
-.tb .g{display:grid;grid-template-columns:104px repeat(9,minmax(46px,84px));gap:2px 4px;align-items:center}
-.tb .nm{font-weight:700;text-align:start;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
-.tb .nm.on{color:var(--ink)}.tb .nm small{display:block;font-weight:500;color:#1c7a3f;font-size:11px}
-.cl{border-radius:7px;display:grid;justify-items:center;gap:1px;padding:4px 3px 1px;font-size:11px;color:var(--mute)}
-.cl svg.l{height:46px;width:auto}
-.cl:hover{background:var(--chrome)}.cl.on{background:var(--soft);color:var(--sel);font-weight:700}
-.cl span{display:flex;align-items:center;gap:3px;height:16px}
-.cl i{width:6px;height:6px;border-radius:50%;background:var(--mine)}
-.cl.on i{background:var(--sel)}
+.tb{flex:1;overflow:auto;padding:0 14px 6px;scrollbar-width:thin}
+.tb .tt{width:100%;row-gap:6px;align-items:center}.tb .th{top:0;padding:5px 0 4px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px}.tb .th i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}button.th:hover{color:var(--ink)}.tb .th.on{color:var(--sel)}
+.lv{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;row-gap:6px}.lv.st{position:sticky;top:27px;z-index:1;background:var(--paper);padding-bottom:7px;border-bottom:1px solid var(--line)}
+.crn{align-self:stretch;position:sticky;top:0;z-index:1;background:var(--paper);display:flex;align-items:center;color:var(--ink);font-weight:700;font-size:13.5px}.tb h3{font-size:13px;margin:12px 0 0}.tb h3 span{font-weight:400;color:var(--mute)}
+.tc.bad::after{content:"";position:absolute;top:4px;inset-inline-end:4px;width:7px;height:7px;border-radius:50%;background:#d93025}
+.tb .nn{font-size:var(--nn);word-spacing:var(--ns)}.wth{display:flex;gap:2px}.wth button{min-width:26px;height:26px;border-radius:6px;font-size:16px;color:var(--mute)}.wth button:hover{background:var(--chrome)}.wth .on{color:var(--ink);background:#e6e6e3}.wth button:disabled{opacity:1;box-shadow:inset 0 0 0 1.5px var(--sel)}
 
 
-.tb.an{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:36px;padding:10px 24px 16px;overflow:hidden}
-#anL{height:100%;max-height:100%;width:auto;min-height:0;cursor:pointer}#anM{width:170px}
-.annum{justify-self:end;min-width:120px;max-width:230px;font-variant-numeric:tabular-nums;color:var(--mute);line-height:1.6}.annum b{display:block;font-size:21px;color:var(--ink);direction:ltr;text-align:right}.annum span{display:block}.annum p{margin-top:8px;font-size:12.5px}
 .panel{flex:none;width:var(--side);background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;position:relative;min-height:0}
 .ax{flex:none;padding:11px 15px 11px;border-bottom:1px solid var(--line);box-shadow:0 5px 12px -11px rgba(0,0,0,.4);z-index:1}
 .hdl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
@@ -134,29 +125,29 @@ input[type=text]{width:100%;border:1px solid var(--line);background:var(--paper)
 .shade{position:fixed;inset:0;background:rgba(15,20,30,.35);z-index:39}
 kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:var(--paper)}
 /* pictures inside buttons are drawn again while things move, so the press belongs to the button itself */
-button svg,#anL *{pointer-events:none}
+button svg{pointer-events:none}
 .tgs{display:flex;gap:3px;flex:none}.tg{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:8px;color:var(--mute);white-space:nowrap}.tg svg{width:17px;height:17px}.tg:hover{color:var(--ink)}.tg.on{color:var(--ink);background:#e6e6e3}.tg[data-set=bal].on svg{color:var(--bal)}
 .stage{container-type:inline-size}.nm3 text{font-weight:500}.far{flex-basis:100%;color:#a3145f}
 @container (max-width:1190px){.sub .say:not(.need){display:none}.sub .say.need{position:absolute;top:100%;inset-inline-start:16px;margin:0;z-index:2;pointer-events:none}}
 @container (max-width:930px){.tg span{display:none}}
 /* comparing: a clean table, and beside it the state that is marked, large */
-.cmpv{flex:1;overflow:auto;padding:4px 18px 26px;background:var(--paper);display:grid;place-content:start safe center;scrollbar-width:thin}.tb.cmp{padding-top:4px}.tb.cmp .tt{margin-inline:auto}
+.cmpv{flex:1;overflow:auto;padding:4px 18px 26px;background:var(--paper);display:grid;place-content:start safe center;scrollbar-width:thin}
 .tt{display:grid;width:max-content;align-items:start;row-gap:10px}.th{text-align:center;color:var(--mute);font-size:12.5px;padding:8px 0 6px;position:sticky;top:-4px;background:var(--paper);z-index:1;font-variant-numeric:tabular-nums}.th.on,.th.on button{color:var(--sel);font-weight:700}.th button,.tl button{color:inherit;padding:1px 6px}.th button:hover:not(:disabled),.tl button:hover:not(:disabled){text-decoration:line-through;color:var(--ink)}.th button:disabled,.tl button:disabled{opacity:1}
 .tl{display:grid;justify-items:start;align-content:center;align-self:center;color:var(--mute);font-size:12px;line-height:1.35;padding-inline-end:8px}.tl>b{font-size:24px;line-height:1.15;color:var(--ink)}.tl strong{color:var(--ink);font-size:13.5px}.tl button{padding-inline:0}
 .corner{justify-self:start;margin:0;white-space:nowrap;position:sticky;top:-4px;z-index:1;background:var(--paper);padding:8px 0 6px}
 .tt>span:first-child{position:sticky;top:-4px;z-index:1;background:var(--paper);align-self:stretch}
 .tc{justify-self:center;border-radius:9px;padding:3px 3px 1px;position:relative}.tc svg{margin-inline:auto}.tc:hover{background:var(--chrome)}.tc.dim svg{opacity:.32}.tc.df{background:var(--soft)}.tc.df .nn{color:var(--sel);font-weight:700}.tc.nr{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--sel) 38%,transparent)}.tc.on{box-shadow:0 0 0 2px var(--sel)}
-.nn{display:block;text-align:center;font-size:12.5px;line-height:1.5;min-height:3px;white-space:nowrap;font-variant-numeric:tabular-nums}.cmpv h3,.tb.cmp h3{font-size:13.5px;margin-top:10px}.cmpv h3 span,.tb.cmp h3 span{font-weight:400;color:var(--mute)}
+.nn{display:block;text-align:center;font-size:12.5px;line-height:1.5;min-height:3px;white-space:nowrap;font-variant-numeric:tabular-nums}.cmpv h3{font-size:13.5px;margin-top:10px}.cmpv h3 span{font-weight:400;color:var(--mute)}
 .none{color:var(--mute);padding:28px 20px;max-width:420px}.none b{color:var(--ink);font-size:15px}.none p{margin:6px 0 14px}.none .go{background:var(--ink);color:#fff;padding:8px 15px;font-weight:500}
 .pk{display:inline-flex;align-items:center;gap:7px;color:var(--mute);white-space:nowrap}.pk input{width:92px}.pk select{background:#e6e6e3;color:var(--ink);height:30px;max-width:190px}button.pk{height:30px;padding:0 11px;background:#e6e6e3;color:var(--ink);border-radius:8px}button.pk:hover{background:#dcdcd8}button.pk[data-ln]:not(.on){background:none;color:var(--mute)}button.pk[data-ln].on{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .sub.cb{gap:7px 13px}.sub.cb .lnk{margin:0;font-size:12.5px}.sub.cb .sure{color:#b3261e;font-weight:500}.sub.cb input[type=text]{width:150px;height:30px}.gone{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;color:var(--mute);font-size:12px}.gone button:not(.pk,.lnk){background:#e6e6e3;border-radius:11px;padding:1px 9px;color:var(--ink)}.gone .pk{font-size:13px;margin-inline-end:4px}.gone .lnk{margin-inline-end:12px}.gone span{margin-inline-start:4px}
 .keepB{height:30px;padding:0 11px;background:var(--chrome);white-space:nowrap;margin-inline-end:4px}.keepB:hover{background:#e6e6e3}
-.only .stage{visibility:hidden}.panel.cmp{container-type:inline-size}.panel.cmp .rz.s::after{content:"";position:absolute;inset-inline-start:1px;top:calc(50% - 30px);width:6px;height:60px;border-radius:3px;background:var(--sel)}.panel.cmp .rz.s:hover,.panel.cmp .rz.on{opacity:1;background:none}
+.only .stage{visibility:hidden}.panel.cmp{container-type:inline-size}.panel.cmp .rz.s::after{content:"";position:absolute;inset-inline-start:1px;top:calc(50% - 30px);width:6px;height:60px;border-radius:3px;background:var(--sel)}.panel.cmp .rz.s:hover,.panel.cmp .rz.on{opacity:1;background:none}.draw .rz.b{z-index:3}.draw .rz.b::after{content:"";position:absolute;inset-inline:0;margin:auto;top:2px;width:60px;height:6px;border-radius:3px;background:var(--sel)}.draw .rz.b:hover,.draw .rz.b.on{opacity:1;background:none}
 .bigA{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper)}#bigT{flex:none;display:flex;justify-content:center;padding:6px 10px 0}#bigT .tg span{display:none}#bigT .tg{padding:4px 8px}.big{flex:1;min-height:0;overflow:auto;display:grid;place-content:safe center;padding:4px 14px 14px;scrollbar-width:thin}
 .bg{display:grid;gap:8px;justify-items:center;width:max-content}figure{margin:0}.bg figcaption{display:flex;justify-content:center;gap:8px;height:22px;font-size:12px;color:var(--mute)}.bg .lnk,.bb .lnk{margin:0}.bl{border-radius:10px;cursor:default}
 .bb{display:grid;gap:10px;justify-items:center;align-content:start}.bb h4{margin:4px 0 0;font-size:13.5px;justify-self:start}.bb p{color:var(--mute);max-width:260px;justify-self:start}.two{display:grid;grid-template-columns:auto auto;gap:14px;justify-content:center}.bb .near{border-radius:9px;background:var(--panel)}.bb figcaption{text-align:center;color:var(--mute);font-size:12.5px;margin-top:3px}.bb figcaption b{color:var(--ink)}
 @container (min-width:620px){.ax.mov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);column-gap:34px;align-items:center}.ax.mov .map{grid-column:2;grid-row:1/5}.ax.mov .hdl,.ax.mov .sl,.ax.mov .film{grid-column:1}}
-.film{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.film[hidden]{display:none}.film .go,.draw .go{display:flex;align-items:center;gap:7px;background:var(--ink);color:#fff;padding:5px 13px;font-size:12.5px;font-weight:500}.film .go{min-width:92px}.film .go svg,.draw .go svg{width:12px;height:12px}.ax.mov .play,.ax.mov .here{display:none}.ax.mov .sl{grid-template-columns:38px minmax(0,1fr) auto}
+.film{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.film[hidden]{display:none}.film .go{display:flex;align-items:center;gap:7px;background:var(--ink);color:#fff;padding:5px 13px;font-size:12.5px;font-weight:500}.film .go{min-width:92px}.film .go svg{width:12px;height:12px}.ax.mov .play,.ax.mov .here{display:none}.ax.mov .sl{grid-template-columns:38px minmax(0,1fr) auto}
 /* numbers that can be typed */
 .num{width:100%;min-width:0;border:0;background:none;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;border-radius:5px;padding:2px 0;direction:ltr}
 .num:hover{background:rgba(0,0,0,.05)}.num:not(:focus,[data-sk]){cursor:ew-resize}.scrub,.scrub *{cursor:ew-resize!important;user-select:none}.num:focus{background:var(--paper);outline:2px solid var(--sel)}
@@ -164,14 +155,12 @@ button svg,#anL *{pointer-events:none}
 .scope{padding-top:12px;border-bottom:1px solid var(--line)}.scope div:not(.seg){display:flex;flex-wrap:wrap;gap:6px}
 .here{flex-wrap:wrap}.here>span:not(.warn){flex:1;min-width:150px}.here #freeB{display:inline;padding:0;background:none;color:var(--sel)}
 .warn{flex-basis:100%;color:#8a5a00}.warn.bad{color:#b3261e;font-weight:500}.warn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:6px}
-.cl u{width:7px;height:7px;border-radius:50%;background:#d93025}
 .shl{display:grid;gap:5px}.sh{display:flex;align-items:center;gap:4px;border-radius:7px;background:var(--chrome);padding:2px 5px 2px 2px}.sh.on{box-shadow:inset 0 0 0 1.5px var(--sel);background:var(--soft)}
 .sh .pick{flex:1;display:flex;align-items:center;gap:8px;padding:3px 5px;text-align:start}.sh svg{height:34px;width:30px}.sh button:not(.pick){padding:5px 6px;font-size:12px;color:var(--mute);white-space:nowrap}.sh button:not(.pick):hover{color:var(--ink);background:rgba(0,0,0,.05)}
 .up{background:var(--chrome);padding:6px 11px;border-radius:6px;cursor:pointer}.up:hover{background:#e6e6e3}.up input{position:absolute;width:1px;height:1px;opacity:0}.up:focus-within{outline:2px solid var(--sel)}
 .start{display:grid;justify-items:center;gap:12px;text-align:center;padding:24px 12px;max-width:560px}.start h2{font-size:17px}.start p{color:var(--mute)}.start img{max-height:230px;max-width:70%;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
 .from{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.from button{background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:8px;padding:8px 10px}.from button:hover{box-shadow:0 0 0 1.5px var(--sel)}.from svg{height:44px;width:auto}
 .bd.sk{background:#fff}.bd.sk>svg{touch-action:auto}
-.g.all{gap:2px 4px}.g.all b{color:var(--mute);font-weight:500;font-size:12px}.g.all>small{color:var(--mute);text-align:center;font-size:11px}
 .draw .hd input[type=text]{width:min(340px,50vw);padding:3px 9px}.row button{display:block;border-radius:4px}.row button:hover{background:rgba(31,111,235,.1)}
 textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:7px;padding:7px 9px;direction:ltr;margin:10px 0 6px}.help h2+.btns{margin-bottom:4px}.help p+h2{margin-top:18px}
 @media(max-width:760px){
@@ -179,9 +168,8 @@ textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-
 .main{flex-direction:column}.panel{width:auto;height:var(--sheet);border:0;border-top:1px solid var(--line);overflow:auto}.more{overflow:visible;flex:none}.ax{position:sticky;top:0;background:var(--panel);z-index:3;padding:8px 12px}
 .map{display:none}.sl{grid-template-columns:40px minmax(0,1fr) auto 38px}.play{width:38px;height:34px}.sl input,.sq input{height:30px}.sq{grid-template-columns:40px minmax(0,1fr) 40px}.sq button{height:36px}
 .rz.s{inset-inline:0;top:-5px;bottom:auto;width:auto;height:12px;cursor:row-resize}
-.rw h3{height:20px;font-size:12px}.boards.two{gap:5px}.st .cap{min-height:24px;padding:1px 4px 2px;font-size:11.5px}.st .lk{width:18px;height:18px}.sub{padding:7px 8px 5px;gap:6px}.sub .say{display:none}.seg button{padding:6px 9px}.sub .seg button{padding:7px 6px;font-size:12.5px}.sub [role=toolbar] span,.sub [role=toolbar] :disabled{display:none}.sub [role=toolbar] button{padding:6px 8px}.sub [role=toolbar] svg{margin:0}.boards{padding:0 8px 8px;gap:6px}
-.draw .hd{padding-inline:8px;flex-wrap:wrap}.tb.an{grid-template-columns:auto 1fr;gap:12px;padding:6px 14px 12px}#anM{display:none}.annum{min-width:104px;max-width:130px}.annum b{font-size:18px}#anL{justify-self:center;max-width:100%}.st2{grid-template-columns:34px 34px 34px}.st2 button{height:34px}.tb{padding-inline:8px}.tb .g{grid-template-columns:62px repeat(10,46px)}
-.tb .g.all{grid-template-columns:32px repeat(7,minmax(0,1fr))!important}.g.all .cl bdi{display:none}.g.all .cl{min-height:52px}
+.sub{padding:7px 8px 5px;gap:6px}.sub .say{display:none}.seg button{padding:6px 9px}.sub .seg button{padding:7px 6px;font-size:12.5px}.sub [role=toolbar] span,.sub [role=toolbar] :disabled{display:none}.sub [role=toolbar] button{padding:6px 8px}.sub [role=toolbar] svg{margin:0}.boards{padding:0 8px 8px;gap:6px}
+.draw .hd{padding-inline:8px;column-gap:6px}.draw .pk span{display:none}.draw .pk select{max-width:86px}.draw #refD{max-width:200px}.st2{grid-template-columns:34px 34px 34px}.st2 button{height:34px}.tb{padding-inline:8px}.tb .tt{width:max-content}.tb .tl,.crn{position:sticky;inset-inline-start:-8px;background:var(--paper);z-index:1;align-self:stretch}.crn{z-index:2}.wth{overflow-x:auto;scrollbar-width:none;flex-basis:100%}.wth button{min-width:30px;height:30px;flex:none}
 .tgs.float{position:absolute;inset-inline-end:8px;top:calc(100% + 4px);z-index:2;flex-direction:column;gap:4px}.tgs.many{display:none}.tg{padding:8px 9px}.tg span{display:none}.places button span{display:none}.cmpv{padding-inline:9px}.keepB{display:none}.panel.cmp{overflow:hidden}.panel.cmp .rz.s::after{inset-inline-start:calc(50% - 30px);top:3px;width:60px;height:5px}.sub.cb .sz,.sub.cb [data-namev]{display:none}.tl{font-size:11px;padding-inline-end:3px}.tl>b{font-size:20px}.th{font-size:11.5px}.th button{padding:3px 2px}.corner{font-size:10.5px}#bigT{display:none}.ax.mov .hdl{display:none}.ax.mov .film{gap:5px;margin-top:6px}.ax.mov .film .go{min-width:0;padding:5px 10px}.ax.mov .film{flex-wrap:nowrap}.ax.mov .film [aria-label=מהירות]{display:none}.ax.mov .film .seg button{padding:5px 7px;font-size:12px}
 .help{padding:16px}
 }
@@ -201,7 +189,7 @@ textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-
       <button class="ib" id="redo" aria-label="חזרה על פעולה"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l3.5 3.5L13 11M16 7.5H8a4.5 4.5 0 0 0 0 9h4"/></svg></button>
       <span class="sep"></span>
       <button class="ib pn" data-pn="top" aria-label="פס האותיות"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 4h14v3.5H3z" fill="currentColor"/></svg></button>
-      <button class="ib pn" data-pn="bot" aria-label="טבלת המשקלים"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h14v4H3z" fill="currentColor"/></svg></button>
+      <button class="ib pn" data-pn="bot" aria-label="הטבלה שמתחת לאות"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h14v4H3z" fill="currentColor"/></svg></button>
       <button class="ib pn" data-pn="side" aria-label="לוח ההגדרות"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 4h5v12H3z" fill="currentColor"/></svg></button>
       <span class="sep"></span>
       <button class="ib" id="helpB" aria-label="איך זה עובד"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M8 8a2 2 0 1 1 2.8 1.9c-.6.3-.8.7-.8 1.3"/><path d="M10 14v.01"/></svg></button>
@@ -213,7 +201,7 @@ textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-
       <div class="boards" id="boards"></div>
       <div class="textv" id="textv" hidden></div>
       <div class="cmpv cmp" id="cmpv" hidden></div>
-      <section class="draw" id="draw" aria-label="משקלים ואיזונים"><div class="rz b" data-rz="bot"></div><div class="hd" id="drawH"></div><div class="tb" id="tb"></div></section>
+      <section class="draw" id="draw" aria-label="כל המצבים של האות"><div class="rz b" data-rz="bot"></div><div class="hd" id="drawH"></div><div class="tb" id="tb"></div></section>
     </main>
     <aside class="panel" id="panel" aria-label="הגדרות"><div class="rz s" data-rz="side"></div>
       <section class="ax" id="axs">
@@ -572,7 +560,7 @@ const $=i=>document.getElementById(i),r1=v=>+(+v).toFixed(2),copy=o=>JSON.parse(
 const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,'ת':12,'ט':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'צ':10,'ף':10,'ץ':10,'ל':9,'ך':9,'ז':6,'י':3,'ן':3};
 /* M holds the letters, T how the points of each one are joined */
 let M=copy(DATA);const T={},tie=n=>{if(!M[n]){delete T[n];return}T[n]=bare(M[n]);if(M[n].kd?.some(q=>q[0]==='heel'))T[n].follow=(a,b,k)=>follow(n,a,b,k)};
-const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',row:'w',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'w',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,sp:1,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
+const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'all',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,sp:1,play:null,an:{way:'all',speed:1},ui:{top:[1,76],bot:[1,214],side:[1,304]},open:{meas:1,sel:1}};
 const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
 try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open','whl','views','viewsAt'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
 const keepUi=()=>{try{localStorage.setItem(UIKEY,JSON.stringify(S))}catch{}};
@@ -689,16 +677,11 @@ function health(n,v){const ds=paths(T[n],v),w=T[n].white,id=n+T[n].w+'|'+ds.join
 function sketchOf(n,t=S.t,b=S.b){const k=M[n]?.sk||{};let src,a;if(k.img){src='/_blob/'+k.img;a=k.a}else{const id=n!=='ח'?n:t>=.9?(b<.3?'ח כבד':'ח מוזז'):t<=.1?'ח קל':'ח',q=SKETCH[id];if(!q)return null;[a,src]=q}return{src,x:k.x||0,y:k.y||0,h:15*(k.s||1),w:15*(k.s||1)*a,own:!!k.img}}
 
 /* one letter on a board */
-const VIEWS={one:'אות אחת',opts:'כל האפשרויות',wts:'משקלים ואיזונים'};
-/* two rows: all the weights at this balance, and under them all the balances of this weight, a cube of stem apart. Where he stands is always one of them. A letter that has one balance so far shows that one */
-const stopsB=()=>{const n=Math.round(8*Math.min(1,S.t)),l=Array.from({length:n+1},(_,i)=>snapB(S.t,n?i/n:0));return l.some(b=>Math.abs(b-S.b)<.02)?l:[...l,S.b].sort((a,b)=>a-b)},rowB=()=>Object.values(opt().L).every(x=>x.length<2)?[S.b]:stopsB();
-const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):S.view==='wts'?[...WTS.map(k=>({r:'w',o:opt(),t:(k-1)/8,b:bAt(k)})),...rowB().map(b=>({r:'b',o:opt(),t:S.t,b}))]:[{o:opt(),t:S.t,b:S.b}];
-/* the state he is in stands in both rows. It is edited in the row that was pressed */
-const here_=c=>c.o.i===S.o&&(S.view!=='wts'||(c.r==='b'?Math.abs(c.b-S.b)<.02:Math.round(1+8*c.t)===K())),active=c=>here_(c)&&(S.view!=='wts'||c.r===S.row);
-/* going to a letter of the screen. A balance that is chosen holds for all the weights, and a weight that is chosen leaves the white where it is */
-const goTo=c=>{S.o=c.o.i;if(S.view!=='wts')return;S.row=c.r;S.t=c.t;S.b=c.b;if(c.r==='b')S.want=[S.t,S.b]};
-let rowFs=1.25,rowAt='';
-const frameOf=()=>{const one=S.view==='one',fs=S.view==='wts'?rowFs:1.25,mx=one?2:1,my=one?1.3:.8,mb=S.nums&&!S.clean?1+fs*1.04:my;return{mx,my,mb,fs,H:15+my+mb}};
+const VIEWS={one:'אות אחת',opts:'כל האפשרויות'};if(!VIEWS[S.view])S.view='one';
+/* the balances of this weight, a cube of stem apart. Where he stands is always one of them */
+const stopsB=()=>{const n=Math.round(8*Math.min(1,S.t)),l=Array.from({length:n+1},(_,i)=>snapB(S.t,n?i/n:0));return l.some(b=>Math.abs(b-S.b)<.02)?l:[...l,S.b].sort((a,b)=>a-b)};
+const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):[{o:opt(),t:S.t,b:S.b}],active=c=>c.o.i===S.o,goTo=c=>{S.o=c.o.i};
+const frameOf=()=>{const one=S.view==='one',fs=1.25,mx=one?2:1,my=one?1.3:.8,mb=S.nums&&!S.clean?1+fs*1.04:my;return{mx,my,mb,fs,H:15+my+mb}};
 function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view==='one',{mx,my,H}=frameOf(),x0=-mx,y0=-my,W=w+2*mx,plain=S.clean;let o='';
   const k=S.sk===2&&!plain&&sketchOf(n,c.t,c.b);if(k)o+=`<image href="${esc(k.src)}" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" preserveAspectRatio="none"/><g opacity="${S.skOp}">${ink(n,v)}</g>`;else o+=ink(n,v);
   if(plain)return`<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="האות ${n}">${o}</svg>`;
@@ -717,17 +700,7 @@ function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view===
 const LOCK={on:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>',no:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.4-1"/></svg>'};
 /* a letter that is not there yet: start it empty, or from another letter */
 const starter=()=>{const n=S.n,k=S.sk&&sketchOf(n);return`<div class="start">${k?`<img src="${esc(k.src)}" alt="הסקיצה של ${n} מהמחברת">`:''}<h2>האות ${n} עוד לא עוצבה</h2><p>אפשר להתחיל ריק ולצייר עם העט והמלבן, או להתחיל מצורה של אות קיימת.</p><div class="btns"><button class="main" data-new="">להתחיל ריק</button></div><div class="from">${[...ABC].filter(c=>M[c]).map(c=>`<button data-new="${c}" aria-label="להתחיל מהאות ${c}">${small(c,opt('font',c),.75,0)}</button>`).join('')}</div></div>`};
-function twoRows(B,at){const W=B.clientWidth-(phone()?16:24),H=B.clientHeight-(phone()?8:14),gap=phone()?5:8,cap=phone()?24:28,head=phone()?20:26,l=list(),sk=S.sk===1&&!S.clean?sketchOf(S.n):null,many=Math.max(10+(sk?1:0),l.length-10),least=phone()?48:62;let h,w;rowFs=1.25;
-  for(let i=0;i<4;i++){const fr=frameOf(),as=(T[S.n].w+2*fr.mx)/fr.H;h=(H-gap*2)/2-cap-head;if(!phone())h=Math.min(h,(W-gap*(many-1))/many/as);h=Math.max(h,least/as);w=h*as;rowFs=Math.min(2.6,Math.max(1.25,10.5*fr.H/h))}
-  const fr=frameOf(),box=`style="width:${Math.floor(w)}px;height:${Math.floor(h+cap)}px"`,one=(x,i)=>{const on=active(x),q=Math.round(1+8*x.t),lk=!!x.o.L[q],bl=Math.round(100*atOf(x.t,x.b)),own=lk&&x.o.L[q].some(s=>Math.abs(s.b-x.b)<.012);
-    return`<div class="bd ${on?'on':here_(x)?'tw':''}" data-x="${i}" ${box}>${art(x,on)}<div class="cap"><b>${x.r==='w'?q+'00':bl}</b>${x.r==='w'&&w>=60?`<button class="lk ${lk?'on':''}" data-lock="${i}" aria-label="${lk?'משקל נעול':'משקל שמתמלא לבד'}">${lk?LOCK.on:LOCK.no}</button>`:own?'<i class="own" title="נעול"></i>':''}</div></div>`};
-  const row=(r,t,s,first='')=>`<section class="rw" style="width:${Math.floor(w)*many+gap*(many-1)}px"><h3>${t} <span>${s}</span></h3><div class="st" data-r="${r}" style="gap:${gap}px">${first}${l.map((x,i)=>x.r===r?one(x,i):'').join('')}</div></section>`,single=l.length===11&&S.t>0;
-  B.classList.add('two');B.classList.toggle('long',2*(h+cap+head)+gap*2>H+2);B.style.gridTemplateColumns=B.style.gridAutoRows='';
-  B.innerHTML=row('w','כל המשקלים',`באיזון ${Math.round(100*balance())}`,sk?`<div class="bd sk" ${box}><svg viewBox="${-fr.mx} ${-fr.my} ${Math.max(T[S.n].w,sk.w)+2*fr.mx} ${fr.H}" role="img" aria-label="הסקיצה מהמחברת"><image href="${esc(sk.src)}" y="${sk.y}" width="${sk.w}" height="${sk.h}" preserveAspectRatio="none"/></svg><div class="cap"><b>הסקיצה</b></div></div>`:'')+row('b','כל האיזונים',`במשקל ${Math.round(100+800*S.t)}${single?'. לאות הזו עוצב עד עכשיו איזון אחד':''}`);
-  // a row that is wider than the screen stays where it was. It moves only when the state he is in has changed and is not on the screen
-  const key=[S.n,S.t,S.b].join(),same=key===rowAt;rowAt=key;for(const e of B.querySelectorAll('.st')){e.scrollLeft=at[e.dataset.r]||0;const c=e.querySelector('.on,.tw');if(!c||e.scrollWidth<=e.clientWidth||same&&e.dataset.r in at)continue;const p=c.getBoundingClientRect(),q=e.getBoundingClientRect(),d=p.left<q.left+4?p.left-q.left-4:p.right>q.right-4?p.right-q.right+4:0;if(d)e.scrollLeft+=d}}
-function boards(){const B=$('boards');const kept_={};for(const e of B.querySelectorAll('.st'))kept_[e.dataset.r]=e.scrollLeft;B.className='boards '+(S.view==='one'?'one':'');if(!M[S.n]){B.style.gridTemplateColumns=B.style.gridAutoRows='';B.classList.add('long');B.innerHTML=starter();return}
-  if(S.view==='wts'){twoRows(B,kept_);penDraw();return}
+function boards(){const B=$('boards');B.className='boards '+(S.view==='one'?'one':'');if(!M[S.n]){B.style.gridTemplateColumns=B.style.gridAutoRows='';B.classList.add('long');B.innerHTML=starter();return}
   const l=list(),k=K(),one=S.view==='one',sk=S.sk===1&&!S.clean?sketchOf(S.n):null,many=l.length+(sk?1:0),W=B.clientWidth-(phone()?16:24),H=B.clientHeight-(phone()?12:14),gap=phone()?6:10,cap=one?0:31,fr=frameOf(),as=(T[S.n].w+2*fr.mx)/fr.H;let best=[0,1];
   for(let c=1;c<=many;c++){const r=Math.ceil(many/c),h=Math.min((H-gap*(r-1))/r-cap,((W-gap*(c-1))/c)/as);if(h>best[0]+.5)best=[h,c]}
   const least=Math.min(W,phone()?108:92);if(!one&&best[0]*as<least){const c=Math.max(1,Math.floor((W+gap)/(least+gap)));best=[((W-gap*(c-1))/c)/as,c]}
@@ -768,23 +741,6 @@ function lines(n,t,v,f,one,grid){const w=T[n].w,{mx,my,mb,fs=1.25}=f,y1=15+mb,z=
 const seg=(key,items)=>`<div class="seg" role="group">${items.map(([v,l,off])=>`<button data-set="${key}" data-v="${v}" class="${String(S[key])===String(v)?'on':''}" ${off?'disabled':''}>${l}</button>`).join('')}</div>`;
 const fold=(k,t,s,body)=>`<details data-k="${k}" ${S.open[k]?'open':''}><summary>${t}<small>${s||''}</small></summary><div class="in">${body}</div></details>`;
 const block=m=>m.calc?`<div class="m" data-m="${m.id}"><div class="r"><span>${m.n}</span><output></output></div><p>${m.note}</p><div class="nine"></div><div class="exc"></div></div>`:`<div class="m" data-m="${m.id}"><div class="r"><label for="n-${m.id}">${m.n}</label><input class="num" id="n-${m.id}" inputmode="decimal" autocomplete="off"></div><div class="sq"><button data-st="1" aria-label="${m.n}, יותר">+</button><input type="range" aria-label="${m.n}"><button data-st="-1" aria-label="${m.n}, פחות">−</button></div><div class="nine"></div>${m.r?'<div class="exc"></div>':''}</div>`;
-const cell=(o,t,b,on,dot,l,h,label='')=>{const bad=!D&&health(S.n,val(S.n,o,t,b)).bad;return`<button class="cl ${on?'on':''}" data-opt="${esc(o.i)}" data-t="${t}" data-b="${b}" ${bad?`title="${bad}"`:''} ${label?`aria-label="${label}"`:''}>${small(S.n,o,t,b,'l').replace('<svg ',`<svg style="height:${h}px" `)}<span>${dot?'<i></i>':''}${bad?'<u></u>':''}<bdi dir="ltr">${l}</bdi></span></button>`};
-
-/* below: the options at every weight, at every balance, the whole table, the letter in motion, and in a word */
-const TABS=[['w','משקלים'],['b','איזונים'],['all','הכול'],['c','השוואה'],['a','אנימציה'],['word','במילה']];
-function drawer(){if(!S.ui.bot[0]||S.place!=='letter')return;const k=K(),has=!!M[S.n],tb=$('tb');
-  const text=!has?'':{w:'נקודה שחורה: משקל נעול. השאר מתמלאים לבד בין הנעולים.',b:k===1?'במשקל 100 אין מה לאזן.':`האיזון במשקל ${k}00. נקודה שחורה: איזון נעול.`,all:`${esc(opt().n)}, בכל המשקלים והאיזונים.`,c:'<button class="lnk" data-go="cmp">לבחור מה רואים</button>',a:'',word:''}[S.tab];
-  const dot=document.activeElement?.id==='wordL';if(!dot)$('drawH').innerHTML=`${seg('tab',TABS)}${S.tab==='a'&&has?anBar():S.tab==='word'?`<input type="text" id="wordL" value="${esc(S.words)}" aria-label="הטקסט">`:''}<span>${text}</span>`;
-  tb.classList.toggle('an',S.tab==='a'&&has);tb.classList.toggle('cmp',S.tab==='c'&&has);if(!has){tb.innerHTML='';return}
-  if(S.tab==='a'){if(!$('anL'))tb.innerHTML='<div class="annum"><b id="anN"></b><span id="anT"></span><span id="anB"></span><p id="anS"></p></div><svg id="anL" role="img" aria-label="האות זזה בין הצירים"></svg><svg id="anM" viewBox="0 0 264 146" aria-hidden="true"></svg>';anDraw();anGo();return}
-  if(S.tab==='c'){table(tb,true);return}
-  if(S.tab==='word'){tb.innerHTML=words(S.words,Math.max(30,S.ui.bot[1]-74),true);return}
-  // as high as the panel lets it be, and never wider than its own column, so that no letter stands on the next one
-  const hh=Math.max(26,Math.min(120,S.ui.bot[1]-68)),fits=(name,cols)=>Math.max(26,((tb.clientWidth-28-name)/cols-12)*15.9/(T[S.n].w+.9));
-  if(S.tab==='all'){const o=opt(),bs=[0,1,2,3,4,5,6],sz=phone()?34:Math.min(46,fits(44,7));tb.innerHTML=`<div class="g all" style="grid-template-columns:44px repeat(7,minmax(44px,${Math.round(sz*1.5)}px))"><span></span>${bs.map(j=>`<small>${j===0?'מימין':j===6?'משמאל':''}</small>`).join('')}${WTS.map(q=>{const t=(q-1)/8,l=balances(t);return`<b>${q}00</b>`+bs.map(j=>{if(j>=l.length&&(q>1||j))return'<span></span>';const b=l[j],m=numsOf(S.n,val(S.n,o,t,b));return cell(o,t,b,q===k&&Math.abs(b-S.b)<.04,!!o.L[q]&&o.L[q].some(s=>Math.abs(s.b-b)<.012),m?m.map(r1).join('|'):Math.round(atOf(t,b)*100),sz)}).join('')}).join('')}</div>`;return}
-  const rows=opts().length,bs=balances(S.t),cols=S.tab==='w'?10:bs.length,wide=phone()?76:104,sz=phone()?rows>1?Math.max(30,Math.min(hh,58)):hh:Math.min(rows>1?Math.max(30,Math.min(hh,58)):hh,fits(wide,cols));
-  tb.innerHTML=`<div class="g" style="grid-template-columns:${wide}px repeat(${cols},minmax(${Math.max(46,Math.ceil(sz*(T[S.n].w+.9)/15.9)+7)}px,${Math.round(sz*1.35)}px))">${opts().map(o=>{const on=o.i===S.o;return`<button class="nm ${on?'on':''}" data-opt="${esc(o.i)}"><bdi>${esc(o.n)}</bdi></button>`+(S.tab==='w'?WTS.map(q=>{const b=bAt(q);return cell(o,(q-1)/8,b,on&&q===k,!!o.L[q],q+'00',sz)}):bs.map(b=>{const m=numsOf(S.n,val(S.n,o,S.t,b));return cell(o,S.t,b,on&&Math.abs(b-S.b)<.04,!!o.L[k]&&o.L[k].some(s=>Math.abs(s.b-b)<.012),m?m.map(r1).join('|'):Math.round(atOf(S.t,b)*100),sz)})).join('')}).join('')}</div>`}
-
 /* the side panel. It is built again only when what is in it changes, so a slider stays under the finger */
 let sig='';
 const PRE=()=>[[[...ABC].filter(n=>M[n]).join(''),'האותיות שעוצבו'],['סוחר נחמד מוכר מנגו אדום','משפט מהאותיות שיש'],[[...ABC].join(''),'אלפבית'],['דג סקרן שט בים מאוכזב ולפתע מצא חברה','דג סקרן'],['עטלף אבק נס דרך מזגן שהתפוצץ כי חם','עטלף אבק'],['כל בני האדם נולדו בני חורין','בני חורין']];
@@ -837,52 +793,43 @@ const TOOLS=[['move','הזזה','<path d="M4 3l12 6-5 1.6L9 16z"/>','גוררי�
 function sub(){if(document.activeElement?.id==='viewN'&&naming)return;$('sub').classList.toggle('cb',S.place==='cmp');$('sub').innerHTML=S.place==='cmp'?cmpBar():S.place==='text'||!M[S.n]?'':`<div class="seg" role="toolbar" aria-label="כלים">${TOOLS.map(([k,n,p])=>`<button data-set="tool" data-v="${k}" aria-label="${n}" class="${S.tool===k?'on':''}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${p}</svg><span>${n}</span></button>`).join('')}</div>${seg('view',Object.entries(VIEWS))}${togs(S.view==='one'?'float':'float many')}<span class="say ${S.tool==='move'?'':'need'}" id="hint">${TOOLS.find(t=>t[0]===S.tool)[3]}</span>`}
 const inRail=n=>S.place==='cmp'?S.cmp.n.includes(n)&&!!M[n]:n===S.n;
 const rail=()=>{$('rail').innerHTML=[...ABC].map(n=>`<button class="lt ${inRail(n)?'on':''} ${M[n]&&Object.keys(opt('font',n).L).length>1?'many':''}" data-n="${n}" aria-label="${n}" ${S.place==='cmp'?`aria-pressed="${inRail(n)}"`:''}>${small(n,opt('font',n),S.t,S.b)}</button>`).join('');if(!$('over').hidden)$('over').innerHTML=[...ABC].map(n=>{const q=M[n]?Object.keys(opt('font',n).L):[];return`<button class="f ${M[n]?'':'off'} ${inRail(n)?'on':''}" data-n="${n}">${small(n,opt('font',n),S.t,S.b)}<span>${!q.length?'עוד לא עוצבה':q.length>1?`${q.length} משקלים נעולים`:`רק משקל ${q[0]}00`}</span></button>`}).join('')};
-const low=()=>S.tab==='a'?Math.min(innerHeight*.8,S.ui.an||Math.round(innerHeight*.5)):S.tab==='all'?Math.min(innerHeight*.8,S.ui.all||Math.round(innerHeight*.5)):S.tab==='c'?Math.min(innerHeight*.8,S.ui.cm||Math.round(innerHeight*.42)):S.ui.bot[1];
+const low=()=>Math.min(Math.round(innerHeight*.8),S.ui.bot[1]);
 /* the comparison has a side panel of its own width: from none at all, when only the table is seen, to the whole screen, when only the large letters are */
 const sideOf=()=>S.place==='cmp'?S.ui.cw??=[1,330]:S.ui.side,wideCmp=()=>innerWidth-14;
 function frame(){const u=S.ui,side=sideOf(),st=document.documentElement.style,L=S.place==='letter',C=S.place==='cmp';st.setProperty('--top',u.top[1]+'px');st.setProperty('--bot',low()+'px');st.setProperty('--side',(C?Math.min(side[1],wideCmp()):side[1])+'px');st.setProperty('--sheet',(u.sheet||Math.round(innerHeight*(C?.47:.42)))+'px');
   $('letters').hidden=!u.top[0];$('draw').hidden=!u.bot[0]||!L;$('panel').hidden=!side[0];$('panel').classList.toggle('cmp',C);$('app').classList.toggle('only',C&&!!side[0]&&!phone()&&side[1]>=wideCmp());$('more').hidden=C;$('bigA').hidden=!C;document.querySelectorAll('[data-pn]').forEach(b=>{const on=!!(b.dataset.pn==='side'?side:u[b.dataset.pn])[0];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=b.dataset.pn==='bot'&&!L})}
 function go(quick){filmOff();const L=S.place==='letter';if(!quick){frame();$('goL').innerHTML='<span>האות </span>'+S.n;filmBar();document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===S.place));rail();sub();$('undo').disabled=!past.length;$('redo').disabled=!next.length;keepUi()}
-  $('boards').hidden=!L;$('textv').hidden=S.place!=='text';$('cmpv').hidden=S.place!=='cmp';if(L)boards();else if(S.place==='cmp'){table($('cmpv'),false,quick);big(quick)}else $('textv').innerHTML=[S.size,S.size*.5,S.size*.27,S.size*.15].map(z=>words(S.words,z)).join('');axes();if(!quick){drawer();panel()}}
+  $('boards').hidden=!L;$('textv').hidden=S.place!=='text';$('cmpv').hidden=S.place!=='cmp';if(L)boards();else if(S.place==='cmp'){table($('cmpv'),quick);big(quick)}else $('textv').innerHTML=[S.size,S.size*.5,S.size*.27,S.size*.15].map(z=>words(S.words,z)).join('');axes();drawer(quick);if(!quick)panel()}
 
 
-/* the letter in motion, large, at the bottom: one after the other it is the tour of the map: heavy, flipped, light and back, through every state in between.
-   'Only the weight' keeps the white centred where it stands, 'only the balance' keeps the weight. It never changes a letter or the state on the screen */
-const AN={leg:0,p:0,last:0,raf:0},SWEEP=4000,
+/* the letters in motion, on the axes themselves. One after the other is the tour of the map: heavy, flipped, light and back, through every state in between.
+   'Only the weight' keeps the white centred where it stands, 'only the balance' keeps the weight. It never changes a letter */
+const SWEEP=4000,
 /* 'together' is one even wave. The weight goes from 1000 to 100 and back, and all the way the space crosses from side to side: heavy on the right, light, heavy on the left, light. q counts sweeps, and after four of them it closes.
    The ends of the balance are never touched exactly, because there its number is the end itself at every weight */
 LOOP=4,wave=x=>(1-Math.cos(Math.PI*x))/2,both=q=>[TOP*(1-wave(q)),Math.max(1e-6,Math.min(1-1e-6,wave(1.5*q)))],
-anWay=()=>S.an.way==='d'?Array.from({length:24*LOOP+1},(_,i)=>both(i/24)):S.an.way==='t'?[[TOP,0],[0,0]]:S.an.way==='b'?[[S.t||1,0],[S.t||1,1]]:[[TOP,0],[TOP,1],[0,1],[0,0]];
-const anAt=()=>{if(S.an.way==='d')return both(AN.leg+AN.p);const W=anWay(),n=W.length,a=W[AN.leg%n],b=W[(AN.leg+1)%n],e=Math.min(1,AN.p),k=e*e*e*(e*(6*e-15)+10),t=a[0]+(b[0]-a[0])*k;return[t,S.an.way==='t'?keepB(t):a[1]+(b[1]-a[1])*k]};
-const anBar=()=>`<button class="go" id="anPlay">${S.an.on?ICO.no:ICO.go}${S.an.on?'עצירה':'הפעלה'}</button>${WAY()}${SPEED()}`;
+anWay=()=>FM.way==='t'?[[TOP,0],[0,0]]:FM.way==='b'?[[S.t||1,0],[S.t||1,1]]:[[TOP,0],[TOP,1],[0,1],[0,0]];
 const WAY=()=>seg2('way',[['d','יחד'],['all','זה אחר זה'],['t','רק המשקל'],['b','רק האיזון']],'מה זז'),SPEED=()=>seg2('speed',[[.5,'איטי'],[1,'רגיל'],[2,'מהיר']],'מהירות');
 const seg2=(k,items,l)=>`<div class="seg" role="group" aria-label="${l}">${items.map(([v,n])=>`<button data-an="${k}" data-v="${v}" class="${String(S.an[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
-function anDraw(){const n=S.n;if(!$('anL')||!M[n])return;const[t,b]=anAt(),o=opt(),v=val(n,o,t,b),m=numsOf(n,v),W=S.an.way==='t'?Array.from({length:28},(_,i)=>[TOP*(1-i/27),keepB(TOP*(1-i/27))]):S.an.way!=='all'?anWay():[[TOP,0],[TOP,1],[1,1],[0,0],[1,0]],at=q=>at2(...q).map(x=>x.toFixed(1)).join(' '),[x,y]=at2(t,b);
-  $('anL').setAttribute('viewBox',`-.5 -.5 ${T[n].w+1} 16`);$('anL').innerHTML=ink(n,v);$('anN').textContent=m?m.map(x=>x.toFixed(1)).join(' | '):n;$('anT').textContent='משקל '+Math.round(100+800*t);$('anB').textContent='איזון '+Math.round(100*(S.an.way==='t'?balance():atOf(t,b)));
-  $('anS').textContent=Object.keys(o.L).length<2&&o.L[Object.keys(o.L)[0]].length<2?'לאות הזו יש כרגע צורה אחת, ולכן היא לא זזה. אחרי שעורכים אותה במשקל אחר היא תזוז.':'';
-  $('anM').innerHTML=`<path d="${mapD()}" fill="var(--chrome)" stroke="var(--line)"/><path d="M${W.map(at).join('L')}${S.an.way==='all'?'Z':''}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="7" fill="var(--sel)"/>`}
-const anSeen=()=>S.an.on&&S.tab==='a'&&S.ui.bot[0]&&S.place==='letter'&&M[S.n];
-function anStep(now){if(!anSeen()){AN.raf=0;return}AN.p+=Math.min(50,now-AN.last)*S.an.speed/SWEEP;AN.last=now;if(S.an.way==='d'){if(AN.p>=1){AN.p%=1;AN.leg=(AN.leg+1)%LOOP}}else if(AN.p>=1.1){const W=anWay(),n=W.length;AN.p=0;AN.leg=(AN.leg+1)%n;if(W[AN.leg][0]===0&&W[(AN.leg+1)%n][0]===0)AN.leg=(AN.leg+1)%n}anDraw();AN.raf=requestAnimationFrame(anStep)}
-const anGo=()=>{if(!AN.raf&&anSeen()){AN.last=performance.now();AN.raf=requestAnimationFrame(anStep)}};
-
-/* the comparison in motion. It moves the place on the axes itself, so the letters, the sliders and the map go together, along the same tour. When he leaves without stopping it, he is back where he was */
-const FM={to:0,p:0,from:null,was:null},inFilm=()=>S.place==='cmp';
-function filmLeg(to,from){const w=anWay()[to];FM.to=to;FM.p=0;FM.from=from;FM.len=Math.max(.2,Math.abs(w[0]-from[0])/TOP,S.an.way==='t'?0:Math.abs(w[1]-from[1]))}
+/* It moves the place on the axes itself, so the letters, the sliders, the map and the tables go together. When he leaves the screen without stopping it, he is back where he was */
+const FM={to:0,p:0,from:null,was:null,way:'all',at:''},inFilm=()=>S.place==='cmp';
+function filmLeg(to,from){const w=anWay()[to];FM.to=to;FM.p=0;FM.from=from;FM.len=Math.max(.2,Math.abs(w[0]-from[0])/TOP,FM.way==='t'?0:Math.abs(w[1]-from[1]))}
 /* together, from where he stands: it joins the wave at the nearest place on the map, and what is between the two fades away on the way */
 function filmBoth(){let best=1/0;const at=at2(S.t,S.b);for(let i=0;i<24*LOOP;i++){const z=at2(...both(i/24)),d=Math.hypot(z[0]-at[0],z[1]-at[1]);if(d<best-1e-6){best=d;FM.q=i/24}}const z=both(FM.q),off=[S.t-z[0],S.b-z[1]];FM.p=0;let last=0;
   const f=now=>{if(S.play!=='film')return;const d=last?Math.min(50,now-last)*S.an.speed/SWEEP:0;last=now;FM.p=Math.min(1,FM.p+3*d);FM.q=(FM.q+d*Math.min(1,.1+3*FM.p))%LOOP;const[t,b]=both(FM.q),k=1-wave(FM.p);S.t=toT(t+off[0]*k);S.b=to01(b+off[1]*k);S.want=[S.t,S.b];go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}
-function film(){if(S.play==='film'){halt();return}stop();FM.was=[S.t,S.b,S.want];S.play='film';const w=S.an.way;if(w==='d'){filmBoth();return}if(w==='b'&&!S.t){S.t=.75;S.b=keepB(.75)}
+function film(way){if(S.play==='film'){halt();return}stop();const w=FM.way=way||S.an.way;FM.was=[S.t,S.b,S.want];FM.at=S.place;S.play='film';if(w==='d'){filmBoth();return}if(w==='b'&&!S.t){S.t=.75;S.b=keepB(.75)}
   // from where he stands to the next corner of the tour
   filmLeg(w==='t'?S.t>.5?1:0:w==='b'?S.b>.5?0:1:S.t>=TOP&&S.b<1?1:S.b===1&&S.t?2:0,[S.t,S.b]);let last=0;
   const f=now=>{if(S.play!=='film')return;const W=anWay(),d=last?Math.min(50,now-last):0;last=now;FM.p+=d*S.an.speed/SWEEP/FM.len;if(FM.p>=1+.1/FM.len){let a=FM.to,z=(a+1)%W.length;if(W[a][0]===0&&W[z][0]===0){a=z;z=(z+1)%W.length}filmLeg(z,W[a])}
-    const e=Math.min(1,FM.p),k=e*e*e*(e*(6*e-15)+10),[t0,b0]=FM.from,[t1,b1]=anWay()[FM.to];S.t=t0+(t1-t0)*k;if(S.an.way==='t')S.b=keepB(S.t);else{S.b=b0+(b1-b0)*k;S.want=[S.t,S.b]}go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}
-function filmOff(){if(S.play!=='film'||inFilm())return;const w=FM.was;stop();[S.t,S.b,S.want]=w}
-function filmBar(){const on=inFilm();$('film').hidden=!on;$('axs').classList.toggle('mov',on);if(on)$('film').innerHTML=`<button class="go" data-film>${S.play?ICO.no:ICO.go}${S.play?'עצירה':'הפעלה'}</button>${SPEED()}${WAY()}`}
+    const e=Math.min(1,FM.p),k=e*e*e*(e*(6*e-15)+10),[t0,b0]=FM.from,[t1,b1]=anWay()[FM.to];S.t=t0+(t1-t0)*k;if(FM.way==='t')S.b=keepB(S.t);else{S.b=b0+(b1-b0)*k;S.want=[S.t,S.b]}go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}
+function filmOff(){if(S.play!=='film'||S.place===FM.at)return;const w=FM.was;stop();[S.t,S.b,S.want]=w}
+/* in the comparison: every way to move. Beside the letter each slider has a button of its own, and one more moves the two together */
+function filmBar(){const on=inFilm(),L=S.place==='letter'&&!!M[S.n],go_=S.play==='film';$('film').hidden=!on&&!L;$('axs').classList.toggle('mov',on);if(on||L)$('film').innerHTML=`<button class="go" data-film="${on?'':'d'}">${go_?ICO.no:ICO.go}${go_?'עצירה':on?'הפעלה':'שניהם יחד'}</button>${SPEED()}${on?WAY():''}`}
 
 /* the axes on their own, back and forth */
 let raf=0;function stop(){S.play=null;cancelAnimationFrame(raf)}
 /* stops on the nearest step */
-function halt(){const k=S.play;stop();if(k==='film'){const w=S.an.way;if(w!=='t'&&S.t)S.want=[S.t,S.b];setT(S.t);if(w!=='t'&&S.t)setB(S.b)}else if(k==='t')setT(S.t);else if(k)setB(S.b)}
+function halt(){const k=S.play;stop();if(k==='film'){const w=FM.way;if(w!=='t'&&S.t)S.want=[S.t,S.b];setT(S.t);if(w!=='t'&&S.t)setB(S.b)}else if(k==='t')setT(S.t);else if(k)setB(S.b)}
 function play(k){if(S.play===k){halt();return}stop();S.play=k;let last=0;if(k==='b'&&S.t===0)S.t=.75;let ph=Math.acos(1-2*(k==='t'?S.t/TOP:S.b));const f=n=>{if(S.play!==k)return;const d=last?Math.min(60,n-last):0;last=n;ph+=d*S.an.speed*Math.PI/SWEEP;const v=(1-Math.cos(ph))/2;if(k==='t'){S.t=v*TOP;S.b=keepB(S.t)}else{S.b=v;S.want=[S.t,v]}go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}
 
 /* ---- helpers for the hand (spec, chapter 10): the wheel, dragging on a number, a double press on a slider, and a key that shows what was before ---- */
@@ -961,10 +908,10 @@ function arriveS(s){const there=new Set;for(const d of s.docs){const x=d.data();
   if(!s.metadata?.fromCache)for(const id in STATES)if(!there.has(id)){if(STATES[id].p){if(one_)pushState(STATES[id])}else delete STATES[id]}one_=false;keepS();if(S.place==='cmp'&&S.cmp.v==='ba'&&!D)go()}
 /* a letter as it was. 'last' is the state before the last change of each letter */
 function refOf(n){const r=S.cmp.ref;if(r==='last')return before(n)||M[n];const s=STATES[r];if(!s)return null;const id=r+s.at+n;if(!wasOf.has(id)){let l=null;try{const o=JSON.parse(s.j)[n];l=o?sound(o):null}catch{}wasOf.set(id,l)}return wasOf.get(id)}
-const lookOf=(n,t,b)=>{const v=val(n,opt('font',n),t,b);return paths(T[n],v).map((d,i)=>d&&(T[n].white[i]?'-':'+')+d).join('')};
+const lookOf=(n,t,b,o='font')=>{const v=val(n,opt(o,n),t,b);return paths(T[n],v).map((d,i)=>d&&(T[n].white[i]?'-':'+')+d).join('')};
 /* where a letter differs from what it was, among the weights and balances of the table */
 const DF=new Map();
-function changes(n){const l=refOf(n);if(!l||!M[n])return new Set;const id=JSON.stringify([l.sh,l.o[0].L,M[n].sh,opt('font',n).L,l.q,M[n].q]);if(DF.has(id))return DF.get(id);const st=WTS.flatMap(k=>CMPB.map(b=>[k,b,(k-1)/8,snapB((k-1)/8,bFor(b/100,(k-1)/8))])),was=as(n,l,()=>st.map(q=>lookOf(n,q[2],q[3]))),r=new Set(st.filter((q,i)=>lookOf(n,q[2],q[3])!==was[i]).map(q=>q[0]+','+q[1]));if(DF.size>200)DF.clear();DF.set(id,r);return r}
+function changes(n,o='font'){const l=refOf(n);if(!l||!M[n])return new Set;const id=JSON.stringify([o,l.sh,l.o,M[n].sh,opt(o,n).L,l.q,M[n].q]);if(DF.has(id))return DF.get(id);const st=WTS.flatMap(k=>CMPB.map(b=>[k,b,(k-1)/8,snapB((k-1)/8,bFor(b/100,(k-1)/8))])),was=as(n,l,()=>st.map(q=>lookOf(n,q[2],q[3],o))),r=new Set(st.filter((q,i)=>lookOf(n,q[2],q[3],o)!==was[i]).map(q=>q[0]+','+q[1]));if(DF.size>200)DF.clear();DF.set(id,r);return r}
 const changed=()=>drawn().filter(n=>refOf(n)&&changes(n).size);
 /* what to compare with, and then the letters, the balances and the state where something changed */
 function toChange(rows,ref){const c=S.cmp,try_=r=>{c.ref=r;return changed().length};if(ref)c.ref=ref;else if(c.ref!=='last'&&!STATES[c.ref]||!changed().length){const all=[...stateList().map(s=>s.id),...past.length?['last']:[]],was=all.includes(c.ref)?c.ref:all[0]||'';if(!all.some(try_))c.ref=was}
@@ -982,34 +929,32 @@ const numsFor=ns=>NUMS.filter(([r])=>!r||(r==='stems'?ns.some(n=>stemsOf(n,val(n
 const shut=(n,v,i)=>{if(i===undefined)return false;const r=ringAt(T[n],i);let a=0;for(let j=0;j<r.n;j++){const q=r.o+j,p=T[n].p[q];a+=X(v,p)*Y(v,q)-X(v,q)*Y(v,p)}return Math.abs(a)<.02};
 function numOf(n,v,r=S.cmp.num){const say=x=>String(+x.toFixed(2)).replace(/(\.\d)\d$/,(m,a)=>+m===+a?a:m);if(!r)return'';if(r==='stems'){const m=stemsOf(n,v);return m?m.slice(1).map(x=>+x.toFixed(1)).join(' | '):''}
   return[...new Set(rowOf(n,r).filter(m=>r==='slit'?m.get(v)>.01:!shut(n,v,m.i)).map(m=>say(m.get(v))))].join(' / ')}
-const corner=ns=>S.place==='letter'?'<span></span>':`<button class="lnk corner" data-alln>${ns.length<drawn().length?'כל האותיות':'רק אות אחת'}</button>`;
+const corner=ns=>`<button class="lnk corner" data-alln>${ns.length<drawn().length?'כל האותיות':'רק אות אחת'}</button>`;
 const PAD=.25,TALL=15+2*PAD;
 /* one letter of the table. k may stand between two weights. was takes the letter from the state that was kept */
-function cell2({n,k,b,at,was,one},u,live,cls=''){const t=(k-1)/8,draw=()=>{const v=val(n,optFor(n,live),t,at??snapB(t,bFor(b/100,t))),w=T[n].w,f={mx:PAD,my:PAD,mb:PAD,fs:1.25};return`<svg width="${r1(u*(w+2*PAD))}" height="${r1(u*TALL)}" viewBox="${-PAD} ${-PAD} ${w+2*PAD} ${TALL}" aria-hidden="true">${ink(n,v)}${S.cmp.ln?lines(n,t,v,f,false,true,true):''}</svg><span class="nn"><bdi dir="ltr">${numOf(n,v)||'&nbsp;'}</bdi></span>`},l=was&&refOf(n);
-  return`<button class="tc ${cls} ${one&&k!==one&&!(k===10&&T[n].end)?'dim':''}" data-cell="${n},${k},${b}${was?',was':''}" aria-label="${n}, משקל ${Math.round(100*k)}, איזון ${Math.round(b)}${was?', לפני':''}">${was?l?as(n,l,draw):'<span class="nn">לא הייתה</span>':draw()}</button>`}
+function cell2({n,k,b,at,was,one,bad},u,live,cls=''){const t=(k-1)/8,draw=()=>{const v=val(n,optFor(n,live),t,at??snapB(t,bFor(b/100,t))),w=T[n].w,f={mx:PAD,my:PAD,mb:PAD,fs:1.25};return`<svg width="${r1(u*(w+2*PAD))}" height="${r1(u*TALL)}" viewBox="${-PAD} ${-PAD} ${w+2*PAD} ${TALL}" aria-hidden="true">${ink(n,v)}${S.cmp.ln&&!live?lines(n,t,v,f,false,true,true):''}</svg><span class="nn"><bdi dir="ltr">${numOf(n,v)||'&nbsp;'}</bdi></span>`},l=was&&refOf(n);
+  return`<button class="tc ${cls} ${one&&k!==one&&!(k===10&&T[n].end)?'dim':''} ${bad?'bad':''}" ${bad?`title="${bad}"`:''} data-cell="${n},${k},${b}${was?',was':''}" aria-label="${n}, משקל ${Math.round(100*k)}, איזון ${Math.round(b)}${was?', לפני':''}">${was?l?as(n,l,draw):'<span class="nn">לא הייתה</span>':draw()}</button>`}
 const cmpNs=()=>drawn().filter(n=>S.cmp.n.includes(n));
 /* how large a cube is: as wide as the columns let it be, not larger than what fits the height, but never small only because there are many rows. The rest scrolls */
 function cube(el,cols,rows,wide,lab,parts=1){const W=el.clientWidth-(phone()?18:40)-lab,H=el.clientHeight-20-parts*(parts>1?62:34),w=(W/cols-13)/(wide+2*PAD),h=(H/rows-(S.cmp.num?37:16))/TALL,least=(phone()?58:46)/TALL;return Math.max(least,Math.min(w,Math.max(h,150/TALL)))*S.cmp.z}
 let tableAt='',drawnAt=0,took=0;
-function table(el,live,quick){const c=S.cmp,ns=cmpNs(),cross=c.v==='vs',ba=c.v==='ba';if(quick&&!cross){mark(el);return}
+function table(el,quick){const c=S.cmp,ns=cmpNs(),cross=c.v==='vs',ba=c.v==='ba';if(quick&&!cross){mark(el);return}
   // in motion a large table is drawn as often as there is time for, and the large letters never wait for it
   const began=performance.now();if(quick&&began-drawnAt<3*took)return;
   if(!ns.length){el.innerHTML='<p class="none">בוחרים אות בפס שלמעלה.</p>';return}
   if(ba&&!ns.some(n=>refOf(n))){tableAt='';el.innerHTML='<div class="none"><b>עוד אין מצב שמור להשוות אליו</b><p>שומרים את המצב של עכשיו, עורכים את האותיות, וחוזרים לכאן. כל מה שהשתנה יסומן.</p><button class="go" data-saves>לשמור את המצב של עכשיו</button></div>';return}
-  const sig=JSON.stringify([c,el.id,el.clientWidth,el.clientHeight,S.ol,c.ln&&[S.grid,S.bal,S.guides],live&&[S.n,S.o],cross&&[S.t,S.b,S.want],ba&&[c.ref,ns.map(n=>refOf(n)?.o[0].L)],ns.map(n=>[M[n].w,M[n].q,optFor(n,live).L,M[n].kd])]);if(sig===tableAt&&el.querySelector('.tt')){mark(el);if(live)follow_(el);return}tableAt=sig;
-  const wide=Math.max(...ns.map(n=>T[n].w)),lab=phone()?58:88,once=Object.fromEntries(ns.map(n=>[n,only(n,optFor(n,live))]));
+  const sig=JSON.stringify([c,el.id,el.clientWidth,el.clientHeight,S.ol,c.ln&&[S.grid,S.bal,S.guides],cross&&[S.t,S.b,S.want],ba&&[c.ref,ns.map(n=>refOf(n)?.o[0].L)],ns.map(n=>[M[n].w,M[n].q,opt('font',n).L,M[n].kd])]);if(sig===tableAt&&el.querySelector('.tt')){mark(el);return}tableAt=sig;
+  const wide=Math.max(...ns.map(n=>T[n].w)),lab=phone()?58:88,once=Object.fromEntries(ns.map(n=>[n,only(n,opt('font',n))]));
   const name=(n,first,sub)=>`<div class="tl">${first?`<b>${n}</b>`:''}${sub}</div>`,cols=(u,k)=>`grid-template-columns:${lab}px repeat(${k},${Math.ceil(u*(wide+2*PAD))+12}px)`;
   if(cross){const p=100*balance(),bs=stopsB(),kt=1+8*S.t,u=cube(el,10,2*ns.length,wide,lab,2),near=k=>k===Math.round(kt),atB=b=>Math.abs(b-S.b)<.02;
-    const part=(t,s,heads,row,i)=>`<h3>${t} <span>${s}</span></h3><div class="tt" style="${cols(u,10)}">${i?'<span></span>':corner(ns)}${heads.map(([x,on])=>`<span class="th ${on?'on':''}">${x}</span>`).join('')}${'<i></i>'.repeat(10-heads.length)}${ns.map(n=>{const r=row(n);return name(n,true,once[n]?`<span>רק ב-${once[n]}00</span>`:'')+r.map(x=>cell2({n,one:once[n],...x},u,live,x.now?'on':'')).join('')+'<i></i>'.repeat(Math.max(0,10-r.length))}).join('')}</div>`;
+    const part=(t,s,heads,row,i)=>`<h3>${t} <span>${s}</span></h3><div class="tt" style="${cols(u,10)}">${i?'<span></span>':corner(ns)}${heads.map(([x,on])=>`<span class="th ${on?'on':''}">${x}</span>`).join('')}${'<i></i>'.repeat(10-heads.length)}${ns.map(n=>{const r=row(n);return name(n,true,once[n]?`<span>רק ב-${once[n]}00</span>`:'')+r.map(x=>cell2({n,one:once[n],...x},u,false,x.now?'on':'')).join('')+'<i></i>'.repeat(Math.max(0,10-r.length))}).join('')}</div>`;
     el.innerHTML=part('כל המשקלים',`באיזון ${Math.round(p)}`,WTS.map(k=>[k+'00',near(k)]),n=>WTS.map(k=>({k,b:p,now:near(k)})))+part('כל האיזונים',`במשקל ${Math.round(100*kt)}`,bs.slice(0,10).map(b=>[Math.round(100*atOf(S.t,b)),atB(b)]),n=>(once[n]?[S.b]:bs.slice(0,10)).map(b=>({k:kt,b:100*atOf(S.t,b),at:b,now:atB(b)})),1);drawnAt=performance.now();took=drawnAt-began;return}
   const ks=WTS.filter(k=>c.k.includes(k)),bs=CMPB.filter(b=>c.b.includes(b)),rows=ns.flatMap(n=>(once[n]&&!ba?bs.slice(0,1):bs).flatMap((b,i)=>ba?[{n,b,was:1,first:!i},{n,b}]:[{n,b,first:!i}])),u=cube(el,ks.length,rows.length,wide,lab);
   const df=ba&&Object.fromEntries(ns.map(n=>[n,changes(n)])),hide=(a,x,t,on)=>`<button data-hide="${a},${x}" title="להסתיר את ${t}" ${on?'':'disabled'}>${t}</button>`;
-  el.innerHTML=`<div class="tt ${ba?'ba':''}" style="${cols(u,ks.length)}">${corner(ns)}${ks.map(k=>`<span class="th" data-k="${k}">${hide('k',k,k+'00',ks.length>1)}</span>`).join('')}${rows.map(r=>name(r.n,r.first,ba?`<strong>${r.was?'לפני':'עכשיו'}</strong><span>איזון ${r.b}</span>`:once[r.n]?`<span>רק ב-${once[r.n]}00</span>`:hide('b',r.b,'איזון '+r.b,bs.length>1))+ks.map(k=>cell2({...r,k,one:once[r.n]},u,live,ba&&df[r.n].has(k+','+r.b)?'df':'')).join('')).join('')}</div>`;mark(el);if(live)follow_(el)}
-/* under the letter that is edited, the table goes to where he is */
-let went='';function follow_(el){const key=[S.n,S.t,S.b,S.tab].join(),e=el.querySelector('.tc.on,.tc.nr');if(key===went||!e)return;went=key;const r=e.getBoundingClientRect(),q=el.getBoundingClientRect(),top=el.querySelector('.th').offsetHeight;if(r.top<q.top+top||r.bottom>q.bottom)el.scrollTop+=r.top-q.top-top-Math.max(4,(q.height-top-r.height)/2)}
+  el.innerHTML=`<div class="tt ${ba?'ba':''}" style="${cols(u,ks.length)}">${corner(ns)}${ks.map(k=>`<span class="th" data-k="${k}">${hide('k',k,k+'00',ks.length>1)}</span>`).join('')}${rows.map(r=>name(r.n,r.first,ba?`<strong>${r.was?'לפני':'עכשיו'}</strong><span>איזון ${r.b}</span>`:once[r.n]?`<span>רק ב-${once[r.n]}00</span>`:hide('b',r.b,'איזון '+r.b,bs.length>1))+ks.map(k=>cell2({...r,k,one:once[r.n]},u,false,ba&&df[r.n].has(k+','+r.b)?'df':'')).join('')).join('')}</div>`;mark(el)}
 /* the frame around the state that is marked. When it stands between the states of the table, the nearest one has a light frame */
 function mark(el){const kt=1+8*S.t,p=100*balance(),cs=[...el.querySelectorAll('.tc')],at=cs.map(e=>e.dataset.cell.split(',')),near=(x,l,far)=>{const o=l.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a,1e9);return Math.abs(o-x)<=far?o:null},k=near(kt,at.map(q=>+q[1]),.5),b=near(p,at.map(q=>+q[2]),12.5),exact=Math.abs(k-kt)<.01&&(Math.abs(b-p)<.6||k===1);
-  if(S.cmp.v!=='vs')cs.forEach((e,i)=>{const[n,x,y,w]=at[i],me=k!==null&&+x===k&&(b!==null&&+y===b||S.cmp.v!=='ba'&&only(n,opt('font',n)))&&!w&&(S.cmp.v!=='ba'||n===(S.cmp.n.includes(S.cmp.m)?S.cmp.m:cmpNs()[0]))&&(S.place==='cmp'||n===S.n);e.classList.toggle('on',!!me&&exact);e.classList.toggle('nr',!!me&&!exact)});
+  if(S.cmp.v!=='vs')cs.forEach((e,i)=>{const[n,x,y,w]=at[i],me=k!==null&&+x===k&&(b!==null&&+y===b||S.cmp.v!=='ba'&&only(n,opt('font',n)))&&!w&&(S.cmp.v!=='ba'||n===(S.cmp.n.includes(S.cmp.m)?S.cmp.m:cmpNs()[0]));e.classList.toggle('on',!!me&&exact);e.classList.toggle('nr',!!me&&!exact)});
   el.querySelectorAll('.th[data-k]').forEach(e=>e.classList.toggle('on',+e.dataset.k===Math.round(kt)))}
 
 /* ---- the state that is marked, large, in the side panel ---- */
@@ -1025,10 +970,12 @@ function bigBA(el,W){const n=S.cmp.n.includes(S.cmp.m)?S.cmp.m:cmpNs().find(n=>r
   const f={mx:.7,my:.7,mb:.7,fs:1.25},h=half_*16.4/(Math.max(T[n].w,l.w)+1.4);
   el.innerHTML=`<div class="bb">${d?near():`<p>${was.r.W!==raster(n,v).W?'הרוחב של האות השתנה.':'במצב הזה אין הבדל. מה שהשתנה מסומן בכחול בטבלה.'}</p>`}${pair('',(v,old)=>`<figure>${bigLetter(n,S.t,v,h,{...f,mb:.7})}<figcaption><b>${old?'לפני':'עכשיו'}</b>${(old?was.x:x)?` <bdi dir="ltr">${old?was.x:x}</bdi>`:''}</figcaption></figure>`)}<button class="lnk" data-edit="${n}">לערוך את ${n}</button></div>`}
 
+/* what to compare with */
+const refSel=id=>{const c=S.cmp;return`<label class="pk">להשוות אל <select id="${id}">${stateList().map(s=>`<option value="${esc(s.id)}" ${c.ref===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}${past.length||c.ref==='last'?`<option value="last" ${c.ref==='last'?'selected':''}>לפני השינוי האחרון</option>`:''}${!stateList().length&&!past.length?'<option value="">עוד אין מצב שמור</option>':''}</select></label>`};
 /* the bar above the table */
 let naming=false;
 function cmpBar(){const c=S.cmp,ns=cmpNs(),on=c.own||c.v,l=numsFor(ns);
-  const ref=c.v!=='ba'?'':`<label class="pk">להשוות אל <select id="refS">${stateList().map(s=>`<option value="${esc(s.id)}" ${c.ref===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}${past.length||c.ref==='last'?`<option value="last" ${c.ref==='last'?'selected':''}>לפני השינוי האחרון</option>`:''}${!stateList().length&&!past.length?'<option value="">עוד אין מצב שמור</option>':''}</select></label><button class="pk" data-saves>לשמור מצב</button>${STATES[c.ref]?'<button class="lnk" data-dropst>למחוק</button>':''}`;
+  const ref=c.v!=='ba'?'':`${refSel('refS')}<button class="pk" data-saves>לשמור מצב</button>${STATES[c.ref]?'<button class="lnk" data-dropst>למחוק</button>':''}`;
   const gone=c.v==='vs'?'':[...WTS.filter(k=>!c.k.includes(k)).map(k=>['k',k,k+'00']),...CMPB.filter(b=>!c.b.includes(b)).map(b=>['b',b,'איזון '+b])].map(([a,x,t])=>`<button data-hide="${a},${x}">${t}</button>`).join('');
   return`<div class="seg" role="group" aria-label="תצוגות מוכנות">${[...VIEW,...S.views.map(v=>[v.id,esc(v.name)])].map(([k,n])=>`<button data-view="${k}" class="${on===k?'on':''}">${n}</button>`).join('')}</div>${c.own?'<button class="lnk" data-dropv>למחוק את התצוגה</button>':naming?`<input type="text" id="viewN" maxlength="30" placeholder="שם לתצוגה" aria-label="שם לתצוגה"><button class="pk" data-savev>לשמור</button>`:'<button class="lnk" data-namev>+ לשמור תצוגה שלי</button>'}<label class="pk">מספר <select id="numS">${l.map(([r,t])=>`<option value="${r}" ${c.num===r?'selected':''}>${t}</option>`).join('')}</select></label><button class="pk ${c.ln?'on':''}" data-ln aria-pressed="${c.ln}">קווים</button><label class="pk sz">גודל<input type="range" id="zoomI" min=".4" max="2.5" step=".1" value="${c.z}" aria-label="גודל האותיות"></label><button class="pk" data-pic>להעתיק תמונה</button>${gone||ref?`<div class="gone">${ref}${gone?`<span>להחזיר:</span>${gone}`:''}</div>`:''}${c.v==='vs'&&ns.length<2?'<div class="gone"><span>לוחצים על עוד אות בפס שלמעלה, והיא מצטרפת לכאן.</span></div>':''}`}
 const zoom=z=>{S.cmp.z=Math.round(10*Math.min(2.5,Math.max(.4,z)))/10;if($('zoomI'))$('zoomI').value=S.cmp.z;table($('cmpv'));keepUi()};
@@ -1059,6 +1006,42 @@ async function copyPic(){toast('מכין את התמונה…');const png=pngOf(
   const a=g.getBoundingClientRect(),fx=(e.clientX-a.left)/a.width,fy=(e.clientY-a.top)/a.height;zoom(z);const c=el.querySelector('.tt').getBoundingClientRect();el.scrollLeft+=c.left+fx*c.width-e.clientX;el.scrollTop+=c.top+fy*c.height-e.clientY},{passive:false})}
 /* before and after opens on what changed since he was here last */
 let edits=0;const enterCmp=()=>{const e=Object.values(AT).join();if(S.cmp.v==='ba'&&(e!==edits||!S.cmp.n.some(n=>M[n]&&refOf(n)&&changes(n).size)))toChange(true);edits=e;go();const[x,y]=S.cy||[0,0],el=$('cmpv');el.scrollLeft=x;el.scrollTop=y};
+
+/* ---- the panel below the letter (spec, chapter 10): the table of the comparison, for the letter that is edited. The first row is always the state he is in, at all the weights, and it follows the editing.
+   Dragging the panel up shows the other balances. Only to look at: a press takes the letter to that state ---- */
+const TABS=[['all','כל המצבים'],['vs','אות מול אות'],['ba','לפני ואחרי'],['word','במילה']];
+if(!TABS.some(q=>q[0]===S.tab))S.tab=S.tab==='c'?'vs':'all';
+const withs=()=>[S.n,...drawn().filter(n=>n!==S.n&&S.cmp.n.includes(n))],known=r=>r==='last'?!!past.length:!!STATES[r];
+function drawHead(){if(document.activeElement?.id==='wordL')return;const c=S.cmp,l=M[S.n]?numsFor(S.tab==='vs'?withs():[S.n]):[],t=S.tab;
+  $('drawH').innerHTML=seg('tab',TABS)+(t==='word'?`<input type="text" id="wordL" value="${esc(S.words)}" aria-label="הטקסט">`:`<label class="pk"><span>מספר</span><select id="numD">${l.map(([r,x])=>`<option value="${r}" ${c.num===r?'selected':''}>${x}</option>`).join('')}</select></label>`)
+    +(t==='vs'?`<span class="wth" role="group" aria-label="אותיות להשוואה">${drawn().map(n=>`<button data-with="${n}" class="${withs().includes(n)?'on':''}" aria-pressed="${withs().includes(n)}" ${n===S.n?'disabled':''}>${n}</button>`).join('')}</span>`:'')
+    +(t==='ba'&&known(c.ref)?refSel('refD')+(phone()?'<button class="pk" data-saves>לשמור מצב</button>':''):'')}
+let dAt=0,dMs=0,dKey='',held=false;
+// what is pressed must not be drawn again before the press ends, or the press is lost
+$('tb').addEventListener('pointerdown',()=>{held=true});for(const k of['pointerup','pointercancel'])document.addEventListener(k,()=>setTimeout(()=>{held=false}),true);
+function drawer(quick){if(!S.ui.bot[0]||S.place!=='letter')return;const began=performance.now(),n=S.n,tb=$('tb'),c=S.cmp;
+  // in motion it is drawn as often as there is time for, and the large letter never waits for it
+  if(quick&&(held||began-dAt<3*dMs))return;
+  const ba=S.tab==='ba',vs=S.tab==='vs';if(ba&&!known(c.ref))c.ref=past.length?'last':stateList()[0]?.id||'';if(!quick)drawHead();if(!M[n]){tb.innerHTML='';return}
+  if(S.tab==='word'){tb.innerHTML=words(S.words,Math.max(30,Math.min(150,tb.clientHeight-22)),true);dAt=performance.now();dMs=dAt-began;return}
+  if(ba&&!refOf(n)){tb.innerHTML=known(c.ref)?`<div class="none"><p>האות ${n} עוד לא הייתה במצב הזה. אפשר לבחור למעלה מצב אחר.</p></div>`:'<div class="none"><b>עוד אין למה להשוות</b><p>שומרים את המצב של עכשיו, עורכים, וכל מה שהשתנה יסומן כאן.</p><button class="go" data-saves>לשמור מצב</button></div>';return}
+  const ns=vs?withs():[n],once=Object.fromEntries(ns.map(x=>[x,only(x,optFor(x,true))])),p=100*balance(),kt=1+8*S.t,k0=Math.round(kt),still=Math.abs(kt-k0)<1e-6,rest_=once[n]?[]:CMPB.filter(b=>Math.abs(b-p)>.6),was=ba&&refOf(n);
+  const there=ba&&!D?changes(n,S.o):null,others=ba?rest_.filter(b=>[...there||[]].some(q=>+q.split(',')[1]===b)):vs?[]:rest_;
+  const wide=Math.max(...ns.map(x=>T[x].w)),lab=phone()?62:88,H=tb.clientHeight,num=c.num?20:4,fit=ba?2:ns.length,w=((tb.clientWidth-28-lab)/10-13)/(wide+2*PAD),h=((H-32)/fit-num-14)/TALL,u=Math.max((phone()?58:46)/TALL,Math.min(w,h,132/TALL)),tall=H>2.4*(u*TALL+num+14)+32,fs=c.num?Math.max(10.5,Math.min(12.5,(tb.clientWidth-28-lab)/62)):12.5,col=Math.max(c.num?Math.ceil(5*fs):44,Math.ceil(u*(wide+2*PAD))+10);
+  const place=(r,k)=>{const t=(k-1)/8;return r.live&&r.n===n&&k===k0&&still?S.b:snapB(t,bFor(r.b/100,t))},look_=(r,k)=>paths(T[n],val(n,opt(),(k-1)/8,place(r,k))).map((d,i)=>d&&(T[n].white[i]?'-':'+')+d).join('');
+  const diff=r=>{if(!ba)return null;const o=as(n,was,()=>WTS.map(k=>look_(r,k)));return WTS.map((k,i)=>look_(r,k)!==o[i])};
+  const line=(r,t,s,df)=>`<div class="tl">${t}${s?`<span>${s}</span>`:''}</div>`+WTS.map((k,i)=>{const me=r.live&&!r.was&&k===k0&&(r.n===n?still?'on':'nr':'nr'),bad=!quick&&!D&&r.live&&!r.was&&r.n===n&&health(n,val(n,opt(),(k-1)/8,place(r,k))).bad;return cell2({...r,k,at:place(r,k),one:once[r.n],bad},u,true,`${me||''} ${df?.[i]?'df':''}`)}).join('');
+  const one=once[n]?`רק ב-${once[n]}00`:'',P=Math.round(p),two=(b,live)=>{const r={n,b,live},d=diff(r);return line({...r,was:1},'<strong>לפני</strong>','איזון '+Math.round(b),d)+line(r,'<strong>עכשיו</strong>','איזון '+Math.round(b),d)};
+  const first=vs?ns.map(x=>line({n:x,b:p,live:1},`<b>${x}</b>`,once[x]?`רק ב-${once[x]}00`:'')).join(''):ba?two(p,1):line({n,b:p,live:1},`<strong>איזון ${P}</strong>`,one||'המצב עכשיו');
+  const style=`--nn:${r1(fs)}px;--ns:${fs<12?'-.06em':'0'};grid-template-columns:${lab}px repeat(10,minmax(${col}px,1fr))`,o=opt(),heads=`<span class="crn">${vs?'איזון '+P:''}</span>${WTS.map(k=>`<button class="th ${k===k0?'on':''}" data-t="${(k-1)/8}" data-keep title="${o.L[k]?'משקל נעול':'מתמלא לבד בין הנעולים'}">${o.L[k]&&!vs?'<i></i>':''}${k}00</button>`).join('')}`;
+  const bs=vs?stopsB().slice(0,10):[],below=vs?`<h3>כל האיזונים <span>במשקל ${Math.round(100*kt)}</span></h3><div class="tt" style="${style}"><span></span>${bs.map(b=>`<span class="th ${Math.abs(b-S.b)<.02?'on':''}">${Math.round(100*atOf(S.t,b))}</span>`).join('')}${'<i></i>'.repeat(10-bs.length)}${ns.map(x=>{const l=once[x]?[S.b]:bs;return`<div class="tl"><b>${x}</b></div>`+l.map(b=>cell2({n:x,k:kt,b:100*atOf(S.t,b),at:b,one:once[x]},u,true,Math.abs(b-S.b)<.02?x===n?'on':'nr':'')).join('')+'<i></i>'.repeat(10-l.length)}).join('')}</div>`:'';
+  const x0=tb.scrollLeft,y0=tb.scrollTop;tb.innerHTML=`<div class="tt" style="${style}">${heads}<div class="lv ${tall&&!vs?'st':''}">${first}</div>${others.map(b=>ba?two(b):line({n,b},`<span>איזון ${b}</span>`)).join('')}</div>${below}`;
+  // the state he is in is on the screen whenever it changes
+  const key=[n,S.t,S.b,S.tab].join();tb.scrollLeft=x0;tb.scrollTop=y0;if(key!==dKey){dKey=key;if(!tall||vs)tb.scrollTop=0;const e=tb.querySelector('.tc.on,.tc.nr'),a=e?.getBoundingClientRect(),q=tb.getBoundingClientRect();if(a&&(a.left<q.left+4||a.right>q.right-4))tb.scrollLeft+=a.left-q.left-(q.width-a.width)/2}
+  dAt=performance.now();dMs=dAt-began}
+/* a press takes the letter there. What is marked in it stays marked, as with the sliders */
+function goCell(s){const[n,k,b]=s.split(',');if(n!==S.n){openCmp(s);return}stop();rest();stand(+k,+b);go()}
+const joins=n=>{S.cmp.n=S.cmp.n.includes(n)?S.cmp.n.filter(x=>x!==n):[...S.cmp.n,n];if(!S.cmp.n.length)S.cmp.n=[S.n];go()};
 
 let tm;const toast=s=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,3200)};
 /* ---- the pen and the rectangle ---- */
@@ -1091,7 +1074,7 @@ const letGo=()=>{S.sel=null;S.shp=-1;S.on=false;go()};
 document.addEventListener('pointerdown',e=>{if(S.play&&!e.button&&e.target.closest('#cmpv .tc'))halt();else if(S.play&&!e.button&&e.target.closest('#boards,#textv')){if(e.target.closest('button'))stop();else halt()}},true);
 document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.shp<0||e.target.closest('.bd>svg,button,a,input,textarea,label,summary,.panel,[data-rz],#map,#help,#shade'))return;letGo()});
 {const B=$('boards'),at=(m,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]},fine=e=>e.altKey?half:Math.round,here=e=>{const s=B.querySelector('.bd.on>svg');return s?at(s.getScreenCTM().inverse(),e):null};
- const pick=c=>{goTo(c);S.t=Math.round(c.t*8)/8;S.b=S.t?snapB(S.t,c.b):0;if(S.view!=='wts')S.want=[S.t,S.b]};
+ const pick=c=>{goTo(c);S.t=Math.round(c.t*8)/8;S.b=S.t?snapB(S.t,c.b):0;S.want=[S.t,S.b]};
  B.addEventListener('pointerdown',e=>{const el=e.target.closest('.bd'),svg=e.target.closest('.bd>svg');if(!el||!svg||!('x'in el.dataset)||!M[S.n]||e.target.closest('button')||e.button)return;if(e.pointerType==='touch'&&!el.classList.contains('on'))return;stop();const touch=e.pointerType==='touch';
   if(!el.classList.contains('on')){pen=null;pick(list()[+el.dataset.x]);S.sel=null;S.shp=-1;if(S.tool!=='move'&&S.tool!=='round'){S.on=true;go()}}else pick(list()[+el.dataset.x]);
   const m=(svg.isConnected?svg:B.querySelector('.bd.on>svg')).getScreenCTM().inverse(),p=at(m,e),v=now();
@@ -1114,16 +1097,16 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
  B.addEventListener('click',e=>{const el=e.target.closest('.bd');if(!el||!('x'in el.dataset)||e.target.closest('button')||el.classList.contains('on'))return;stop();const c=list()[+el.dataset.x];goTo(c);S.on=S.tool!=='move';S.sel=null;S.shp=-1;pen=null;go()})}
 
 /* ---- resizing and hiding the panels ---- */
-{let r=null;const min={top:52,bot:110,side:236},own={a:'an',all:'all',c:'cm'},of=k=>k==='side'?sideOf():S.ui[k],show=(k,on)=>{of(k)[0]=on?1:0;go()},fresh=()=>{if(S.place==='letter')boards();else if(S.place==='cmp'){table($('cmpv'));big()}};
+{let r=null;const min={top:52,bot:130,side:236},of=k=>k==='side'?sideOf():S.ui[k],show=(k,on)=>{of(k)[0]=on?1:0;go()},fresh=()=>{if(S.place==='letter')boards();else if(S.place==='cmp'){table($('cmpv'));big()}};
  document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-rz]');if(!h)return;const k=h.dataset.rz;r={k,h,x:e.clientX,y:e.clientY,v:k==='side'&&phone()?$('panel').offsetHeight:k==='bot'?low():Math.min(of(k)[1],innerWidth)};h.setPointerCapture(e.pointerId);h.classList.add('on');e.preventDefault()});
  document.addEventListener('pointermove',e=>{if(!r)return;const{k}=r;if(k==='side'&&phone()){S.ui.sheet=Math.max(120,Math.min(innerHeight*.75,r.v-(e.clientY-r.y)));frame();fresh();return}
-  const big=k==='bot'&&own[S.tab],v=r.v+(k==='top'?e.clientY-r.y:k==='bot'?r.y-e.clientY:e.clientX-r.x),mx={top:170,bot:innerHeight*(big?.8:.6),side:S.place==='cmp'?wideCmp():560}[k];let h=Math.max(min[k],Math.min(mx,v));if(k==='side'&&S.place==='cmp'&&h>mx-250)h=mx;if(big)S.ui[big]=h;else of(k)[1]=h;r.off=v<min[k]*.6;frame();fresh();if(k==='bot')drawer()});
- const end=()=>{if(!r)return;r.h.classList.remove('on');const{k,off}=r,big=k==='bot'&&own[S.tab];r=null;if(off){if(big)S.ui[big]=0;else of(k)[1]=Math.max(min[k],{top:76,bot:196,side:304}[k]);show(k,false);toast('הפאנל נסגר. פותחים אותו בכפתורים למעלה.')}else go()};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  const v=r.v+(k==='top'?e.clientY-r.y:k==='bot'?r.y-e.clientY:e.clientX-r.x),mx={top:170,bot:innerHeight*.8,side:S.place==='cmp'?wideCmp():560}[k];let h=Math.max(min[k],Math.min(mx,v));if(k==='side'&&S.place==='cmp'&&h>mx-250)h=mx;of(k)[1]=h;r.off=v<min[k]*.6;frame();fresh();if(k==='bot')drawer()});
+ const end=()=>{if(!r)return;r.h.classList.remove('on');const{k,off}=r;r=null;if(off){of(k)[1]=Math.max(min[k],{top:76,bot:214,side:304}[k]);show(k,false);toast('הפאנל נסגר. פותחים אותו בכפתורים למעלה.')}else go()};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
  document.addEventListener('dblclick',e=>{const h=e.target.closest('[data-rz]');if(h&&!(h.dataset.rz==='side'&&phone())){show(h.dataset.rz,false);toast('הפאנל נסגר. פותחים אותו בכפתורים למעלה.')}})}
 const hideAll=()=>{const u=S.ui,d=sideOf(),bot=S.place==='letter'?u.bot:[0],any=u.top[0]||bot[0]||d[0];if(any){S.was=[u.top[0],u.bot[0],d[0]];u.top[0]=d[0]=0;if(S.place==='letter')u.bot[0]=0}else[u.top[0],u.bot[0],d[0]]=S.was||[1,1,1];go()};
 
 /* ---- help ---- */
-const HELP=`<h2>איך זה עובד</h2><ul><li><b>משקל</b> קובע כמה החלל רחב, ו<b>איזון</b> קובע איפה האמצע שלו. הקו הוורוד הוא קו האיזון, והוא תמיד באמצע החלל. 50 הוא שני גזעים שווים.</li><li><b>השוואה:</b> בוחרים אותיות בפס שלמעלה, ותצוגה מוכנה: כל המצבים, אות מול אות, לפני ואחרי או הקצוות. לחיצה על מצב בטבלה מראה אותו גדול בצד, ולחיצה כפולה פותחת אותו לעריכה. לחיצה על כותרת מסתירה משקל או איזון. את הקו הכחול גוררים: עד הסוף לצד אחד רואים רק טבלה, ועד הסוף לצד השני רק אותיות גדולות. חצים עוברים בין מצבים, <kbd>רווח</kbd> מפעיל תנועה, ו־<kbd>Ctrl</kbd> או <kbd>⌘</kbd> עם גלגלת משנים גודל.</li><li><b>לפני ואחרי:</b> ״לשמור מצב״ שומר את כל האותיות כמו שהן. אחרי שעורכים, התצוגה הזו מסמנת בכחול כל מה שהשתנה.</li><li><b>עורכים כל אות שרואים.</b> לוחצים על קו, נקודה או פינה וגוררים. זה עובד באות אחת, בכל האפשרויות יחד ובכל המשקלים יחד.</li><li><b>משקל שנגעתם בו ננעל ונשאר בדיוק כך.</b> משקל שלא נגעתם בו מתמלא לבד בין הנעולים. המנעול משחרר אותו.</li><li><b>המידות הן אותה אות עצמה.</b> המחוון מזיז את אותן נקודות שגוררים ביד. אפשר גם להקליד מספר.</li><li><b>מידות משותפות:</b> טבלה אחת לכל האותיות. שינוי בה מזיז כל פינה שיושבת עליה. פינה עם מספר אחר היא חריג, והיא נשארת כמו שהיא.</li><li><b>1000</b> מתמלא לבד מתוך 900, עד שנוגעים בו.</li><li><b>עט:</b> מתחילים על קו באות וחוזרים אליו, וזה מוסיף או חותך. אפשר גם לצייר צורה סגורה חדשה.</li><li><b>מלבן:</b> גוררים מפינה לפינה. מה שמצויר בתוך הדיו הוא לבן, ומה שמצויר מחוץ לו הוא דיו.</li><li><b>הפונט הוא האפשרות הראשונה.</b> לכל משקל אפשר לקחת צורה מאפשרות אחרת, בכפתור ״לפונט״.</li><li><b>בפאנל שלמטה:</b> טבלאות, אנימציה גדולה, והאות בתוך מילה.</li><li><b>עכבר:</b> גלגלת מעל סליידר או מספר היא קפיצה אחת, ועם Alt צעד קטן. על המפה היא מזיזה משקל ואיזון. אפשר גם לגרור מספר לצדדים. לחיצה כפולה על סליידר מחזירה אותו לברירת המחדל. <button class="lnk" data-turnw>הגלגלת הפוכה? להחליף כיוון</button></li><li><b>פאנלים:</b> גוררים קצה כדי לשנות גודל. לחיצה כפולה על הקצה סוגרת.</li></ul>
+const HELP=`<h2>איך זה עובד</h2><ul><li><b>משקל</b> קובע כמה החלל רחב, ו<b>איזון</b> קובע איפה האמצע שלו. הקו הוורוד הוא קו האיזון, והוא תמיד באמצע החלל. 50 הוא שני גזעים שווים.</li><li><b>השוואה:</b> בוחרים אותיות בפס שלמעלה, ותצוגה מוכנה: כל המצבים, אות מול אות, לפני ואחרי או הקצוות. לחיצה על מצב בטבלה מראה אותו גדול בצד, ולחיצה כפולה פותחת אותו לעריכה. לחיצה על כותרת מסתירה משקל או איזון. את הקו הכחול גוררים: עד הסוף לצד אחד רואים רק טבלה, ועד הסוף לצד השני רק אותיות גדולות. חצים עוברים בין מצבים, <kbd>רווח</kbd> מפעיל תנועה, ו־<kbd>Ctrl</kbd> או <kbd>⌘</kbd> עם גלגלת משנים גודל.</li><li><b>לפני ואחרי:</b> ״לשמור מצב״ שומר את כל האותיות כמו שהן. אחרי שעורכים, התצוגה הזו מסמנת בכחול כל מה שהשתנה.</li><li><b>עורכים כל אות שרואים.</b> לוחצים על קו, נקודה או פינה וגוררים. זה עובד באות אחת וגם בכל האפשרויות יחד.</li><li><b>משקל שנגעתם בו ננעל ונשאר בדיוק כך.</b> משקל שלא נגעתם בו מתמלא לבד בין הנעולים. המנעול משחרר אותו.</li><li><b>המידות הן אותה אות עצמה.</b> המחוון מזיז את אותן נקודות שגוררים ביד. אפשר גם להקליד מספר.</li><li><b>מידות משותפות:</b> טבלה אחת לכל האותיות. שינוי בה מזיז כל פינה שיושבת עליה. פינה עם מספר אחר היא חריג, והיא נשארת כמו שהיא.</li><li><b>1000</b> מתמלא לבד מתוך 900, עד שנוגעים בו.</li><li><b>עט:</b> מתחילים על קו באות וחוזרים אליו, וזה מוסיף או חותך. אפשר גם לצייר צורה סגורה חדשה.</li><li><b>מלבן:</b> גוררים מפינה לפינה. מה שמצויר בתוך הדיו הוא לבן, ומה שמצויר מחוץ לו הוא דיו.</li><li><b>הפונט הוא האפשרות הראשונה.</b> לכל משקל אפשר לקחת צורה מאפשרות אחרת, בכפתור ״לפונט״.</li><li><b>בפאנל שלמטה:</b> השורה הראשונה היא תמיד המצב עכשיו, בכל המשקלים, והיא זזה בזמן שעורכים. גוררים את הקו הכחול למעלה ורואים גם את שאר האיזונים. נקודה ליד משקל אומרת שהוא נעול, ולחיצה על מצב לוקחת את האות לשם. יש שם גם אות מול אות, לפני ואחרי, והאות בתוך מילה.</li><li><b>תנועה:</b> הכפתורים שליד הסליידרים מזיזים את האות הגדולה עצמה, כל ציר לבד או שניהם יחד.</li><li><b>עכבר:</b> גלגלת מעל סליידר או מספר היא קפיצה אחת, ועם Alt צעד קטן. על המפה היא מזיזה משקל ואיזון. אפשר גם לגרור מספר לצדדים. לחיצה כפולה על סליידר מחזירה אותו לברירת המחדל. <button class="lnk" data-turnw>הגלגלת הפוכה? להחליף כיוון</button></li><li><b>פאנלים:</b> גוררים קצה כדי לשנות גודל. לחיצה כפולה על הקצה סוגרת.</li></ul>
 <p><kbd>V</kbd> הזזה, <kbd>C</kbd> עיגול, <kbd>P</kbd> עט, <kbd>M</kbd> מלבן, <kbd>F</kbd> להפוך עיגול, <kbd>Delete</kbd> מחיקה, <kbd>1</kbd> עד <kbd>9</kbd> משקל, <kbd>0</kbd> הוא 1000, חצים מזיזים את מה שמסומן, וכשלא מסומן כלום הם משנים משקל ואיזון, <kbd>Z</kbd> לחוץ מראה את האות לפני השינוי האחרון, <kbd>Alt</kbd> חצי קובייה, <kbd>G</kbd> רשת, <kbd>B</kbd> קו איזון, <kbd>H</kbd> קווי גובה, <kbd>N</kbd> מספרים, <kbd>רווח</kbd> אות נקייה, <kbd>Tab</kbd> מסתיר את כל הפאנלים, <kbd>Ctrl D</kbd> שכפול אפשרות, <kbd>Ctrl Z</kbd> ביטול, <kbd>Esc</kbd> עוצר את העט.</p>
 <h2>גיבוי</h2><div class="btns"><button id="copyAll">להעתיק את כל האותיות כטקסט</button><button id="loadAll">לטעון מטקסט</button></div><div id="loadBox" hidden><textarea id="loadT" rows="4" aria-label="הטקסט שהועתק" placeholder="להדביק כאן את הטקסט שהועתק"></textarea><div class="btns"><button id="loadGo" class="main">לטעון</button></div></div><p id="copyS" role="status"></p>`;
 const help=on=>{$('help').innerHTML=on?HELP:'';$('help').hidden=$('shade').hidden=!on},over=on=>{$('over').hidden=!on;$('allB').setAttribute('aria-expanded',on);$('allB').textContent=on?'לסגור':'כל האותיות';rail()};
@@ -1138,20 +1121,20 @@ document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);let b
   if(q('#freeB')){remember('');const l=opt().L,k=K();l[k]=l[k].filter(s=>Math.abs(s.b-S.b)>=.012);save();go();return}
   if(b=q('[data-lock]')){const c=list()[+b.dataset.lock];goTo(c);toggleLock(c.o,Math.round(1+8*c.t));return}
   if(b=q('[data-new]')){start(b.dataset.new);return}if(b=q('[data-act]')){ACT[b.dataset.act]();return}
-  if(b=q('[data-shp]')){const s=+b.dataset.shp;S.shp=S.shp===s?-1:s;S.sel=S.shp<0?null:{t:'s',i:s};S.on=true;S.tool='move';if(S.view==='wts'&&phone())S.view='one';go();return}
+  if(b=q('[data-shp]')){const s=+b.dataset.shp;S.shp=S.shp===s?-1:s;S.sel=S.shp<0?null:{t:'s',i:s};S.on=true;S.tool='move';go();return}
   if(b=q('[data-sees]')){ACT.seeS(+b.dataset.sees);return}if(b=q('[data-flips]')){ACT.flipS(+b.dataset.flips);return}if(b=q('[data-drops]')){ACT.dropS(+b.dataset.drops);return}
   if(b=q('[data-wide]')){const[s,d]=b.dataset.wide.split(',');ACT.wide(s,+d);return}if(q('[data-dropl]')){ACT.dropL();return}if(b=q('[data-exc]')){const[n,i]=b.dataset.exc.split(',');stop();S.n=n;S.o='font';S.shp=-1;pen=null;S.tool='move';S.on=!!i;S.sel=i?{t:'c',i:+i}:null;S.open.sel=1;go();return}if(q('[data-skoff]')){remember('');delete M[S.n].sk;save();go();return}
   if(b=q('[data-take]')){take(b.dataset.take,K());return}if(b=q('[data-takeall]')){take(b.dataset.takeall);return}if(q('[data-dup]')){dup();return}if(q('[data-drop]')){drop();return}
   if(b=q('[data-go]')){leaveCmp();S.on=false;S.sel=null;S.shp=-1;S.place=b.dataset.go;if(S.place==='text'){S.open.txt??=1;S.open.look??=1}if(S.place==='cmp')enterCmp();else go();return}
-  if(b=q('[data-cell]')){if(b.closest('#tb')||twice(e))openCmp(b.dataset.cell);else pickCell(b.dataset.cell);return}if(b=q('[data-hide]')){hideOne(b.dataset.hide);return}if(b=q('[data-big]')){if(twice(e))openCmp(b.dataset.big);return}if(b=q('[data-edit]')){openCmp(b.dataset.edit);return}if(q('[data-alln]')){allLetters();return}
+  if(b=q('[data-cell]')){if(b.closest('#tb'))goCell(b.dataset.cell);else if(twice(e))openCmp(b.dataset.cell);else pickCell(b.dataset.cell);return}if(b=q('[data-with]')){joins(b.dataset.with);return}if(b=q('[data-hide]')){hideOne(b.dataset.hide);return}if(b=q('[data-big]')){if(twice(e))openCmp(b.dataset.big);return}if(b=q('[data-edit]')){openCmp(b.dataset.edit);return}if(q('[data-alln]')){allLetters();return}
   if(b=q('[data-view]')){naming=false;setView(b.dataset.view);return}if(q('[data-namev]')){naming=true;sub();$('viewN').focus();return}if(q('[data-savev]')){naming=false;saveView($('viewN').value);return}if(b=q('[data-dropv],[data-dropst]')){if(b.classList.contains('sure')){if('dropv'in b.dataset)dropView(S.cmp.own);else dropState(S.cmp.ref)}else{b.classList.add('sure');b.textContent='למחוק? לחיצה נוספת';setTimeout(()=>{if(b.isConnected)sub()},3000)}return}
-  if(q('[data-saves]')){keepState();return}if(q('[data-ln]')){S.cmp.ln=!S.cmp.ln;go();return}if(q('[data-pic]')){copyPic();return}if(q('[data-film]')){film();return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')stepT(+d,e.altKey);else stepB(+d,e.altKey);return}
-  if(q('#anPlay,#anL')){S.an.on=!S.an.on;drawer();keepUi();return}if(b=q('[data-an]')){const k=b.dataset.an;S.an[k]=k==='speed'?+b.dataset.v:b.dataset.v;if(k==='way')AN.leg=AN.p=0;if(inFilm()){if(k==='way'&&S.play){halt();film()}else go();return}drawer();keepUi();return}
+  if(q('[data-saves]')){keepState();return}if(q('[data-ln]')){S.cmp.ln=!S.cmp.ln;go();return}if(q('[data-pic]')){copyPic();return}if(b=q('[data-film]')){film(b.dataset.film);return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')stepT(+d,e.altKey);else stepB(+d,e.altKey);return}
+  if(b=q('[data-an]')){const k=b.dataset.an;S.an[k]=k==='speed'?+b.dataset.v:b.dataset.v;if(k==='way'&&S.play==='film'){halt();film()}else go();return}
   if(b=q('[data-n]')){if(S.place==='cmp'){pickLetter(b.dataset.n);return}if(b.dataset.n===S.n&&S.place==='letter')return;S.n=b.dataset.n;S.o='font';S.sel=null;S.shp=-1;pen=null;S.on=false;S.place='letter';if(!M[S.n]&&S.view!=='one')S.view='one';if(!$('over').hidden)over(false);go();$('more').scrollTop=0;return}
   if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=v!=='move';pen=null;if(v!=='move'){S.shp=-1;if(v!=='round'||S.sel?.t!=='c')S.sel=null}}if(b.dataset.set==='view')pen=null;go();return}
   if(b=q('[data-w]')){S.words=b.dataset.w;sig='';go();return}
   if(b=q('.sq button')){const m=handles().find(m=>m.id===b.closest('.m').dataset.m);if(m)nudge(m,+b.dataset.st,e.altKey?.5:m.s);return}
-  if(b=q('[data-opt]')){S.o=b.dataset.opt;S.sel=null;if('t'in b.dataset){stop();S.t=+b.dataset.t;S.b=+b.dataset.b;if(S.tab!=='w')S.want=[S.t,S.b]}go();return}
+  if(b=q('[data-opt]')){S.o=b.dataset.opt;S.sel=null;go();return}
   if(b=q('[data-t]')){stop();S.t=+b.dataset.t;if('keep'in b.dataset)S.b=snapB(S.t,keepB(S.t));else{S.b=+b.dataset.b;S.want=[S.t,S.b]}go();return}
 });
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k){S.open[k]=e.target.open?1:0;keepUi()}},true);
@@ -1161,7 +1144,7 @@ document.addEventListener('input',e=>{const t=e.target,letters=s=>[...s].filter(
   if(t.id==='olI'){S.ol=+t.value;pushSet('outline');go()}else if(t.id==='sizeI'){S.size=+t.value;go(true);keepUi()}else if(t.id==='gapI'){S.sp=+t.value;go(true);keepUi()}else if(t.id==='wordsI'){S.words=letters(t.value);go(true);keepUi()}else if(t.id==='wordL'){S.words=letters(t.value);drawer();keepUi()}else if(t.id==='skO'){S.skOp=+t.value;boards();keepUi()}
   else if(t.id==='zoomI')zoom(+t.value);else if(t.id==='nameI'){remember('name');opt().n=t.value.slice(0,24)||'בלי שם';save();boards();drawer();axes()}else if(t.closest('.m')&&t.type==='range'){const m=handles().find(m=>m.id===t.closest('.m').dataset.m);if(m)step(m,+t.value)}});
 /* a typed number counts when it is finished: Enter, or leaving the field */
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='kindI'){setKind(t.value);return}if(t.id==='numS'){S.cmp.num=t.value;go();return}if(t.id==='refS'){toChange(true,t.value);go();return}if(t.id==='skF'){if(t.files[0])addSketch(t.files[0]);return}if(!t.matches('.num'))return;const x=number(t.value);
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='kindI'){setKind(t.value);return}if(t.id==='numS'||t.id==='numD'){S.cmp.num=t.value;go();return}if(t.id==='refD'){S.cmp.ref=t.value;go();return}if(t.id==='refS'){toChange(true,t.value);go();return}if(t.id==='skF'){if(t.files[0])addSketch(t.files[0]);return}if(!t.matches('.num'))return;const x=number(t.value);
   if(t.id==='wtv'){if(x!==null)typeT(x);else axes()}else if(t.id==='blv'){if(x!==null)typeB(x);else axes()}else if(t.dataset.sk){if(x!==null)setSk({[t.dataset.sk]:t.dataset.sk==='s'?Math.max(.1,Math.min(5,x/100)):Math.max(-30,Math.min(30,x))})}
   else{const m=handles().find(m=>m.id===t.closest('.m')?.dataset.m);if(m&&x!==null)step(m,m.s<.5?Math.round(4*x)/4:half(x));if(m)t.value=r1(m.get(now()))}});
 document.addEventListener('focusin',e=>{if(e.target.matches?.('.num'))e.target.select()});

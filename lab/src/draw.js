@@ -51,16 +51,11 @@ function health(n,v){const ds=paths(T[n],v),w=T[n].white,id=n+T[n].w+'|'+ds.join
 function sketchOf(n,t=S.t,b=S.b){const k=M[n]?.sk||{};let src,a;if(k.img){src='/_blob/'+k.img;a=k.a}else{const id=n!=='ח'?n:t>=.9?(b<.3?'ח כבד':'ח מוזז'):t<=.1?'ח קל':'ח',q=SKETCH[id];if(!q)return null;[a,src]=q}return{src,x:k.x||0,y:k.y||0,h:15*(k.s||1),w:15*(k.s||1)*a,own:!!k.img}}
 
 /* one letter on a board */
-const VIEWS={one:'אות אחת',opts:'כל האפשרויות',wts:'משקלים ואיזונים'};
-/* two rows: all the weights at this balance, and under them all the balances of this weight, a cube of stem apart. Where he stands is always one of them. A letter that has one balance so far shows that one */
-const stopsB=()=>{const n=Math.round(8*Math.min(1,S.t)),l=Array.from({length:n+1},(_,i)=>snapB(S.t,n?i/n:0));return l.some(b=>Math.abs(b-S.b)<.02)?l:[...l,S.b].sort((a,b)=>a-b)},rowB=()=>Object.values(opt().L).every(x=>x.length<2)?[S.b]:stopsB();
-const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):S.view==='wts'?[...WTS.map(k=>({r:'w',o:opt(),t:(k-1)/8,b:bAt(k)})),...rowB().map(b=>({r:'b',o:opt(),t:S.t,b}))]:[{o:opt(),t:S.t,b:S.b}];
-/* the state he is in stands in both rows. It is edited in the row that was pressed */
-const here_=c=>c.o.i===S.o&&(S.view!=='wts'||(c.r==='b'?Math.abs(c.b-S.b)<.02:Math.round(1+8*c.t)===K())),active=c=>here_(c)&&(S.view!=='wts'||c.r===S.row);
-/* going to a letter of the screen. A balance that is chosen holds for all the weights, and a weight that is chosen leaves the white where it is */
-const goTo=c=>{S.o=c.o.i;if(S.view!=='wts')return;S.row=c.r;S.t=c.t;S.b=c.b;if(c.r==='b')S.want=[S.t,S.b]};
-let rowFs=1.25,rowAt='';
-const frameOf=()=>{const one=S.view==='one',fs=S.view==='wts'?rowFs:1.25,mx=one?2:1,my=one?1.3:.8,mb=S.nums&&!S.clean?1+fs*1.04:my;return{mx,my,mb,fs,H:15+my+mb}};
+const VIEWS={one:'אות אחת',opts:'כל האפשרויות'};if(!VIEWS[S.view])S.view='one';
+/* the balances of this weight, a cube of stem apart. Where he stands is always one of them */
+const stopsB=()=>{const n=Math.round(8*Math.min(1,S.t)),l=Array.from({length:n+1},(_,i)=>snapB(S.t,n?i/n:0));return l.some(b=>Math.abs(b-S.b)<.02)?l:[...l,S.b].sort((a,b)=>a-b)};
+const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):[{o:opt(),t:S.t,b:S.b}],active=c=>c.o.i===S.o,goTo=c=>{S.o=c.o.i};
+const frameOf=()=>{const one=S.view==='one',fs=1.25,mx=one?2:1,my=one?1.3:.8,mb=S.nums&&!S.clean?1+fs*1.04:my;return{mx,my,mb,fs,H:15+my+mb}};
 function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view==='one',{mx,my,H}=frameOf(),x0=-mx,y0=-my,W=w+2*mx,plain=S.clean;let o='';
   const k=S.sk===2&&!plain&&sketchOf(n,c.t,c.b);if(k)o+=`<image href="${esc(k.src)}" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" preserveAspectRatio="none"/><g opacity="${S.skOp}">${ink(n,v)}</g>`;else o+=ink(n,v);
   if(plain)return`<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="האות ${n}">${o}</svg>`;
@@ -79,17 +74,7 @@ function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view===
 const LOCK={on:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>',no:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.4-1"/></svg>'};
 /* a letter that is not there yet: start it empty, or from another letter */
 const starter=()=>{const n=S.n,k=S.sk&&sketchOf(n);return`<div class="start">${k?`<img src="${esc(k.src)}" alt="הסקיצה של ${n} מהמחברת">`:''}<h2>האות ${n} עוד לא עוצבה</h2><p>אפשר להתחיל ריק ולצייר עם העט והמלבן, או להתחיל מצורה של אות קיימת.</p><div class="btns"><button class="main" data-new="">להתחיל ריק</button></div><div class="from">${[...ABC].filter(c=>M[c]).map(c=>`<button data-new="${c}" aria-label="להתחיל מהאות ${c}">${small(c,opt('font',c),.75,0)}</button>`).join('')}</div></div>`};
-function twoRows(B,at){const W=B.clientWidth-(phone()?16:24),H=B.clientHeight-(phone()?8:14),gap=phone()?5:8,cap=phone()?24:28,head=phone()?20:26,l=list(),sk=S.sk===1&&!S.clean?sketchOf(S.n):null,many=Math.max(10+(sk?1:0),l.length-10),least=phone()?48:62;let h,w;rowFs=1.25;
-  for(let i=0;i<4;i++){const fr=frameOf(),as=(T[S.n].w+2*fr.mx)/fr.H;h=(H-gap*2)/2-cap-head;if(!phone())h=Math.min(h,(W-gap*(many-1))/many/as);h=Math.max(h,least/as);w=h*as;rowFs=Math.min(2.6,Math.max(1.25,10.5*fr.H/h))}
-  const fr=frameOf(),box=`style="width:${Math.floor(w)}px;height:${Math.floor(h+cap)}px"`,one=(x,i)=>{const on=active(x),q=Math.round(1+8*x.t),lk=!!x.o.L[q],bl=Math.round(100*atOf(x.t,x.b)),own=lk&&x.o.L[q].some(s=>Math.abs(s.b-x.b)<.012);
-    return`<div class="bd ${on?'on':here_(x)?'tw':''}" data-x="${i}" ${box}>${art(x,on)}<div class="cap"><b>${x.r==='w'?q+'00':bl}</b>${x.r==='w'&&w>=60?`<button class="lk ${lk?'on':''}" data-lock="${i}" aria-label="${lk?'משקל נעול':'משקל שמתמלא לבד'}">${lk?LOCK.on:LOCK.no}</button>`:own?'<i class="own" title="נעול"></i>':''}</div></div>`};
-  const row=(r,t,s,first='')=>`<section class="rw" style="width:${Math.floor(w)*many+gap*(many-1)}px"><h3>${t} <span>${s}</span></h3><div class="st" data-r="${r}" style="gap:${gap}px">${first}${l.map((x,i)=>x.r===r?one(x,i):'').join('')}</div></section>`,single=l.length===11&&S.t>0;
-  B.classList.add('two');B.classList.toggle('long',2*(h+cap+head)+gap*2>H+2);B.style.gridTemplateColumns=B.style.gridAutoRows='';
-  B.innerHTML=row('w','כל המשקלים',`באיזון ${Math.round(100*balance())}`,sk?`<div class="bd sk" ${box}><svg viewBox="${-fr.mx} ${-fr.my} ${Math.max(T[S.n].w,sk.w)+2*fr.mx} ${fr.H}" role="img" aria-label="הסקיצה מהמחברת"><image href="${esc(sk.src)}" y="${sk.y}" width="${sk.w}" height="${sk.h}" preserveAspectRatio="none"/></svg><div class="cap"><b>הסקיצה</b></div></div>`:'')+row('b','כל האיזונים',`במשקל ${Math.round(100+800*S.t)}${single?'. לאות הזו עוצב עד עכשיו איזון אחד':''}`);
-  // a row that is wider than the screen stays where it was. It moves only when the state he is in has changed and is not on the screen
-  const key=[S.n,S.t,S.b].join(),same=key===rowAt;rowAt=key;for(const e of B.querySelectorAll('.st')){e.scrollLeft=at[e.dataset.r]||0;const c=e.querySelector('.on,.tw');if(!c||e.scrollWidth<=e.clientWidth||same&&e.dataset.r in at)continue;const p=c.getBoundingClientRect(),q=e.getBoundingClientRect(),d=p.left<q.left+4?p.left-q.left-4:p.right>q.right-4?p.right-q.right+4:0;if(d)e.scrollLeft+=d}}
-function boards(){const B=$('boards');const kept_={};for(const e of B.querySelectorAll('.st'))kept_[e.dataset.r]=e.scrollLeft;B.className='boards '+(S.view==='one'?'one':'');if(!M[S.n]){B.style.gridTemplateColumns=B.style.gridAutoRows='';B.classList.add('long');B.innerHTML=starter();return}
-  if(S.view==='wts'){twoRows(B,kept_);penDraw();return}
+function boards(){const B=$('boards');B.className='boards '+(S.view==='one'?'one':'');if(!M[S.n]){B.style.gridTemplateColumns=B.style.gridAutoRows='';B.classList.add('long');B.innerHTML=starter();return}
   const l=list(),k=K(),one=S.view==='one',sk=S.sk===1&&!S.clean?sketchOf(S.n):null,many=l.length+(sk?1:0),W=B.clientWidth-(phone()?16:24),H=B.clientHeight-(phone()?12:14),gap=phone()?6:10,cap=one?0:31,fr=frameOf(),as=(T[S.n].w+2*fr.mx)/fr.H;let best=[0,1];
   for(let c=1;c<=many;c++){const r=Math.ceil(many/c),h=Math.min((H-gap*(r-1))/r-cap,((W-gap*(c-1))/c)/as);if(h>best[0]+.5)best=[h,c]}
   const least=Math.min(W,phone()?108:92);if(!one&&best[0]*as<least){const c=Math.max(1,Math.floor((W+gap)/(least+gap)));best=[((W-gap*(c-1))/c)/as,c]}
