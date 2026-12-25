@@ -102,13 +102,16 @@ function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j
 /* op gets the points of a state and its weight. Returns whether anything moved */
 function change(T,L,k,b,op,where){let c=false;for(const s of reached(T,L,k,b,where)){const j=+Object.keys(L).find(j=>L[j].includes(s)),w=fix(T,op(s.v,j)),v=T.follow?T.follow(s.v,w,j):w,u=onCubes(s.v)?neat(T,v):v;if(u.some((x,i)=>Math.abs(x-s.v[i])>1e-4))c=true;s.v=u}return c}
 
-/* the least an inner corner needs so that a thin stem holds on to the roof: with a round shoulder over the same stem, stem + corner = shoulder + 1 */
+/* what an inner corner needs so that a thin stem holds on to the roof: with a round shoulder over the same stem, stem + corner = shoulder + 1.
+   A corner can have a least round (T.least). Below it there is no round at all */
 const hollow=(T,i)=>!!T.arc[i]&&(T.arc[i].w===0)!==!!T.white[T.of[i]];
-function need(T,v,i){if(!hollow(T,i))return-1/0;const body=j=>{const a=T.arc[j];return[a.u[0]-a.i[0],a.u[1]-a.i[1]]},c=cornerOf(T,v,i),d=body(i);let m=-1/0;
+function wants(T,v,i){if(!hollow(T,i))return-1/0;const body=j=>{const a=T.arc[j];return[a.u[0]-a.i[0],a.u[1]-a.i[1]]},c=cornerOf(T,v,i),d=body(i);let m=-1/0;
   for(const k in T.arc){const j=+k,e=body(j),q=cornerOf(T,v,j);if(hollow(T,j)||e[0]!==d[0]||e[1]!==d[1]||!isRound(T,v,j)||Math.abs(q[1]-c[1])>1e-6||(c[0]-q[0])*d[0]<=0)continue;m=Math.max(m,radius(T,v,j)+1-Math.abs(c[0]-q[0]))}return m}
+const leastAt=(T,i)=>T.least?.(i)||0,need=(T,v,i)=>{const x=wants(T,v,i);return x<leastAt(T,i)-1e-6?-1/0:x};
 /* one number for a measure in every balance of the weight, whatever it was before. Other weights, when they change too, go the same step.
    m = {get, set, lim, i}: i is the corner, when the measure is one */
 function level(T,L,k,b,m,x,where){const here=()=>m.get(along(stops(T,L,k),b)),was=here(),d=x-half(was),to=(v,j)=>j===k?x:m.get(v)+d;if(!where.w)lock(T,L,k);
-  // a balance of its own where the corner starts to grow for the thin stem
-  if(!where.b&&m.i!==undefined)for(const j of where.w?Object.keys(L).map(Number):[k])for(const[p,q]of L[j].slice(1).map((s,n)=>[L[j][n],s])){const e=need(T,p.v,m.i)-to(p.v,j),f=need(T,q.v,m.i)-to(q.v,j);if(isFinite(e)&&isFinite(f)&&e*f<-1e-6){const at=p.b+(q.b-p.b)*e/(e-f);if(Math.abs(ownB(j,at)-at)<.012)stopAt(T,L[j],ownB(j,at))}}
+  // a balance of its own where the corner starts to grow for the thin stem. With a least round these are two, half a cube apart: the last sharp one and the first round one
+  if(!where.b&&m.i!==undefined)for(const j of where.w?Object.keys(L).map(Number):[k])for(const[p,q]of L[j].slice(1).map((s,n)=>[L[j][n],s])){const min=leastAt(T,m.i),e=wants(T,p.v,m.i),f=wants(T,q.v,m.i),x=to(p.v,j),y=to(q.v,j);if(!isFinite(e)||!isFinite(f))continue;
+    for(const[u,w]of Math.max(x,y)<min?[[e-min+.5,f-min+.5],[e-min,f-min]]:[[e-x,f-y]])if(u*w<-1e-6){const at=p.b+(q.b-p.b)*u/(u-w);if(Math.abs(ownB(j,at)-at)<.012)stopAt(T,L[j],ownB(j,at))}}
   const c=change(T,L,k,b,(v,j)=>{const[lo,hi]=m.lim(v);return m.set(v,Math.max(lo,Math.min(hi,where.b||m.i===undefined?to(v,j):Math.max(to(v,j),need(T,v,m.i)))))},where);return c||Math.abs(here()-was)>1e-4}

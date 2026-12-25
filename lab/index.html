@@ -328,15 +328,18 @@ function reached(T,L,k,b,where){if(!where.w)lock(T,L,k);const out=[];for(const j
 /* op gets the points of a state and its weight. Returns whether anything moved */
 function change(T,L,k,b,op,where){let c=false;for(const s of reached(T,L,k,b,where)){const j=+Object.keys(L).find(j=>L[j].includes(s)),w=fix(T,op(s.v,j)),v=T.follow?T.follow(s.v,w,j):w,u=onCubes(s.v)?neat(T,v):v;if(u.some((x,i)=>Math.abs(x-s.v[i])>1e-4))c=true;s.v=u}return c}
 
-/* the least an inner corner needs so that a thin stem holds on to the roof: with a round shoulder over the same stem, stem + corner = shoulder + 1 */
+/* what an inner corner needs so that a thin stem holds on to the roof: with a round shoulder over the same stem, stem + corner = shoulder + 1.
+   A corner can have a least round (T.least). Below it there is no round at all */
 const hollow=(T,i)=>!!T.arc[i]&&(T.arc[i].w===0)!==!!T.white[T.of[i]];
-function need(T,v,i){if(!hollow(T,i))return-1/0;const body=j=>{const a=T.arc[j];return[a.u[0]-a.i[0],a.u[1]-a.i[1]]},c=cornerOf(T,v,i),d=body(i);let m=-1/0;
+function wants(T,v,i){if(!hollow(T,i))return-1/0;const body=j=>{const a=T.arc[j];return[a.u[0]-a.i[0],a.u[1]-a.i[1]]},c=cornerOf(T,v,i),d=body(i);let m=-1/0;
   for(const k in T.arc){const j=+k,e=body(j),q=cornerOf(T,v,j);if(hollow(T,j)||e[0]!==d[0]||e[1]!==d[1]||!isRound(T,v,j)||Math.abs(q[1]-c[1])>1e-6||(c[0]-q[0])*d[0]<=0)continue;m=Math.max(m,radius(T,v,j)+1-Math.abs(c[0]-q[0]))}return m}
+const leastAt=(T,i)=>T.least?.(i)||0,need=(T,v,i)=>{const x=wants(T,v,i);return x<leastAt(T,i)-1e-6?-1/0:x};
 /* one number for a measure in every balance of the weight, whatever it was before. Other weights, when they change too, go the same step.
    m = {get, set, lim, i}: i is the corner, when the measure is one */
 function level(T,L,k,b,m,x,where){const here=()=>m.get(along(stops(T,L,k),b)),was=here(),d=x-half(was),to=(v,j)=>j===k?x:m.get(v)+d;if(!where.w)lock(T,L,k);
-  // a balance of its own where the corner starts to grow for the thin stem
-  if(!where.b&&m.i!==undefined)for(const j of where.w?Object.keys(L).map(Number):[k])for(const[p,q]of L[j].slice(1).map((s,n)=>[L[j][n],s])){const e=need(T,p.v,m.i)-to(p.v,j),f=need(T,q.v,m.i)-to(q.v,j);if(isFinite(e)&&isFinite(f)&&e*f<-1e-6){const at=p.b+(q.b-p.b)*e/(e-f);if(Math.abs(ownB(j,at)-at)<.012)stopAt(T,L[j],ownB(j,at))}}
+  // a balance of its own where the corner starts to grow for the thin stem. With a least round these are two, half a cube apart: the last sharp one and the first round one
+  if(!where.b&&m.i!==undefined)for(const j of where.w?Object.keys(L).map(Number):[k])for(const[p,q]of L[j].slice(1).map((s,n)=>[L[j][n],s])){const min=leastAt(T,m.i),e=wants(T,p.v,m.i),f=wants(T,q.v,m.i),x=to(p.v,j),y=to(q.v,j);if(!isFinite(e)||!isFinite(f))continue;
+    for(const[u,w]of Math.max(x,y)<min?[[e-min+.5,f-min+.5],[e-min,f-min]]:[[e-x,f-y]])if(u*w<-1e-6){const at=p.b+(q.b-p.b)*u/(u-w);if(Math.abs(ownB(j,at)-at)<.012)stopAt(T,L[j],ownB(j,at))}}
   const c=change(T,L,k,b,(v,j)=>{const[lo,hi]=m.lim(v);return m.set(v,Math.max(lo,Math.min(hi,where.b||m.i===undefined?to(v,j):Math.max(to(v,j),need(T,v,m.i)))))},where);return c||Math.abs(here()-was)>1e-4}
 
 /* ---- the points themselves: adding and removing them. All the options and weights of a letter share the same points in the same order,
@@ -511,6 +514,8 @@ const ROWS=[['sh','כתף',.5],['up','פינה פנימית למעלה',.5],['lo
 let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[3,3,3,3,3,3,3,3,3,3],slit:[3,2,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,8,8],roof:[2,2,2,2,2,2,2,2,2,2]};
 /* a letter with a rule of its own for one measure (spec, chapter 5). The upper inner corner of ח is as wide as all of the space, never more than 3; a space of one cube is only a slit, and stays sharp. Such a letter is no exception, and a change in the table leaves it where it is */
 const OWN={up:{'ח':[3,3,3,3,3,3,3,2,0,0]}},ownOf=(r,n)=>OWN[r]?.[n];
+/* the least round of such a corner: where a thin stem asks for less, the corner stays sharp */
+const LEAST={up:{'ח':1.5}},leastOf=(n,i)=>LEAST[kindOf(n,i)]?.[n]||0;
 const putTable=d=>{for(const[r]of ROWS){const a=d?.v?.[r];if(Array.isArray(a)&&a.length===10&&a.every(x=>typeof x==='number'&&x>=0&&x<=15))MT[r]=a.slice()}};
 const tableLim=r=>r==='slit'?[1,9]:r==='foot'?[1,12]:r==='roof'?[1,6]:[0,8];
 /* the inner corner of the foot has no number of its own: what the right stem and the foot have above one cube, together, and never more than the upper corner across the space, or than the slit leaves of the space. top is that corner */
@@ -561,7 +566,7 @@ function setShared(r,x){stop();onStep();const k=K(),ks=S.allW?WTS:[k],id=[r,k,..
 const $=i=>document.getElementById(i),r1=v=>+(+v).toFixed(2),copy=o=>JSON.parse(JSON.stringify(o)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,'ת':12,'ט':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'צ':10,'ף':10,'ץ':10,'ל':9,'ך':9,'ז':6,'י':3,'ן':3};
 /* M holds the letters, T how the points of each one are joined */
-let M=copy(DATA);const T={},tie=n=>{if(!M[n]){delete T[n];return}T[n]=bare(M[n]);if(M[n].kd?.some(q=>q[0]==='heel'))T[n].follow=(a,b,k)=>follow(n,a,b,k)};
+let M=copy(DATA);const T={},tie=n=>{if(!M[n]){delete T[n];return}T[n]=bare(M[n]);T[n].least=i=>leastOf(n,i);if(M[n].kd?.some(q=>q[0]==='heel'))T[n].follow=(a,b,k)=>follow(n,a,b,k)};
 const S={place:'letter',n:'מ',o:'font',t:.75,b:0,want:[.75,0],view:'one',tool:'move',on:false,sel:null,shp:-1,allW:false,oneB:false,by:'w',tab:'all',grid:true,bal:true,guides:false,nums:true,cmp:null,ghost:0,ol:.1,sk:0,skOp:.5,words:'סוחר נחמד מוכר מנגו אדום',size:96,sp:1,play:null,an:{way:'all',speed:1},ui:{top:[1,76],bot:[1,214],side:[1,304]},open:{meas:1,sel:1}};
 const UIKEY='hf-lab4-ui',phone=()=>innerWidth<=760;
 try{const u=JSON.parse(localStorage.getItem(UIKEY)||'null');if(u)for(const k of['n','view','by','tab','grid','bal','guides','nums','cmp','ghost','ol','sk','skOp','words','size','sp','an','ui','open','whl','views','viewsAt'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}

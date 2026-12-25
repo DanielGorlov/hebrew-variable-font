@@ -15,7 +15,7 @@ const HIS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions/
   const all = () => p.evaluate(() => JSON.stringify([M, MT])), type = async (id, x) => { await p.fill(`#n-t-${id}`, String(x)); await p.press(`#n-t-${id}`, 'Enter'); }, press = (id, d) => p.click(`[data-m="t-${id}"] [data-st="${d}"]`), text = () => p.evaluate(() => MT);
   ok(await p.evaluate(() => Object.keys(M).every(n => M[n].kd?.length)), 'every letter knows the kind of its corners');
   const exc = () => p.evaluate(() => { const o = {}; for (let k = 1; k <= 9; k++) for (const r of ROWS) for (const e of strays(r[0], k)) (o[k] ??= []).push(e.n + ' ' + r[0] + ' ' + e.x.join('/')); return o; });
-  let e; const e0 = await exc(); ok(JSON.stringify(e0) === JSON.stringify({ 2: ['מ slit 2.5'], 7: ['א up 3', 'א up 3', 'ח up 2', 'כ big 5'], 8: ['ח up 1'] }), 'the exceptions in the letters of 24.12: two in א and one in כ at 700, the slit of מ at 200, which is 2 in the table since 25.12, and ח at 700 and 800, which has a rule of its own since 25.12', e0);
+  let e; const e0 = await exc(); ok(JSON.stringify(e0) === JSON.stringify({ 2: ['מ slit 2.5'], 7: ['א up 3', 'א up 3', 'ח up 2', 'כ big 5'], 8: ['ח up 1'], 9: ['ח up 1'] }), 'the exceptions in the letters of 24.12: two in א and one in כ at 700, the slit of מ at 200, which is 2 in the table since 25.12, and ח at 700, 800 and 900, which has a rule of its own since 25.12', e0);
 
   // ---- one number, all the letters ----
   const s0 = await look(), a0 = await all(); await type('lo', 1); let s = await look(), d = changed(s0, s);
@@ -40,6 +40,13 @@ const HIS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions/
   await p.click('[data-m="t-up"] .own button'); ok(await p.evaluate(() => S.n === 'ח' && S.sel?.t === 'c' && S.sel.i === rowOf('ח', 'up')[0].i), '   a press on it marks the corner'); ok(/לפי החוק של ח: 2/.test(await p.textContent('[data-act=table]')), '   the marked corner offers the number of the rule, not of the table', await p.textContent('[data-act=table]').catch(() => ''));
   await p.click('[data-set=allW][data-v=true]'); await p.click('[data-act=table]'); await p.click('[data-set=allW][data-v=false]'); e = await exc(); ok(!Object.values(e).flat().some(x => x.startsWith('ח')) && await p.evaluate(() => [[7, 3], [8, 2], [9, 0], [10, 0]].every(([k, r]) => radius(T['ח'], val('ח', opt('font', 'ח'), (k - 1) / 8, 0), rowOf('ח', 'up')[0].i) === r)), '   by its rule it is no exception: 3 at 700, 2 at 800, sharp at 900 and 1000', e);
   s = await look(); await type('up', 3); d = changed(s, await look()); ok(!who(d).includes('ח') && d.length > 0, '   and a change in the table leaves it where it is', d);
+
+  // the least round of ח is 1.5: at 900 the corner stays sharp until its stem is 3 wide, and from there grows half a cube for each half cube of the stem (spec, chapters 5 and 7)
+  await begin('ח', 9); const grown = () => p.evaluate(() => { const i = rowOf('ח', 'up')[0].i, L = opt('font', 'ח').L[9]; return [9, 4, 3.5, 3, 2.5, 2, 1.5, 1].map(l => num(radius(T['ח'], along(L, (9 - l) / 8), i))).join(); });
+  const ends = () => p.evaluate(() => { const L = opt('font', 'ח').L; L[9] = [L[9][0], L[9].at(-1)]; S.sel = { t: 'c', i: rowOf('ח', 'up')[0].i }; go(); });
+  await ends(); await p.evaluate(() => ACT.table()); ok(await grown() === '0,0,0,0,1.5,2,2.5,3', '   and no round of ח is smaller than 1.5: the rule of the letter', await grown());
+  await ends(); await p.evaluate(() => { const o = opt('font', 'ח'); level(T['ח'], o.L, 9, 0, Rm(T['ח'], '', S.sel.i), 1, { w: false, b: false }); level(T['ח'], o.L, 9, 0, Rm(T['ח'], '', S.sel.i), 0, { w: false, b: false }); }); ok(await grown() === '0,0,0,0,1.5,2,2.5,3', '   and the same when the number is changed by hand', await grown());
+  ok(await p.evaluate(() => { const v = along(opt('font', 'ח').L[9], .75); return need(T['ח'], v, S.sel.i) < 0 && need(T['ח'], along(opt('font', 'ח').L[9], .8125), S.sel.i) === 1.5; }) && !Object.values(await exc()).flat().some(x => x.startsWith('ח up') && x.endsWith(' 0')), '   a sharp corner over a stem of 3 is no exception');
 
   // ---- exceptions ----
   await begin(); await p.click('[data-m="r7"] [data-st="-1"]'); e = await exc(); ok(e[7].length === 5 && e[7].includes('מ lo 1.5'), 'a corner changed by hand becomes an exception', e); ok(/מ/.test(await p.textContent('[data-m="t-lo"] .exc')) && /1.5/.test(await p.textContent('[data-m="t-lo"] .exc')), '   and is written under its number', await p.textContent('[data-m="t-lo"]'));
