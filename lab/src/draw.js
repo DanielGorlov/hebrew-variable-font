@@ -56,7 +56,7 @@ const VIEWS={one:'אות אחת',opts:'כל האפשרויות',wts:'משקלי�
 const stopsB=()=>{const n=Math.round(8*Math.min(1,S.t)),l=Array.from({length:n+1},(_,i)=>snapB(S.t,n?i/n:0));return l.some(b=>Math.abs(b-S.b)<.02)?l:[...l,S.b].sort((a,b)=>a-b)},rowB=()=>Object.values(opt().L).every(x=>x.length<2)?[S.b]:stopsB();
 const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):S.view==='wts'?[...WTS.map(k=>({r:'w',o:opt(),t:(k-1)/8,b:bAt(k)})),...rowB().map(b=>({r:'b',o:opt(),t:S.t,b}))]:[{o:opt(),t:S.t,b:S.b}];
 /* the state he is in stands in both rows. It is edited in the row that was pressed */
-const here_=c=>c.o.i===S.o&&(S.view!=='wts'||(c.r==='b'?Math.abs(c.b-S.b)<.02:Math.abs(c.t-S.t)<.06)),active=c=>here_(c)&&(S.view!=='wts'||c.r===S.row);
+const here_=c=>c.o.i===S.o&&(S.view!=='wts'||(c.r==='b'?Math.abs(c.b-S.b)<.02:Math.round(1+8*c.t)===K())),active=c=>here_(c)&&(S.view!=='wts'||c.r===S.row);
 /* going to a letter of the screen. A balance that is chosen holds for all the weights, and a weight that is chosen leaves the white where it is */
 const goTo=c=>{S.o=c.o.i;if(S.view!=='wts')return;S.row=c.r;S.t=c.t;S.b=c.b;if(c.r==='b')S.want=[S.t,S.b]};
 let rowFs=1.25,rowAt='';
