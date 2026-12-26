@@ -4,7 +4,7 @@
    4 the shifts of the sub-axes  5 what may not be passed  6 the rounds, last of all.
    This file stands by itself, so that the tools can use it too (tools/formula_letter.js) */
 const FORMULA=(()=>{
-  const FOOT=[1,2,3,4,5,6,7,8,8,8],LIM={k:[1,10],W:[8,14],R:[1,6]},letters=['ח','מ','ם','ס'],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
+  const FOOT=[1,2,3,4,5,6,7,8,8,8],LIM={k:[1,10],W:[8,14],R:[1,9]},letters=['ח','מ','ם','ס'],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
   /* at 100 all the cubes a letter gains go to the space, at 900 all of them go to the stems, and between them evenly */
   const spaceAt=(W,k)=>Math.max(1,Math.round(W-2-(W-3)*(Math.min(k,9)-1)/8+1e-6));
   /* a: W the width, k the weight in hundreds, p the place of the balance line from 0 to 1, d how far the foot is moved from where the weight puts it, R the roof.
