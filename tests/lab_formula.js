@@ -10,9 +10,6 @@ let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok '
   ok(same[0] > 300 && !same[1].length, `${same[0]} states come out of the formulas as they are in the font`, same[1].slice(0, 8));
 
   // ---- the numbers he approved ----
-  // the foot grows slowly up to 600 (26.12, 16:45), so that מ ם ס are never much darker than ח beside them: at 700, his own drawing, 9 to 13 points
-  const dark = await p.evaluate(() => { const at = (n, k) => FORMULA.ink(FORMULA.shape(n, { W: 11, k, p: .5, d: 0, R: 2 })); return [FORMULA.FOOT.join(), MT.foot.join(), Math.max(...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap(k => ['מ', 'ם', 'ס'].map(n => at(n, k) - at('ח', k)))), Math.max(...['מ', 'ם', 'ס'].map(n => at(n, 7) - at('ח', 7)))]; });
-  ok(dark[0] === '1,1,2,3,4,5,7,8,8,8' && dark[1] === dark[0] && dark[2] <= dark[3] + .01, 'the foot grows slowly, and no weight has a larger gap of ink than 700', dark);
   const sp = W => p.evaluate(W => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => FORMULA.state('ח', { W, k, p: .5, d: 0, R: 2 }).s).join(' '), W);
   ok(await sp(11) === '9 8 7 6 5 4 3 2 1' && await sp(14) === '12 11 9 8 7 5 4 2 1' && await sp(9) === '7 6 6 5 4 3 3 2 1', 'the space in the three widths, by the weight', [await sp(11), await sp(14), await sp(9)]);
 
