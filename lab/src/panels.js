@@ -32,6 +32,7 @@ function panel(){const n=S.n,has=!!M[n],o=has&&opt(),mk=marked(),k=K(),ms=meas()
       +fold('letter','האות',`רוחב ${r1(M[n].w)}`,`<div class="r"><span>קוביות מימין</span><div class="st2"><button data-wide="r,1" aria-label="להוסיף קובייה מימין">+</button><output></output><button data-wide="r,-1" aria-label="להוריד קובייה מימין">−</button></div></div><div class="r"><span>קוביות משמאל</span><div class="st2"><button data-wide="l,1" aria-label="להוסיף קובייה משמאל">+</button><output></output><button data-wide="l,-1" aria-label="להוריד קובייה משמאל">−</button></div></div><p>הרוחב שווה בכל המשקלים. הציור עצמו לא זז.</p><div class="btns"><button data-dropl>למחוק את האות</button></div>`)
       +look();
     $('more').scrollTop=y}
+  {const e=$('olI');if(e&&e!==document.activeElement)e.value=S.ol} // it can be changed on the page of the axes too
   if(S.place!=='letter'||!has)return;const bs=S.by==='w'?WTS:balances(S.t),h=$('nineH'),heads=WTS.map(q=>`<button data-t="${(q-1)/8}" data-keep>${q}00</button>`).join('');$('nineT').innerHTML=heads;
   if(h){h.style.gridTemplateColumns=`repeat(${bs.length},1fr)`;h.innerHTML=S.by==='w'?heads:bs.map((b,i)=>`<button data-t="${S.t}" data-b="${b}">${i===0?'מימין':i===bs.length-1&&i?'משמאל':''}</button>`).join('')}
   const states=bs.map(x=>S.by==='w'?val(n,o,(x-1)/8,bAt(x)):val(n,o,S.t,x));
