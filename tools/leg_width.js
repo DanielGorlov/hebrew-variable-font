@@ -1,10 +1,10 @@
 // How wide ר ד ו are through the weights (Danny, 26.12 22:05: the thickening looks right, maybe the width of the letter itself needs more thought). A proposal on a copy, nothing here is in the font.
-// The legs are those of leg_even.js. Three ways: "today" ר ד 10 in every weight; "nine" ר is 9, as כ, and ד stays 10; "grow" ר and ד grow by 1/4 of a cube at every weight and are 10 at 700. ו is the same in all three.
+// The legs are those of leg_even.js. Two ways: "today" ר ד 10 in every weight; "nine" ר is 9, as כ, and ד stays 10. ו is 3 in both. A third way, letters that get wider with the weight, he turned down 22:13: the width must not change with the weight.
 // It prints how much of the place of a letter (its width and the cube after it) is ink, beside ח, and the white beside the leg. It draws leg-width.png. Usage, from the root of the repository, after python3 lab/build.py: node tools/leg_width.js outdir
 const path = require('path'), { chromium } = require('playwright'), out = process.argv[2], N = x => +x.toFixed(4), KS = [1, 2, 3, 4, 5, 6, 7, 8, 9], SHOWN = [1, 4, 7, 9];
-const LEG = { 'ר': [6, 0], 'ד': [5, 2], 'ו': [3, 0] }, WAYS = { today: () => 10, nine: n => n === 'ר' ? 9 : 10, grow: (n, k) => 10 + (k - 7) / 4 };
-const TITLES = { today: '1. כמו עכשיו: ר ו-ד ברוחב 10', nine: '2. ר ברוחב 9, כמו כ', grow: '3. ר ו-ד מתרחבות עם המשקל' };
-const post = (n, k, way) => { const [g, right] = LEG[n], w = 1 + (g - 1) * (k - 1) / 6, W = n === 'ו' ? Math.max(3, w) : WAYS[way](n, k), b = W - right, q = Math.min(2, w - 1), a = b - w;
+const LEG = { 'ר': [6, 0], 'ד': [5, 2], 'ו': [3, 0] }, WAYS = { today: () => 10, nine: n => n === 'ר' ? 9 : 10 };
+const TITLES = { today: 'ר ברוחב 10, כמו עכשיו', nine: 'ר ברוחב 9, כמו כ' };
+const post = (n, k, way) => { const [g, right] = LEG[n], w = Math.min(n === 'ו' ? 3 : 99, 1 + (g - 1) * (k - 1) / 6), W = n === 'ו' ? 3 : WAYS[way](n, k), b = W - right, q = Math.min(2, w - 1), a = b - w;
   return { W, w, a, ink: 2 * W + 13 * w - q * q * Math.PI / 4, d: `M0 0H${N(W)}V2H${N(b)}V15H${N(a)}V${N(2 + q)}${q > .001 ? `A${N(q)} ${N(q)} 0 0 0 ${N(a + q)} 2` : ''}H0Z` }; };
 (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1700, height: 900 }, deviceScaleFactor: 2 }); await p.goto('file://' + path.resolve(__dirname, '../lab/index.html')); await p.waitForTimeout(300);
   // ח and ם as they are in the font at balance 50, and the ink of ח in cubes
