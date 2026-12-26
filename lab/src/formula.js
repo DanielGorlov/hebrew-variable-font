@@ -6,34 +6,36 @@
    and the axis of the foot moves the line under it.
    This file stands by itself, so that the tools can use it too (tools/formula_letter.js) */
 const FORMULA=(()=>{
-  const FOOT=[1,2,3,4,5,6,7,8,8,8],LIM={k:[1,10],W:[8,14],R:[1,9]},letters=['ח','מ','ם','ס','נ','כ'],
+  const FOOT=[1,2,3,4,5,6,7,8,8,8],LIM={k:[1,10],W:[7,15],R:[1,9]},letters=['ח','מ','ם','ס','נ','כ'],
     /* the letters that are open to the side: their width, where their roof begins, and how high the opening is in every weight */
-    SIDE={'נ':{W:6,x0:3},'כ':{W:9,x0:0}},OPEN=[12,10,8,7,5,4,3,2,1,1],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
-  /* at 100 all the cubes a letter gains go to the space, at 900 all of them go to the stems, and between them evenly */
-  const spaceAt=(W,k)=>Math.max(1,Math.round(W-2-(W-3)*(Math.min(k,9)-1)/8+1e-6));
+    SIDE={'נ':{W:6,x0:3},'כ':{W:9,x0:0}},OPEN=[12,10.5,9,7.5,6,4.5,3,2,1,1],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
+  /* the width stretches the skeleton of 11 and leaves the height as it is: a left stem of one cube, a space of one, a right stem of one, and 8 cubes that weight and balance share out. In another width
+     those 8 are (W - 3) / 8 wide each. So a step of weight always takes the same from the space: half a cube in 7, one in 11, one and a half in 15. These three are the drawn widths, the others lie between them.
+     wideAt goes from a measure in 11 to the same one in width W, and backAt returns */
+  const DRAWN=[7,11,15],wideAt=(W,x)=>1+(x-1)*(W-3)/8,backAt=(W,x)=>1+(x-1)*8/(W-3),spaceAt=(W,k)=>wideAt(W,10-Math.min(k,9));
   /* a: W the width, k the weight in hundreds, p the place of the balance line from 0 to 1, d how far the foot is moved from where the weight puts it, R the roof.
      free: the balance is between half cubes, while it plays. stop says which axis came to its end here, and none says which one does nothing */
   function state(n,a,free){if(SIDE[n])return sideState(n,a);const W=a.W,k=a.k,s=spaceAt(W,k),sum=W-s,stop={},none={},full=k>9&&n!=='ח',R=to(...LIM.R,a.R);
-    const c=W-1.5-a.p*(W-3),want=free?c-s/2:snap(c-s/2),l=to(1,sum-1,want);if(sum<=2)none.p=1;else if(Math.abs(l-want)>.01)stop.p=l<want?'r':'l';
-    const f0=FOOT[k-1],lo=n==='ס'&&s<3?2:1,hi=15-R-Math.max(2,Math.ceil(4-l)),f=to(lo,hi,f0+a.d);if(n==='ח')none.d=1;else if(Math.abs(f-f0-a.d)>.01)stop.d=f<f0+a.d?'up':'down';
+    const s11=spaceAt(11,k),c=9.5-a.p*8,q=free?c-s11/2:snap(c-s11/2),want=wideAt(W,q),l=to(1,sum-1,want);if(k<=1)none.p=1;else if(Math.abs(l-want)>.01)stop.p=l<want?'r':'l';
+    const f0=FOOT[k-1],lo=n==='ס'&&s11<3?2:1,hi=15-R-Math.max(2,Math.ceil(4-l)),f=to(lo,hi,f0+a.d);if(n==='ח')none.d=1;else if(Math.abs(f-f0-a.d)>.01)stop.d=f<f0+a.d?'up':'down';
     if(full)none.p=none.d=1;return{n,W,k,s,l,r:sum-l,sum,f,f0,lo,hi,R,c:l+s/2,full,stop,none}}
   /* the line under the opening stands on the roof and the opening, so a thicker roof takes it down. The opening and the base are never under one cube, and from 700 up, where every cube
      makes these letters much darker, the axis moves the line one cube at most */
   function sideState(n,a){const{W}=SIDE[n],k=a.k,R=to(...LIM.R,a.R),stop={},f0=to(1,14-R,15-R-OPEN[k-1]),reach=k<7?14:1,lo=Math.max(1,f0-reach),hi=Math.min(14-R,f0+reach),f=to(lo,hi,f0+a.d);if(Math.abs(f-f0-a.d)>.01)stop.d=f<f0+a.d?'up':'down';
     return{n,W,k,s:W-1,l:0,r:1,sum:1,f,f0,lo,hi,R,h:15-f-R,side:SIDE[n],stop,none:{p:1,W:1}}}
   /* the rounds: the smallest of the two thicknesses together (less 2 where the outside is sharp), 3, and the space less 1, across or down.
-     Below the shoulder one whole cube always stays, so a thin left stem makes the upper round grow. In a narrow slit the right side bends along with it */
-  function rounds(n,q){if(q.side)return{up:0,lr:to(0,3,Math.min(q.r+q.f,q.s-1,q.h-1)),ll:0,ry:0,rx:0};const{s,l,r,f,R}=q,F=15-f,h=n==='ח'?13:F-R,m=Math.min(s,h)-1,c=x=>to(0,3,Math.min(x,m)),thin=4-l>0&&(s>1||l<=3)?Math.min(3,4-l):0,up=Math.max(c(l+R),thin);
-    const m2=Math.min(2,s/2,h-up),pinch=n==='ס'&&l<3&&f<3&&m2>=1&&3-Math.hypot(3-l,3-f)<1-1e-6,lr=n==='ס'?pinch?Math.min(c(r+f),m2):c(r+f):n==='מ'?c(r+f-2):0,ll=pinch?m2:0,g=Math.min(.5,(3-up)/2);let ry=s===1?(up>=1?up:0):s===2?1.5*(up-2):0;if(ry<1)ry=0;return{up,lr,ll,ry,rx:ry?l+up+g-(l+s):0}}
+     Below the shoulder one whole cube always stays, so a thin left stem makes the upper round grow. A round under one cube does not appear. The right side is straight. It bends along only where the space is a slit of under two cubes and the round beside it is over one, or the slit would be shorter */
+  function rounds(n,q){if(q.side)return{up:0,lr:to(0,3,Math.min(q.r+q.f,q.s-1,q.h-1)),ll:0,ry:0,rx:0};const{s,l,r,f,R}=q,F=15-f,h=n==='ח'?13:F-R,m=Math.min(s,h)-1,c=x=>{const v=Math.min(3,x,m);return v<1-1e-6?0:v},thin=4-l>.49&&(s>1||l<=3)?Math.min(3,4-l):0,up=Math.max(c(l+R),thin);
+    const m2=Math.min(2,s/2,h-up),pinch=n==='ס'&&l<3&&f<3&&m2>=.75&&3-Math.hypot(3-l,3-f)<1-1e-6,lr=n==='ס'?pinch?Math.min(c(r+f),m2):c(r+f):n==='מ'?c(r+f-2):0,ll=pinch?m2:0,g=Math.min(.5,(3-up)/2);let ry=s<2&&up>1?up*(2-s):0;if(ry<1)ry=0;return{up,lr,ll,ry,rx:ry?l+up+g-(l+s):0}}
   /* one state as plain numbers, the same ones in every state, so that whatever lies between two states is simply between their numbers */
   function whole(n,a,free){const q=state(n,a,free),{l,s,R,W}=q,F=15-q.f,x=l+s,c=rounds(n,q);if(q.side)return{W,R,f:q.f,foot:1,full:0,side:1,x0:q.side.x0,br:3,bl:0,l:0,x:W-1,top:R,end:F,...c,sl:0,sr:0,sy:15.2};const mid=l+.5,o={W,R,f:q.f,foot:n==='ח'?0:1,full:q.full?1:0,br:n==='ס'||n==='מ'&&q.k>9?3:0,bl:n==='ס'?3:0,l,x,top:R,end:n==='ח'?15.2:F,...c,sl:l,sr:l,sy:15.2};
     if(n==='מ'){o.sr=l+Math.max(1,4-q.k);o.sy=F;if(s===1){o.top=F;o.up=o.lr=o.rx=o.ry=0}}
     if(q.full){o.l=o.x=o.sl=o.sr=mid;o.rx=o.up;o.ry=o.up;o.lr=o.ll=0}return o}
   const mix=(a,b,t)=>{if(!t)return a;const o={};for(const i in a)o[i]=a[i]+(b[i]-a[i])*t;return o};
   /* the balance between two half cubes, and the foot between two whole ones, are the way from one to the other too, so no corner appears at once */
-  function half(n,a,free){const d0=Math.floor(a.d+1e-9),t=a.d-d0,line=d=>{const u=2*(a.W-3),i=Math.floor(a.p*u+1e-9),q=a.p*u-i;return !free||q<1e-6?whole(n,{...a,d}):mix(whole(n,{...a,d,p:i/u}),whole(n,{...a,d,p:(i+1)/u}),q)};return t<1e-6?line(d0):mix(line(d0),line(d0+1),t)}
-  /* any state: the weight and the width between two whole ones are the way from one to the other, as in the font itself */
-  function shape(n,a,free){const k=to(...LIM.k,a.k),W=to(...LIM.W,a.W),k0=Math.floor(k+1e-9),W0=Math.floor(W+1e-9),one=k=>W=>half(n,{...a,W,k},free),at=W=>mix(one(k0)(W),k-k0>1e-6?one(k0+1)(W):null,k-k0>1e-6?k-k0:0);return mix(at(W0),W-W0>1e-6?at(W0+1):null,W-W0>1e-6?W-W0:0)}
+  function half(n,a,free){const d0=Math.floor(a.d+1e-9),t=a.d-d0,line=d=>{const u=16,i=Math.floor(a.p*u+1e-9),q=a.p*u-i;return !free||q<1e-6?whole(n,{...a,d}):mix(whole(n,{...a,d,p:i/u}),whole(n,{...a,d,p:(i+1)/u}),q)};return t<1e-6?line(d0):mix(line(d0),line(d0+1),t)}
+  /* any state: a weight between two whole ones, and a width between two drawn ones, are the way from one to the other, as in the font itself */
+  function shape(n,a,free){const k=to(...LIM.k,a.k),W=to(...LIM.W,a.W),k0=Math.floor(k+1e-9),i=W<11?0:1,W0=DRAWN[i],W1=DRAWN[i+1],part=(W-W0)/(W1-W0),one=k=>W=>half(n,{...a,W,k},free),at=W=>mix(one(k0)(W),k-k0>1e-6?one(k0+1)(W):null,k-k0>1e-6?k-k0:0);return mix(at(W0),part>1e-6?at(W1):null,part>1e-6?part:0)}
   const N=x=>+x.toFixed(4),arc=(a,b,x,y)=>`A${N(a)} ${N(b)} 0 0 1 ${N(x)} ${N(y)}`;
   /* the outline, the space and the slit. The first is ink, the others are cut out of it */
   function paths(o){const{W,R,br,bl,l,x,top,end,up,ry,lr,ll,sl,sr,sy}=o;
@@ -46,4 +48,4 @@ const FORMULA=(()=>{
   /* how much of the frame is ink, in percent */
   function ink(o){const q=1-Math.PI/4;if(o.side)return 100*(15*o.W-o.x0*o.R-o.x*(o.end-o.top)+q*(o.lr**2-o.br**2))/(15*o.W);const end=Math.min(15,o.end),hole=Math.max(0,o.x-o.l)*Math.max(0,end-o.top)-(o.x-o.l>.001?q*(o.up**2+o.lr**2+o.ll**2-o.rx*o.ry):0),slit=Math.max(0,o.sr-o.sl)*Math.max(0,15-o.sy);
     return 100*(15*o.W-9*q-q*(o.br**2+o.bl**2)-Math.max(0,hole)-slit)/(15*o.W)}
-  return{letters,SIDE,OPEN,LIM,FOOT,spaceAt,state,rounds,shape,mix,paths,ink}})();
+  return{letters,SIDE,OPEN,LIM,FOOT,wideAt,backAt,spaceAt,state,rounds,shape,mix,paths,ink}})();

@@ -1,15 +1,15 @@
-"""נ and כ in the weights 100 to 900 (Daniel, 26.12, 16:49; spec, chapters 4 to 6).
+"""נ and כ in the weights 100 to 900 (Daniel, 26.12, 18:37; spec, chapters 4 to 6).
 
     python3 tools/open_letters.py        writes nun and kaf into lab/data/letters.json
 
-The roof is 2, the right stem is one cube and the width stays, so all that the weight changes is the opening. Its inner corner is the one of the
+The roof is 2, the right stem is one cube and the width stays, so all that the weight changes is the opening: a cube and a half at every step up to 700, and then one cube. Its inner corner is the one of the
 shared table: 3, the base with the stem, or the opening less one cube, whichever is smallest. 700 is his drawing, and this gives it back as it was.
 """
 import json
 from pathlib import Path
 
 AT = Path(__file__).parent.parent / "lab/data/letters.json"
-OPENING = [12, 10, 8, 7, 5, 4, 3, 2, 1]
+OPENING = [12, 10.5, 9, 7.5, 6, 4.5, 3, 2, 1]
 ROOF_FROM = {"נ": 3, "כ": 0}
 
 
