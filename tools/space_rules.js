@@ -1,9 +1,9 @@
-// Questions on the inner space (Danny, 26.12 17:02 to 17:15), drawn from lab/src/formula.js with another rule in it. Nothing here is in the font.
+// Questions on the inner space (Danny, 26.12 17:02 to 17:15), drawn from lab/src/formula.js as it was then (a6e59eb), with another rule in it. The even foot went into the font at 17:58, see tools/even_spaces.js.
 // 1 corners: in ס with a low foot and a thin left stem the two lower rounds are together wider than the space and cross each other. Two ways to share the place.
 // 2 steps: in a letter wider than 11 the space loses 2 cubes in some steps between two weights, and in a narrower one it loses nothing in some. Whole cubes with the big steps in the middle, or half cubes?
 // 3 height: how much the height of the space loses from weight to weight, and whether another width of the font helps.
 // It prints the numbers, and draws space-corners.png, space-corners-way.png, space-corners-font.png, space-steps.png, space-even.png, space-height.png, space-word.png and space-width.png. Usage, from the root of the repository: node tools/space_rules.js outdir
-const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), out = process.argv[2], src = fs.readFileSync(path.join(__dirname, '../lab/src/formula.js'), 'utf8');
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), out = process.argv[2], src = require('child_process').execSync('git show a6e59eb:lab/src/formula.js', { cwd: __dirname, encoding: 'utf8' });
 const swap = (s, a, b) => { if (s.split(a).length !== 2) throw Error('not found once: ' + a); return s.replace(a, b); }, load = s => new Function(s + ';return FORMULA')(), KS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 // ---- 1 the corners ----
 // ratio: both get smaller by the same ratio. near: Danny's idea of 17:08, the lower right corner is as the lower left one, but only slowly: the thinner the left stem, the nearer they come.

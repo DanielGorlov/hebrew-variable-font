@@ -1,7 +1,7 @@
 // The guide lines of the letters without a closed space (Danny, 25.12 21:10): נ כ, whose opening is as high as the space of ח is wide, and ו ר ד, which are a roof and one leg.
 // Three pictures: the lines of the three kinds; נ beside ס in the weights, with three ways to place the line under its opening; and ו ר ד in the weights. Drawn from numbers alone, nothing here is in the font. It also prints how dark each letter is.
 // Usage, from the root of the repository: node tools/open_letters_lines.js outdir
-const path = require('path'), { chromium } = require('playwright'), letter = require('./formula_letter'), out = process.argv[2], FOOT = [1, 1, 2, 3, 4, 5, 7, 8, 8], KS = [1, 3, 5, 7, 9];
+const path = require('path'), { chromium } = require('playwright'), letter = require('./formula_letter'), out = process.argv[2], FOOT = [1, 2, 3, 4, 5, 6, 7, 8, 8], KS = [1, 3, 5, 7, 9];
 const C = { roof: '#2f9e44', up: '#7048e8', mid: '#1c9bd8', low: '#f08c00', side: '#e03131' }, arc = (q, to, turn = 1) => q ? `A${q} ${q} 0 0 ${turn} ${to}` : '';
 // the height of the opening of נ כ by the weight: as the space of ח is wide; down to the orange line; or as the space from 500 up, and below that opening until the base is as thin as the stem
 const HIGH = { space: k => 10 - k, orange: k => 13 - FOOT[k - 1], both: k => [12, 10, 8, 7, 5, 4, 3, 2, 1][k - 1] };

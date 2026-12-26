@@ -1,11 +1,12 @@
 // How round an inner corner is, from the two parts that meet in it (Danny, 25.12 20:39). The formula was read out of the corners he had approved, not the other way round:
 //   the two thicknesses together (less 2 where the outside is sharp), never more than 3, and never more than the space less one cube.
 // Two things stand above it: which corner is round at all is the character of the letter, and a left stem under 4 less the round makes its corner grow, so that it holds on to the roof.
+// Since 26.12 17:50 a third: where a sharp lower left corner of ס would leave less than a cube, both lower corners are 2. So one corner does not fit here, the right one of ס at 200 with a left stem of 1.
 // It prints how many corners of ח מ ם ס fit, at every half cube of the balance from 100 to 900, and draws the four cases.
 // Usage, from the root of the repository: node tools/corner_formula.js letters.json out.png   (letters.json: ח מ as in the font, ם ס with the option "all" of tools/closed_letters.py)
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), A = JSON.parse(fs.readFileSync(process.argv[2]));
 (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 }); p.on('pageerror', e => { throw e; }); await p.goto('file://' + path.resolve(__dirname, '../lab/index.html')); await p.waitForTimeout(300);
-  const d = await p.evaluate(A => { for (const n in A) { M[n] = sound(copy(A[n])); tie(n); } S.ol = .1; const opt = n => M[n].o.find(o => o.i === 'all') || M[n].o[0], FOOT = [1, 1, 2, 3, 4, 5, 7, 8, 8], at = (n, k, l) => val(n, opt(n), (k - 1) / 8, k > 1 ? (k - l) / (k - 1) : 0);
+  const d = await p.evaluate(A => { for (const n in A) { M[n] = sound(copy(A[n])); tie(n); } S.ol = .1; const opt = n => M[n].o.find(o => o.i === 'all') || M[n].o[0], FOOT = [1, 2, 3, 4, 5, 6, 7, 8, 8], at = (n, k, l) => val(n, opt(n), (k - 1) / 8, k > 1 ? (k - l) / (k - 1) : 0);
     const round = (two, sharp, most) => Math.max(0, Math.min(3, two - (sharp ? 2 : 0), most)), tally = { corners: 0, fit: 0, 'by the thickness': 0 }, off = [];
     for (const n of 'חמםס') for (let k = 1; k <= 9; k++) for (let l = k; l >= 1; l -= .5) for (const [kind, i] of M[n].kd) { const s = 10 - k, r = k + 1 - l, up = kind === 'up'; if (!['up', 'lo', 'heel'].includes(kind) || n === 'מ' && k === 9) continue;
       const most = s - 1, two = up ? l + 2 : r + FOOT[k - 1]; let x = round(two, kind === 'heel', most); const own = x < Math.min(3, most); if (up && 4 - l > x && (k < 9 || l <= 3)) x = 4 - l;
