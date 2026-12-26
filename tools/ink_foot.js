@@ -1,5 +1,5 @@
 // How dark ח מ ם ס are beside each other, in all the weights of the font (Danny, 26.12 11:32: the ratio of ink to space). Under each letter: how much of its frame is ink, in percent.
-// Everything comes out of lab/src/formula.js, which gives the same letters as the font (tests/lab_formula.js). The foot grows slowly since 26.12 16:45: before that מ ם ס were up to 15 points darker than ח at 400 to 600.
+// Everything comes out of lab/src/formula.js, which gives the same letters as the font (tests/lab_formula.js). The foot is even, one cube more at every weight (26.12, 17:50), so מ ם ס are up to 15 points darker than ח at 400 to 600.
 // Usage, from the root of the repository: node tools/ink_foot.js outdir
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), out = process.argv[2];
 const F = new Function(fs.readFileSync(path.join(__dirname, '../lab/src/formula.js'), 'utf8') + ';return FORMULA')(), WORD = ['מ', 'ח', 'ס', 'ם'], KS = [1, 2, 3, 4, 5, 6, 7, 8, 9];

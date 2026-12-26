@@ -1,4 +1,6 @@
-"""The foot grows slowly in the light weights: 1 1 2 3 4 5 7 8 8 8 cubes at 100 to 1000 (Daniel, 26.12, 16:45; spec, chapters 5 and 7).
+"""NOT IN THE FONT ANY MORE: since 26.12 17:50 the foot is even again, one cube at every weight, see tools/even_foot.py.
+
+The foot grows slowly in the light weights: 1 1 2 3 4 5 7 8 8 8 cubes at 100 to 1000 (Daniel, 26.12, 16:45; spec, chapters 5 and 7).
 
     python3 tools/slow_foot.py        writes the masters of 200 to 600 of mem, final mem and samekh into lab/data/letters.json
 

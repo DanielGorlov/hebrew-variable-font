@@ -4,7 +4,7 @@
    4 the shifts of the sub-axes  5 what may not be passed  6 the rounds, last of all.
    This file stands by itself, so that the tools can use it too (tools/formula_letter.js) */
 const FORMULA=(()=>{
-  const FOOT=[1,1,2,3,4,5,7,8,8,8],LIM={k:[1,10],W:[8,14],R:[1,9]},letters=['ח','מ','ם','ס'],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
+  const FOOT=[1,2,3,4,5,6,7,8,8,8],LIM={k:[1,10],W:[8,14],R:[1,9]},letters=['ח','מ','ם','ס'],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
   /* at 100 all the cubes a letter gains go to the space, at 900 all of them go to the stems, and between them evenly */
   const spaceAt=(W,k)=>Math.max(1,Math.round(W-2-(W-3)*(Math.min(k,9)-1)/8+1e-6));
   /* a: W the width, k the weight in hundreds, p the place of the balance line from 0 to 1, d how far the foot is moved from where the weight puts it, R the roof.
@@ -16,14 +16,16 @@ const FORMULA=(()=>{
   /* the rounds: the smallest of the two thicknesses together (less 2 where the outside is sharp), 3, and the space less 1, across or down.
      Below the shoulder one whole cube always stays, so a thin left stem makes the upper round grow. In a narrow slit the right side bends along with it */
   function rounds(n,q){const{s,l,r,f,R}=q,F=15-f,h=n==='ח'?13:F-R,m=Math.min(s,h)-1,c=x=>to(0,3,Math.min(x,m)),thin=4-l>0&&(s>1||l<=3)?Math.min(3,4-l):0,up=Math.max(c(l+R),thin);
-    const lr=n==='ס'?c(r+f):n==='מ'?c(r+f-2):0,ll=n==='ס'&&l<2&&f<2?2*Math.min(2-l,2-f):0,g=Math.min(.5,(3-up)/2);let ry=s===1?(up>=1?up:0):s===2?1.5*(up-2):0;if(ry<1)ry=0;return{up,lr,ll,ry,rx:ry?l+up+g-(l+s):0}}
+    const m2=Math.min(2,s/2,h-up),pinch=n==='ס'&&l<3&&f<3&&m2>=1&&3-Math.hypot(3-l,3-f)<1-1e-6,lr=n==='ס'?pinch?Math.min(c(r+f),m2):c(r+f):n==='מ'?c(r+f-2):0,ll=pinch?m2:0,g=Math.min(.5,(3-up)/2);let ry=s===1?(up>=1?up:0):s===2?1.5*(up-2):0;if(ry<1)ry=0;return{up,lr,ll,ry,rx:ry?l+up+g-(l+s):0}}
   /* one state as plain numbers, the same ones in every state, so that whatever lies between two states is simply between their numbers */
   function whole(n,a,free){const q=state(n,a,free),{l,s,R,W}=q,F=15-q.f,x=l+s,c=rounds(n,q),mid=l+.5,o={W,R,f:q.f,foot:n==='ח'?0:1,full:q.full?1:0,br:n==='ס'||n==='מ'&&q.k>9?3:0,bl:n==='ס'?3:0,l,x,top:R,end:n==='ח'?15.2:F,...c,sl:l,sr:l,sy:15.2};
     if(n==='מ'){o.sr=l+Math.max(1,4-q.k);o.sy=F;if(s===1){o.top=F;o.up=o.lr=o.rx=o.ry=0}}
     if(q.full){o.l=o.x=o.sl=o.sr=mid;o.rx=o.up;o.ry=o.up;o.lr=o.ll=0}return o}
   const mix=(a,b,t)=>{if(!t)return a;const o={};for(const i in a)o[i]=a[i]+(b[i]-a[i])*t;return o};
+  /* the balance between two half cubes, and the foot between two whole ones, are the way from one to the other too, so no corner appears at once */
+  function half(n,a,free){const d0=Math.floor(a.d+1e-9),t=a.d-d0,line=d=>{const u=2*(a.W-3),i=Math.floor(a.p*u+1e-9),q=a.p*u-i;return !free||q<1e-6?whole(n,{...a,d}):mix(whole(n,{...a,d,p:i/u}),whole(n,{...a,d,p:(i+1)/u}),q)};return t<1e-6?line(d0):mix(line(d0),line(d0+1),t)}
   /* any state: the weight and the width between two whole ones are the way from one to the other, as in the font itself */
-  function shape(n,a,free){const k=to(...LIM.k,a.k),W=to(...LIM.W,a.W),k0=Math.floor(k+1e-9),W0=Math.floor(W+1e-9),at=W=>mix(whole(n,{...a,W,k:k0},free),k-k0>1e-6?whole(n,{...a,W,k:k0+1},free):null,k-k0>1e-6?k-k0:0);return mix(at(W0),W-W0>1e-6?at(W0+1):null,W-W0>1e-6?W-W0:0)}
+  function shape(n,a,free){const k=to(...LIM.k,a.k),W=to(...LIM.W,a.W),k0=Math.floor(k+1e-9),W0=Math.floor(W+1e-9),one=k=>W=>half(n,{...a,W,k},free),at=W=>mix(one(k0)(W),k-k0>1e-6?one(k0+1)(W):null,k-k0>1e-6?k-k0:0);return mix(at(W0),W-W0>1e-6?at(W0+1):null,W-W0>1e-6?W-W0:0)}
   const N=x=>+x.toFixed(4),arc=(a,b,x,y)=>`A${N(a)} ${N(b)} 0 0 1 ${N(x)} ${N(y)}`;
   /* the outline, the space and the slit. The first is ink, the others are cut out of it */
   function paths(o){const{W,R,br,bl,l,x,top,end,up,ry,lr,ll,sl,sr,sy}=o;let rx=o.rx,head=`${N(l+up)} ${N(top)}`,a=arc(up,up,l+up,top);const over=l+up-x-rx;
