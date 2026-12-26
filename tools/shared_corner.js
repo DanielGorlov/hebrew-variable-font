@@ -2,7 +2,7 @@
 // So in every row the three letters have the same round, at balance 50. today: 2 at 100 and 3 from 200. two: 2 at 200 as well. half: 2½ at 200, the middle between 100 and 300. all: 2 in every weight up to 700.
 // It prints the thinnest place along the corner of ס, and draws shared-corner.png. Usage, from the root of the repository: node tools/shared_corner.js outdir
 const path = require('path'), { chromium } = require('playwright'), out = process.argv[2], N = x => +x.toFixed(3), KS = [1, 2, 3, 5, 7];
-const ROWS = [['today', '1. היום: 3 ב-200', [2, 3, 3, 3, 3, 3, 2]], ['two', '2. 2 ב-200', [2, 2, 3, 3, 3, 3, 2]], ['half', '3. <bdi dir="ltr">2½</bdi> ב-200, באמצע בין 100 ל-300', [2, 2.5, 3, 3, 3, 3, 2]], ['all', '4. 2 בכל המשקלים', [2, 2, 2, 2, 2, 2, 2]]];
+const ROWS = [['today', '1. היום: עיגול 3 ב-200', [2, 3, 3, 3, 3, 3, 2]], ['two', '2. עיגול 2 גם ב-200', [2, 2, 3, 3, 3, 3, 2]], ['half', '3. עיגול <bdi dir="ltr">2½</bdi> ב-200, באמצע בין 100 ל-300', [2, 2.5, 3, 3, 3, 3, 2]], ['all', '4. עיגול 2 בכל המשקלים', [2, 2, 2, 2, 2, 2, 2]]];
 const F = new Function(require('fs').readFileSync(path.join(__dirname, '../lab/src/formula.js'), 'utf8') + ';return FORMULA')();
 const open = (n, k, q) => { const [W, a] = n === 'נ' ? [6, 3] : [9, 0], y = 2 + F.OPEN[k - 1]; return [W, `<path d="M${a} 0H${W}V12A3 3 0 0 1 ${W - 3} 15H0V${y}H${W - 1 - q}A${q} ${q} 0 0 0 ${W - 1} ${N(y - q)}V2H${a}Z" fill="#161616"/>`]; };
 const shut = (k, q) => { const s = F.shape('ס', { k, W: 11, p: .5, d: 0, R: 2 }); s.lr = q; const [body, ...cut] = F.paths(s); return [11, `<path d="${body}" fill="#161616"/>${cut.map(d => d && `<path d="${d}" fill="#fff"/>`).join('')}`]; };
