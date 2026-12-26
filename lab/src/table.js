@@ -1,7 +1,7 @@
 /* ---- the shared measures (spec, chapters 5 and 10): one table for all the letters, one number for each weight ----
    The points of a letter stay the only truth. A change in the table moves what sits on it, in this weight and in every balance. A corner with another number is an exception, and stays */
 const ROWS=[['sh','כתף',.5],['up','פינה פנימית למעלה',.5],['lo','פינה פנימית למטה',.5],['leg','עיגול מעל כף רגל',.5],['big','עיגול גדול',.5],['slit','רוחב חריץ',1],['foot','גובה רגל',1],['roof','עובי גג',1]],HEEL=['heel','פינה פנימית של הרגל',.5],KINDS=[...ROWS.slice(0,3),HEEL,...ROWS.slice(3,5)];
-let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[0,2,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[3,3,3,3,3,3,3,3,3,3],slit:[3,2,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,8,8],roof:[2,2,2,2,2,2,2,2,2,2]};
+let MT={sh:[3,3,3,3,3,3,3,3,3,3],up:[3,3,3,3,3,3,2,1,0,0],lo:[2,3,3,3,3,3,2,1,0,0],leg:[2,2,2,2,2,2,2,2,2,2],big:[3,3,3,3,3,3,3,3,3,3],slit:[3,2,1,1,1,1,1,1,1,1],foot:[1,2,3,4,5,6,7,8,8,8],roof:[2,2,2,2,2,2,2,2,2,2]};
 /* the least round of the upper inner corner of ח (spec, chapters 5 and 10): where a thin stem asks for less, the corner stays sharp */
 const LEAST={up:{'ח':1}},leastOf=(n,i)=>LEAST[kindOf(n,i)]?.[n]||0;
 const putTable=d=>{for(const[r]of ROWS){const a=d?.v?.[r];if(Array.isArray(a)&&a.length===10&&a.every(x=>typeof x==='number'&&x>=0&&x<=15))MT[r]=a.slice()}};

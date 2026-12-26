@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מעבדת הפונט 2</title>
-<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, motion along the axes, one table of all the states under the letter, words set in the letters, guide lines and stem widths that can be turned on and off, one screen that compares letters, weights and balances, with ready views, before and after against saved states, and a picture of the table to copy. Similar to a small glyph editor such as Glyphs or Fontra.">
+<meta name="claude:search" content="Shape lab for a geometric Hebrew variable font built on a cube grid. Letters are outlines edited by hand: move, round, pen, rectangle. Ten weights and a balance axis, one table of measures shared by all the letters, options side by side, locked weights that fill in between, typed measures, motion along the axes, one table of all the states under the letter, words set in the letters, guide lines and stem widths that can be turned on and off, one screen that compares letters, weights and balances, with ready views, before and after against saved states, a picture of the table to copy, and a clean page of the axes, where the weight, the balance, the width, the height of the foot and the roof are sliders and also lines pulled on the letter. Similar to a small glyph editor such as Glyphs or Fontra.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>/*CSS*/</style>
 </head>
@@ -12,7 +12,7 @@
   <nav class="letters" id="letters" aria-label="אותיות"><div class="rail" id="rail"></div><button class="gridB" id="allB" aria-expanded="false">כל האותיות</button><div class="over" id="over" hidden></div><div class="rz t" data-rz="top"></div></nav>
   <header class="top">
     <span class="brand">מעבדת הפונט 2</span>
-    <div class="places"><button data-go="letter" id="goL"></button><button data-go="cmp">השוואה</button><button data-go="text">טקסט</button></div>
+    <div class="places"><button data-go="letter" id="goL"></button><button data-go="axes">צירים</button><button data-go="cmp">השוואה</button><button data-go="text">טקסט</button></div>
     <div class="acts">
       <span class="saved" id="saved"></span>
       <button class="keepB" data-saves title="שומר את כל האותיות כמו שהן עכשיו, כדי להשוות אליהן אחר כך">לשמור מצב</button>
@@ -32,6 +32,7 @@
       <div class="boards" id="boards"></div>
       <div class="textv" id="textv" hidden></div>
       <div class="cmpv cmp" id="cmpv" hidden></div>
+      <div class="axv" id="axv" hidden></div>
       <section class="draw" id="draw" aria-label="כל המצבים של האות"><div class="rz b" data-rz="bot"></div><div class="hd" id="drawH"></div><div class="tb" id="tb"></div></section>
     </main>
     <aside class="panel" id="panel" aria-label="הגדרות"><div class="rz s" data-rz="side"></div>

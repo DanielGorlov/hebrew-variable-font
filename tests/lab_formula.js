@@ -1,0 +1,37 @@
+// The letter from the formulas alone (lab/src/formula.js): ח מ ם ס come out as they are in the font, in every state, and the axes never contradict each other
+const { chromium } = require('playwright'), path = require('path'), U = 'file://' + path.resolve(__dirname, '../lab/index.html');
+let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok ' : 'BAD', m, c ? '' : JSON.stringify(x)); };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage(), er = []; p.on('pageerror', e => er.push(e.message)); process.on('unhandledRejection', e => { console.log(String(e.stack).slice(0, 600), er); process.exit(1); });
+  await p.goto(U); await p.waitForTimeout(300);
+
+  // ---- the same as the font ----
+  const same = await p.evaluate(() => { let n_ = 0; const off = []; for (const n of FORMULA.letters) for (let k = 1; k <= 10; k++) for (let i = 0; i <= 16; i++) { const a = { W: 11, k, p: i / 16, d: 0, R: 2 }, s = FORMULA.state(n, a); if (s.stop.p) continue; n_++; const e = FORMULA.off(n, a); if (e > .1) off.push([n, k, i / 16, e]); } return [n_, off]; });
+  ok(same[0] > 300 && !same[1].length, `${same[0]} states come out of the formulas as they are in the font`, same[1].slice(0, 8));
+
+  // ---- the numbers he approved ----
+  const sp = W => p.evaluate(W => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => FORMULA.state('ח', { W, k, p: .5, d: 0, R: 2 }).s).join(' '), W);
+  ok(await sp(11) === '9 8 7 6 5 4 3 2 1' && await sp(14) === '12 11 9 8 7 5 4 2 1' && await sp(9) === '7 6 6 5 4 3 3 2 1', 'the space in the three widths, by the weight', [await sp(11), await sp(14), await sp(9)]);
+
+  // ---- one owner for every line: an axis moves its own line and leaves the others ----
+  const own = await p.evaluate(() => { const o = [], S0 = { W: 11, k: 6, p: .5, d: 0, R: 2 }, at = a => { const s = FORMULA.state('מ', a); return { l: s.l, r: s.r, s: s.s, f: s.f, R: s.R, W: s.W }; }, diff = a => { const x = at(S0), y = at({ ...S0, ...a }); return Object.keys(x).filter(k => x[k] !== y[k]).join(''); }; return { p: diff({ p: .75 }), d: diff({ d: 2 }), R: diff({ R: 3 }), k: diff({ k: 7 }), W: diff({ W: 13 }) }; });
+  ok(own.p === 'lr' && own.d === 'f' && own.R === 'R', 'balance moves the stems only, a sub-axis moves its own line only', own); ok(/f/.test(own.k) && !/R|W/.test(own.k) && !/f|R/.test(own.W), 'weight moves the space, the stems and the foot. Width does not touch the foot', own);
+  // the order he moves them in does not matter, and coming back is coming back
+  const back = await p.evaluate(() => { const a = { W: 11, k: 5, p: .5, d: 0, R: 2 }, f = x => JSON.stringify(FORMULA.shape('ס', x)), one = f({ ...a, d: 2, k: 7 }), two = f({ ...a, k: 7, d: 2 }); return one === two && f({ ...a, d: 0 }) === f(a) && FORMULA.state('ס', { ...a, d: 2, k: 7 }).f === 9; });
+  ok(back, 'a shift stays when the weight moves, whatever the order');
+
+  // ---- every state in every width is whole: no torn letter, no thin neck ----
+  const torn = await p.evaluate(() => { const Z = 8, o = []; let seen = 0; const c = document.createElement('canvas'); c.width = 15 * Z; c.height = 16 * Z; const g = c.getContext('2d', { willReadFrequently: true });
+    for (const n of FORMULA.letters) for (const W of [8, 9, 11, 14]) for (let k = 1; k <= 10; k += 1) for (const q of [0, .25, .5, .8125, 1]) for (const d of [-9, -3, 0, 3, 9]) for (const R of [1, 2, 3]) { const a = { W, k, p: q, d, R }, s = FORMULA.state(n, a); if (n === 'ח' && d) continue; seen++; if (s.l < 1 || s.r < 1 || s.s < 1 || s.f < 1) { o.push([n, W, k, q, d, R, 'less than a cube']); continue; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.setTransform(Z, 0, 0, Z, 2, 2); FORMULA.paths(FORMULA.shape(n, a)).forEach((q, i) => { g.globalCompositeOperation = i ? 'destination-out' : 'source-over'; g.fill(new Path2D(q)); });
+      const im = g.getImageData(0, 0, c.width, c.height).data, w = c.width, on = i => im[4 * i + 3] > 128, m = new Uint8Array(w * c.height); let parts = 0; for (let i = 0; i < m.length; i++) if (on(i) && !m[i]) { let size = 0; const st = [i]; m[i] = 1; while (st.length) { const j = st.pop(); size++; for (const e of [j - 1, j + 1, j - w, j + w]) if (on(e) && !m[e]) { m[e] = 1; st.push(e); } } if (size > 6) parts++; } if (parts !== 1) o.push([n, W, k, q, d, R, parts + ' pieces']); }
+    return [seen, o]; });
+  ok(torn[0] > 5000 && !torn[1].length, `${torn[0]} states, far ends too: always one piece, never less than a cube`, [torn[1].length, torn[1].slice(0, 8)]);
+
+  // ---- between the whole weights it flows ----
+  const flow = await p.evaluate(() => { const o = []; for (const n of FORMULA.letters) for (const q of [0, .5, .9375]) for (const [ax, from, to] of [['k', 1, 10], ['W', 8, 14]]) { let was = null, big = 0; for (let x = from; x <= to + 1e-9; x += .05) { const e = FORMULA.ink(FORMULA.shape(n, { W: 11, k: 6, p: q, d: 0, R: 2, [ax]: x }, true)); if (was !== null) big = Math.max(big, Math.abs(e - was)); was = e; } if (big > 2) o.push([n, q, ax, big]); } return o; });
+  ok(!flow.length, 'between two weights, and between two widths, nothing jumps', flow);
+  const inks = await p.evaluate(() => FORMULA.letters.map(n => { const v = val(n, opt('font', n), .75, 0), z = 20, c = document.createElement('canvas'); c.width = 11 * z; c.height = 15 * z; const g = c.getContext('2d'); g.scale(z, z); g.fillStyle = '#000'; paths(T[n], v).forEach((d, i) => { if (d) { g.globalCompositeOperation = T[n].white[i] ? 'destination-out' : 'source-over'; g.fill(new Path2D(d), 'evenodd'); } }); const im = g.getImageData(0, 0, c.width, c.height).data; let on = 0; for (let i = 3; i < im.length; i += 4) on += im[i] / 255; return [n, 100 * on / (c.width * c.height), FORMULA.ink(FORMULA.shape(n, { W: 11, k: 7, p: 0, d: 0, R: 2 }))]; }));
+  ok(inks.every(([, a, c]) => Math.abs(a - c) < .5), 'the share of ink is what is really black', inks);
+  ok(!er.length, 'no errors', er); await b.close(); console.log(bad ? `${bad} BAD` : 'all good'); process.exit(bad ? 1 : 0);
+})();

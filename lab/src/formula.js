@@ -1,0 +1,37 @@
+/* ---- the letter from the formulas alone (spec, chapter 7): no drawing, only the axes ----
+   The chain goes one way and never back, so no two axes can contradict each other:
+   1 the width gives the frame  2 the weight gives the space, the sum of the stems and the place of the foot  3 the balance says where the space stands
+   4 the shifts of the sub-axes  5 what may not be passed  6 the rounds, last of all.
+   This file stands by itself, so that the tools can use it too (tools/formula_letter.js) */
+const FORMULA=(()=>{
+  const FOOT=[1,2,3,4,5,6,7,8,8,8],LIM={k:[1,10],W:[8,14],R:[1,3]},letters=['ח','מ','ם','ס'],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
+  /* at 100 all the cubes a letter gains go to the space, at 900 all of them go to the stems, and between them evenly */
+  const spaceAt=(W,k)=>Math.max(1,Math.round(W-2-(W-3)*(Math.min(k,9)-1)/8+1e-6));
+  /* a: W the width, k the weight in hundreds, p the place of the balance line from 0 to 1, d how far the foot is moved from where the weight puts it, R the roof.
+     free: the balance is between half cubes, while it plays. stop says which axis came to its end here, and none says which one does nothing */
+  function state(n,a,free){const W=a.W,k=a.k,s=spaceAt(W,k),sum=W-s,stop={},none={},full=k>9&&n!=='ח',R=to(...LIM.R,a.R);
+    const c=W-1.5-a.p*(W-3),want=free?c-s/2:snap(c-s/2),l=to(1,sum-1,want);if(sum<=2)none.p=1;else if(Math.abs(l-want)>.01)stop.p=l<want?'r':'l';
+    const f0=FOOT[k-1],lo=n==='ס'&&s<3?2:1,hi=15-R-Math.max(2,Math.ceil(4-l)),f=to(lo,hi,f0+a.d);if(n==='ח')none.d=1;else if(Math.abs(f-f0-a.d)>.01)stop.d=f<f0+a.d?'up':'down';
+    if(full)none.p=none.d=1;return{n,W,k,s,l,r:sum-l,sum,f,f0,lo,hi,R,c:l+s/2,full,stop,none}}
+  /* the rounds: the smallest of the two thicknesses together (less 2 where the outside is sharp), 3, and the space less 1, across or down.
+     Below the shoulder one whole cube always stays, so a thin left stem makes the upper round grow. In a narrow slit the right side bends along with it */
+  function rounds(n,q){const{s,l,r,f,R}=q,F=15-f,h=n==='ח'?13:F-R,m=Math.min(s,h)-1,c=x=>to(0,3,Math.min(x,m)),thin=4-l>0&&(s>1||l<=3)?Math.min(3,4-l):0,up=Math.max(c(l+R),thin);
+    const lr=n==='ס'?c(r+f):n==='מ'?c(r+f-2):0,ll=n==='ס'&&l<2&&f<2?2*Math.min(2-l,2-f):0,g=Math.min(.5,(3-up)/2);let ry=s===1?(up>=1?up:0):s===2?1.5*(up-2):0;if(ry<1)ry=0;return{up,lr,ll,ry,rx:ry?l+up+g-(l+s):0}}
+  /* one state as plain numbers, the same ones in every state, so that whatever lies between two states is simply between their numbers */
+  function whole(n,a,free){const q=state(n,a,free),{l,s,R,W}=q,F=15-q.f,x=l+s,c=rounds(n,q),mid=l+.5,o={W,R,f:q.f,foot:n==='ח'?0:1,full:q.full?1:0,br:n==='ס'||n==='מ'&&q.k>9?3:0,bl:n==='ס'?3:0,l,x,top:R,end:n==='ח'?15.2:F,...c,sl:l,sr:l,sy:15.2};
+    if(n==='מ'){o.sr=l+Math.max(1,4-q.k);o.sy=F;if(s===1){o.top=F;o.up=o.lr=o.rx=o.ry=0}}
+    if(q.full){o.l=o.x=o.sl=o.sr=mid;o.rx=o.up;o.ry=o.up;o.lr=o.ll=0}return o}
+  const mix=(a,b,t)=>{if(!t)return a;const o={};for(const i in a)o[i]=a[i]+(b[i]-a[i])*t;return o};
+  /* any state: the weight and the width between two whole ones are the way from one to the other, as in the font itself */
+  function shape(n,a,free){const k=to(...LIM.k,a.k),W=to(...LIM.W,a.W),k0=Math.floor(k+1e-9),W0=Math.floor(W+1e-9),at=W=>mix(whole(n,{...a,W,k:k0},free),k-k0>1e-6?whole(n,{...a,W,k:k0+1},free):null,k-k0>1e-6?k-k0:0);return mix(at(W0),W-W0>1e-6?at(W0+1):null,W-W0>1e-6?W-W0:0)}
+  const N=x=>+x.toFixed(4),arc=(a,b,x,y)=>`A${N(a)} ${N(b)} 0 0 1 ${N(x)} ${N(y)}`;
+  /* the outline, the space and the slit. The first is ink, the others are cut out of it */
+  function paths(o){const{W,R,br,bl,l,x,top,end,up,ry,lr,ll,sl,sr,sy}=o;let rx=o.rx,head=`${N(l+up)} ${N(top)}`,a=arc(up,up,l+up,top);const over=l+up-x-rx;
+    if(over>.001){if(rx>.05)rx+=over;else{const y=top+up-Math.sqrt(Math.max(0,up*up-(l+up-x)**2));a=arc(up,up,x,y);rx=0}}
+    const body=`M0 0H${N(W)}V${N(15-br)}${br?arc(br,br,W-br,15):''}H${N(bl)}${bl?arc(bl,bl,0,15-bl):''}V${N(R+3)}A3 3 0 0 1 3 ${N(R)}H0Z`;
+    const hole=x-l<.001||end-top<.001?'':`M${N(l)} ${N(top+up)}${up>.001?a:''}${over>.001&&!rx?'':`H${N(x+rx)}`}${rx>.001?`A${N(rx)} ${N(ry)} 0 0 0 ${N(x)} ${N(top+ry)}`:''}V${N(end-lr)}${lr>.001?arc(lr,lr,x-lr,end):''}H${N(l+ll)}${ll>.001?arc(ll,ll,l,end-ll):''}Z`;
+    return[body,hole,sr-sl<.001?'':`M${N(sl)} ${N(sy-Math.min(.1,Math.max(0,end-top)))}H${N(sr)}V15.2H${N(sl)}Z`]}
+  /* how much of the frame is ink, in percent */
+  function ink(o){const q=1-Math.PI/4,end=Math.min(15,o.end),hole=Math.max(0,o.x-o.l)*Math.max(0,end-o.top)-(o.x-o.l>.001?q*(o.up**2+o.lr**2+o.ll**2-o.rx*o.ry):0),slit=Math.max(0,o.sr-o.sl)*Math.max(0,15-o.sy);
+    return 100*(15*o.W-9*q-q*(o.br**2+o.bl**2)-Math.max(0,hole)-slit)/(15*o.W)}
+  return{letters,LIM,FOOT,spaceAt,state,rounds,shape,mix,paths,ink}})();

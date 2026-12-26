@@ -6,11 +6,13 @@ const WAS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../lab/versions/
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 1000 } }), er = []; p.setDefaultTimeout(4000); p.on('pageerror', e => er.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
   process.on('unhandledRejection', e => { console.log(String(e.stack).slice(0, 600), er); process.exit(1); });
   await p.goto('file://' + path.resolve(__dirname, '../lab/index.html')); await p.waitForTimeout(300);
-  await p.evaluate(([WAS, NOW]) => { window.PX = 16; window.KINDS_OF = WAS; const T0 = JSON.stringify({ ...MT, big: Array(10).fill(4) }), W = 15 * PX, H = 17 * PX;
-    // the big round of these letters was 4, and מ had none before 25.12, 12:17
+  await p.evaluate(([WAS, NOW]) => { window.PX = 16; window.KINDS_OF = WAS; const T0 = JSON.stringify({ ...MT, big: Array(10).fill(4), lo: [0, 2, 3, 3, 3, 3, 2, 1, 0, 0] }), W = 15 * PX, H = 17 * PX;
+    // the big round of these letters was 4, their lower corner at 100 and 200 was sharper, and מ had none before 25.12, 12:17
     // the corner of the foot of מ has had a rule of its own since 25.12 (tests/lab_heel.js). Here it is a lower corner like the others, before and after the split
     // the letters before the split had no kinds written in them: they come from the letters the lab opened with, by hand here
     const OLD = { ח: [[['up', 10], ['sh', 14]], [11, 8]], מ: [[['lo', 7], ['up', 11], ['sh', 15], ['slit', 5, 12]], [12, 5]], א: [[['up', 4], ['sh', 6], ['big', 9], ['up', 14], ['leg', 16]]], ס: [[['big', 0], ['big', 2], ['sh', 4], ['lo', 11], ['up', 14]], [9]], ם: [[['sh', 0], ['up', 11]], [7]], ו: [[['leg', 0]]], ת: [[['leg', 0], ['leg', 8], ['slit', 7, 10]]], ד: [[['leg', 0]]], ר: [[['leg', 0]]], כ: [[['big', 0], ['lo', 4]]], ג: [[['sh', 7], ['up', 13]]], נ: [[['lo', 0], ['big', 6]]] };
+    // ם and ס have one more point since 26.12, so the page no longer knows the kinds of this older outline
+    Object.assign(NOW.ם, { kd: [['sh', 13], ['up', 5]], e10: [6, 8, 0] }); Object.assign(NOW.ס, { kd: [['big', 12], ['big', 14], ['sh', 16], ['lo', 8], ['up', 5]], e10: [6, 9, 0] });
     window.use = w => { const D = w ? NOW : WAS; for (const n in D) { const l = copy(D[n]); if (!w) { l.kd = OLD[n][0]; if (OLD[n][1]) l.e10 = OLD[n][1]; } M[n] = sound(l); for (const q of M[n].kd) if (q[0] === 'heel') q[0] = 'lo'; if (n === 'מ') M[n].kd = M[n].kd.filter(q => q[0] !== 'big'); tie(n); } MT = JSON.parse(T0); past.length = next.length = 0; run = null; lastKey = ''; Object.assign(S, { o: 'font', view: 'one', place: 'letter', ol: .1, allW: false, oneB: false, sel: null, shp: -1, on: false }); };
     const c = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }), seen = new Map;
     // the ink of a state as a picture

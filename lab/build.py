@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 # state reads the saved letters at once, and checks them with what edit defines
-SCRIPTS = ["engine", "structure", "edit", "table", "state", "draw", "lines", "panels", "motion", "hand", "compare", "drawer", "input"]
+SCRIPTS = ["formula", "engine", "structure", "edit", "table", "state", "draw", "lines", "panels", "motion", "hand", "compare", "drawer", "axes", "input"]
 
 
 def build() -> str:

@@ -1,11 +1,11 @@
 /* ---- the lines and numbers that can be turned on over a letter, and the screen that compares ---- */
 /* the two stems and the space between them, where they stand and how wide they are. ח and מ know their own stems. In another letter they are measured on the ink,
-   where the white between two pieces of ink is widest. A letter that is open to the side, such as כ, has none */
+   where the white between two pieces of ink is widest, and among equals at the lowest place, because the head of a slit bends. A letter that is open to the side, such as כ, has none */
 const SM=new Map();
 function stemsOf(n,v){const m=numsOf(n,v);if(m)return m[1]>.01?[0,...m]:null;const st=T[n],id=n+st.w+paths(st,v).join('|')+st.white.join('');if(SM.has(id))return SM.get(id);
   const on=inkTest(n,v),D=.1,N=Math.round(st.w/D);let best=null;
   for(let y=2.5;y<15;y++){const runs=[];for(let i=0;i<N;i++){const k=on((i+.5)*D,y)?1:0,l=runs.at(-1);if(l?.k===k)l.n++;else runs.push({k,n:1,i})}
-    for(let j=1;j<runs.length-1;j++){const[a,w,c]=runs.slice(j-1,j+2);if(!w.k&&a.k&&c.k&&w.n>(best?best[2]/D:0)+.5)best=[a.i*D,a.n*D,w.n*D,c.n*D].map(r1)}}
+    for(let j=1;j<runs.length-1;j++){const[a,w,c]=runs.slice(j-1,j+2);if(!w.k&&a.k&&c.k&&w.n>(best?best[2]/D:0)-.5)best=[a.i*D,a.n*D,w.n*D,c.n*D].map(r1)}}
   if(SM.size>1500)SM.clear();SM.set(id,best);return best}
 /* the number of the balance is the place of the balance line: 50 in the middle, 0 and 100 at the two ends. It stays when only the weight moves.
    Inside, every weight counts from end to end by itself; atOf goes from there to the place of the line, bFor comes back from it */

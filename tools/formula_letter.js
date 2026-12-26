@@ -1,3 +1,4 @@
+// Older than lab/src/formula.js, which has all the formulas and is what the lab uses. Kept for the pictures of 25.12, where the stems are given freely.
 // ח מ ם ס from the formulas alone, with no drawing: the outline, the space and the slit as three paths. It stands by itself, so it can be handed to a page as text.
 // n the letter, W the width, l and r the stems, f the foot, k the weight in hundreds. bent: the head of the slit bends here, and one formula is still missing for it
 module.exports = function formulaLetter(n, { W = 11, l, r, f, k }) {
