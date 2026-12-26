@@ -1,6 +1,6 @@
 // Who gets the cubes when a letter widens or narrows (Danny, 25.12 21:05): only the space, only the stem, or by the weight. Drawn from the formulas alone (formula_letter.js); nothing here is in the font.
 // Usage, from the root of the repository: node tools/width_options.js outdir
-const path = require('path'), { chromium } = require('playwright'), letter = require('./formula_letter'), out = process.argv[2], FOOT = [1, 2, 3, 4, 5, 6, 7, 8, 8];
+const path = require('path'), { chromium } = require('playwright'), letter = require('./formula_letter'), out = process.argv[2], FOOT = [1, 1, 2, 3, 4, 5, 7, 8, 8];
 const WAYS = { space: (W, k) => W - 1 - k, stem: (W, k) => 10 - k, weight: (W, k) => Math.round(W - 2 - (W - 3) * (k - 1) / 8) };
 const put = (n, way, W, k, u, say = true) => { const s = WAYS[way](W, k), l = W - 1 - s, black = Math.round((W - s) / W * 100); if (l < 1 || s < 1) return `<figure class="no" style="width:${W * u}px;height:${15 * u}px">אין מקום לגזע</figure>`;
   const { d } = letter(n, { W, l, r: 1, f: FOOT[k - 1], k }); return `<figure style="width:${W * u}px"><svg viewBox="0 0 ${W} 15" style="width:${W * u}px;height:${15 * u}px"><path d="${d[0]}" fill="#161616"/>${d.slice(1).map(q => q ? `<path d="${q}" fill="#fff"/>` : '').join('')}</svg>${say ? `<figcaption>${black}%</figcaption>` : ''}</figure>`; };

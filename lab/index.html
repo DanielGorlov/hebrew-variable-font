@@ -344,7 +344,10 @@ function neat(T,v){const o=v.map(half);for(const k in T.arc){const i=+k,a=T.arc[
 let slit10=()=>1;
 function closed(T,v){const[i,j,w]=T.end,o=v.slice();
   if(j===undefined){const g=T.rings.find(r=>i>=r.o&&i<r.o+r.n),x=Array.from({length:g.n},(_,k)=>X(v,g.o+k)),c=num((Math.min(...x)+Math.max(...x))/2);for(let k=0;k<g.n;k++)o[2*(g.o+k)]=c;return o}
-  if(w===0){const c=num((X(v,i)+X(v,j))/2);for(const e of[i,j])for(const p of riders(T,v,e)[1])o[2*p]=c;return o}
+  // the two sides meet in the middle. When their round corners are alike, the ends of the corners meet too, height by height: the white closes along its own bend, and not on a straight
+  // line that sticks out under the roof
+  if(w===0){const c=(X(v,i)+X(v,j))/2,side=e=>[...riders(T,v,e)[1]].map(p=>[p,Y(v,p),X(v,p)-X(v,e)]),a=side(i),b=side(j),like=s=>[...new Set(s.map(q=>q[1].toFixed(3)+(Math.abs(q[2])>1e-6?'r':'')))].sort().join(),bent=like(a)===like(b),on=[...a,...b];
+    for(const[p,y]of on){const near=bent?on.filter(q=>Math.abs(q[1]-y)<1e-6):[];o[2*p]=num(c+near.reduce((s,q)=>s+q[2],0)/(near.length||1))}return o}
   const d=Math.max(0,(X(v,j)-X(v,i)-slit10())/2);for(const[e,q]of[[i,d],[j,-d]])for(const p of riders(T,v,e)[1])if(Math.abs(X(v,p)-X(v,e))<1e-6)o[2*p]=num(X(v,p)+q);return o}
 /* the balances of one weight: its own when it is locked, otherwise worked out from the locked weights beside it */
 function stops(T,L,k){if(L[k])return L[k];if(k===10&&T.end)return stops(T,L,9).map(s=>({b:s.b,v:closed(T,s.v)}));const ks=Object.keys(L).map(Number).sort((a,b)=>a-b),lo=ks.filter(x=>x<k).pop(),hi=ks.find(x=>x>k);if(lo===undefined)return L[hi];if(hi===undefined)return L[lo];

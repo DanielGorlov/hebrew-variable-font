@@ -2,6 +2,7 @@
 
 Usage, from the root of the repository: python3 tools/closed_letters.py letters.json out.json
 It reads the two letters as they are, with only their 700, and writes them with one more option, "all", that has all the weights.
+Since 26.12 16:45 the foot grows slowly: 200 to 600 come from tools/slow_foot.py, and this file keeps the older foot.
 Nothing is written to the lab. The only new decisions are the two inner corners at the bottom of ס: LOW (right) and LEFT.
 
 Their form gets one more point, where the right stem meets the roof, because near the flipped end that corner is round, as in ח and מ.
