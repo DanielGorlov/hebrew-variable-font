@@ -1,4 +1,4 @@
-/* ---- helpers for the hand (spec, chapter 10): the wheel, dragging on a number, a double press on a slider, and a key that shows what was before ---- */
+/* ---- helpers for the hand (spec, chapter 9): the wheel, dragging on a number, a double press on a slider, and a key that shows what was before ---- */
 /* one step on the axes: a whole jump, or with Alt a quarter of it */
 const stepT=(d,fine)=>fine?typeT(Math.round(100+800*S.t)+25*d):setT(((d>0?Math.floor(S.t*8+1e-6):Math.ceil(S.t*8-1e-6))+d)/8),
 stepB=(d,fine)=>{if(!S.t)return;if(fine)typeB(Math.round(1000*balance())/10+2.5*d);else setB(S.b+d*.5/(8*Math.min(1,S.t)))};

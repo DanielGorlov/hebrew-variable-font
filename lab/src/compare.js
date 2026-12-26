@@ -1,4 +1,4 @@
-/* ---- comparing (spec, chapter 10): one table, large and clean, and beside it the state that is marked, large. Only to look at: a press marks, a double press opens the letter where it is edited ---- */
+/* ---- comparing (spec, chapter 9): one table, large and clean, and beside it the state that is marked, large. Only to look at: a press marks, a double press opens the letter where it is edited ---- */
 const CMPB=[100,75,50,25,0],
 /* the views that are ready. 'vs' is live: all the weights at the marked balance, and all the balances at the marked weight. 'ba' has two rows for each one, before and now */
 VIEW=[['all','כל המצבים'],['vs','אות מול אות'],['ba','לפני ואחרי'],['ends','הקצוות']],PRESET={all:[WTS,CMPB],vs:[WTS,CMPB],ba:[WTS,[75,25]],ends:[[10,9,7,1],[100,50,0]]},

@@ -1,0 +1,31 @@
+"""נ and כ in the weights 100 to 900 (Daniel, 26.12, 16:49; spec, chapters 4 to 6).
+
+    python3 tools/open_letters.py        writes nun and kaf into lab/data/letters.json
+
+The roof is 2, the right stem is one cube and the width stays, so all that the weight changes is the opening. Its inner corner is the one of the
+shared table: 3, the base with the stem, or the opening less one cube, whichever is smallest. 700 is his drawing, and this gives it back as it was.
+"""
+import json
+from pathlib import Path
+
+AT = Path(__file__).parent.parent / "lab/data/letters.json"
+OPENING = [12, 10, 8, 7, 5, 4, 3, 2, 1]
+ROOF_FROM = {"נ": 3, "כ": 0}
+
+
+def side(width: int, left: int, opening: int) -> list:
+    y, stem, corner = 2 + opening, width - 1, min(3, opening - 1, 14 - opening)
+    roof = [(left, 0), (width, 0), (width, 2), (left, 2)]
+    leg = [(stem, 2), (width, 2), (width, 12), (width - 3, 15), (0, 15), (0, y), (stem - corner, y), (stem, y - corner)]
+    return [c for p in roof + leg for c in p] + [0] * 12
+
+
+if __name__ == "__main__":
+    letters = json.loads(AT.read_text())
+    for name, left in ROOF_FROM.items():
+        letter = letters[name]
+        font, drawn = letter["o"][0], letter["o"][0]["L"]["7"]
+        made = {str(k): [{"b": 0, "v": side(letter["w"], left, h)}] for k, h in enumerate(OPENING, 1)}
+        assert made["7"] == drawn, f"{name}: 700 is not his drawing"
+        font["L"] = made
+    AT.write_text(json.dumps(letters, ensure_ascii=False, separators=(",", ":")))

@@ -19,7 +19,7 @@ const spread=(l,fs)=>{const w=q=>{const t=String(+q.toFixed(1));return fs*(.56*t
 /* the lines themselves, on one letter. f is the frame of the picture, one says that the letter stands alone and large */
 function lines(n,t,v,f,one,grid){const w=T[n].w,{mx,my,mb,fs=1.25}=f,y1=15+mb,z=S.bal||S.nums?stemsOf(n,v):null;let o='';
   if(S.grid&&grid){let l='';for(let i=Math.ceil(-mx);i<=w+mx;i++)l+=`M${i} ${-my}V${15+my}`;for(let j=Math.ceil(-my);j<=15+my;j++)l+=`M${-mx} ${j}H${w+mx}`;o+=`<path d="${l}" stroke="#8d8d89" stroke-opacity=".34" stroke-width="${one?.035:.05}" fill="none"/>`;if(one)o+=`<path d="M0 ${-my}V${15+my}M${w} ${-my}V${15+my}M${-mx} 0H${w+mx}M${-mx} 15H${w+mx}" stroke="#8d8d89" stroke-opacity=".8" stroke-width=".05" fill="none"/>`}
-  if(S.guides)o+=[[4,'--up'],[5,'--mid'],[lineAt(Math.round(1+8*t)),'--low']].map(([y,q])=>`<path d="M${-mx} ${y}H${w+mx}" stroke="var(${q})" stroke-width="${one?.07:.12}"/>`).join('');
+  const k=Math.round(1+8*t);if(S.guides)o+=[[4,'--up'],[openLine(k),'--mid'],[lineAt(k),'--low']].map(([y,q])=>`<path d="M${-mx} ${y}H${w+mx}" stroke="var(${q})" stroke-width="${one?.07:.12}"/>`).join('');
   if(z){const[x,l,s,r]=z,c=x+l+s/2;if(S.bal)o+=`<path class="bal" d="M${r1(c)} ${-Math.min(my,.9)}V15.6" stroke="var(--bal)" stroke-width="${one?.09:.16}" stroke-dasharray=".5 .34" fill="none"/>`;
     if(S.nums)o+=`<g class="nm3" font-size="${r1(fs*10)/10}" text-anchor="middle">${spread([[x+l/2,l],[c,s],[x+l+s+r/2,r]],fs).map(([a,q],i)=>`<text x="${r1(a)}" y="${(15.8+fs*.92).toFixed(2)}" fill="var(${i===1?'--bal':'--ink'})">${+q.toFixed(1)}</text>`).join('')}</g>`}
   return o}

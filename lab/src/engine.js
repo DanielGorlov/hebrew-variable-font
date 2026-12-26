@@ -1,4 +1,4 @@
-/* ---- the engine: one method for every letter (spec, chapter 7) ----
+/* ---- the engine: one method for every letter (spec, chapter 4) ----
    A letter is a few shapes made of points, and a few locked weights. Everything else fills in from its locked neighbours.
    v is one state of the letter: x0,y0,x1,y1,… and then one rounding for each point (r0,r1,…).
    A rounding above 0 rounds the corner, below 0 it scoops the corner out. T is what all the states of a letter share: how the points are joined. */
@@ -64,7 +64,7 @@ const lerp=(p,q,k)=>k<=0?p:k>=1?q:p.map((x,j)=>num(x+k*(q[j]-x)));
 const along=(st,b)=>{if(st.length===1||b<=st[0].b)return st[0].v;let i=0;while(i<st.length-2&&b>st[i+1].b)i++;const p=st[i],q=st[i+1];return b>=q.b?q.v:lerp(p.v,q.v,(b-p.b)/(q.b-p.b))};
 /* half cubes, and a round corner stays round */
 function neat(T,v){const o=v.map(half);for(const k in T.arc){const i=+k,a=T.arc[i],[p,q]=reach(T,v,i);if(Math.abs(p-q)>.02)continue;const c=cornerOf(T,v,i).map(half),r=half(p),A=T.p[i];o[2*A]=c[0]-r*a.i[0];o[2*A+1]=c[1]-r*a.i[1];o[2*i]=c[0]+r*a.u[0];o[2*i+1]=c[1]+r*a.u[1]}return o}
-/* 1000, as long as nobody touched it: the 900 with its white closed (spec, chapter 7). T.end says where that white is: the lines on its two sides, and then a
+/* 1000, as long as nobody touched it: the 900 with its white closed (spec, chapter 4). T.end says where that white is: the lines on its two sides, and then a
    slit is left in the middle of it, as wide as slit10 says, or nothing when the third number is 0; or one point of a ring, and then the whole ring closes */
 let slit10=()=>1;
 function closed(T,v){const[i,j,w]=T.end,o=v.slice();

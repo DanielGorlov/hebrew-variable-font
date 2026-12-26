@@ -1,4 +1,4 @@
-"""The foot grows by one cube at every weight, 1 to 8 at 100 to 800 (Daniel, 26.12, 17:50; spec, chapters 5 and 7).
+"""The foot grows by one cube at every weight, 1 to 8 at 100 to 800 (Daniel, 26.12, 17:50; spec, chapters 4 and 5).
 
     python3 tools/even_foot.py        writes mem, final mem and samekh into lab/data/letters.json
 

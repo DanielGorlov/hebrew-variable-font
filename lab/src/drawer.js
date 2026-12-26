@@ -1,4 +1,4 @@
-/* ---- the panel below the letter (spec, chapter 10): the table of the comparison, for the letter that is edited. The first row is always the state he is in, at all the weights, and it follows the editing.
+/* ---- the panel below the letter (spec, chapter 9): the table of the comparison, for the letter that is edited. The first row is always the state he is in, at all the weights, and it follows the editing.
    Dragging the panel up shows the other balances. Only to look at: a press takes the letter to that state ---- */
 const TABS=[['all','כל המצבים'],['vs','אות מול אות'],['ba','לפני ואחרי'],['word','במילה']];
 if(!TABS.some(q=>q[0]===S.tab))S.tab=S.tab==='c'?'vs':'all';
