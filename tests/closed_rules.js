@@ -1,9 +1,13 @@
 // The closed rules (spec, chapters 4, 5, 7) hold in every weight and every balance: nothing under one cube, no round under one cube, and the numbers he closed on 27.12. Run: node tests/closed_rules.js
-const { letter, ALL } = require('../tools/closed_rules'), bad = [], ok = (c, t) => c || bad.push(t), near = (a, b) => Math.abs(a - b) < .01, deep200 = process.argv[2] || 'now', vav = process.argv[3];
-for (let k = 1; k <= 9; k++) for (let i = 0; i <= 16; i++) for (const n of ALL) { const q = i / 16, z = letter(n, k, q, 11, { deep200, vav }), at = `${n} ${k}00 ${q * 100}`;
+const { letter, ALL } = require('../tools/closed_rules'), bad = [], ok = (c, t) => c || bad.push(t), near = (a, b) => Math.abs(a - b) < .01;
+for (let k = 1; k <= 9; k++) for (let i = 0; i <= 16; i++) for (const n of ALL) { const q = i / 16, z = letter(n, k, q), at = `${n} ${k}00 ${q * 100}`;
   z.stems.forEach(t => ok(t > 1 - 1e-6, `${at}: a stem of ${t.toFixed(2)}`)); z.turns.forEach(r => ok(r < .001 || r > 1 - 1e-6, `${at}: a round of ${r.toFixed(2)}`));
   if (z.neck) ok(z.neck > 1 - 1e-6, `${at}: a neck of ${z.neck.toFixed(2)}`); if (z.deep) ok(z.deep > 1 - 1e-6, `${at}: an upper slit ${z.deep.toFixed(2)} deep`); if (z.base) ok(z.base > 1 - 1e-6, `${at}: a base of ${z.base}`); }
 // what he closed, in numbers
+// 27.12 14:55: from 200 a stem with an upper slit is 2 wide at least, so the slit is always there and a cube deep at least
+const LEGS = { ו: [1, 2, 2, 17 / 8, 5 / 2, 23 / 8, 13 / 4, 29 / 8, 4], ר: [1, 2, 8 / 3, 7 / 2, 13 / 3, 31 / 6, 6, 41 / 6, 23 / 3], ד: [1, 2, 7 / 3, 3, 11 / 3, 13 / 3, 5, 17 / 3, 19 / 3] };
+for (const n in LEGS) LEGS[n].forEach((t, i) => [0, .5, 1].forEach(q => ok(near(letter(n, i + 1, q).stems[0], t), `stem of ${n}, ${i + 1}00 ${q * 100}`)));
+for (let k = 1; k <= 9; k++) for (let i = 0; i <= 16; i++) for (const n of 'ורדת') { const z = letter(n, k, i / 16); ok(k < 2 ? !z.deep : z.deep > 1 - 1e-6 && z.h > .9, `${n} ${k}00: the upper slit`); if (k > 1) ok(z.stems[z.stems.length - 1] > 2 - 1e-6, `${n} ${k}00: a stem under 2`); }
 [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(k => { ok(near(letter('כ', k, .5).stems[0], 1 + 3 / 8 * (k - 1)), 'stem of כ at 50, ' + k); ok(near(letter('נ', k, .5).stems[0], 1 + (k - 1) / 4), 'stem of נ at 50, ' + k); ok(near(letter('ם', k).s.f, 1 + (k - 1) / 2), 'base of ם, ' + k);
   const line = 15 - letter('ס', k).s.f, bottom = 2 + letter('כ', k).h; ok(near(line, bottom) || line - bottom > 2 - 1e-6, `the white of כ ends ${line - bottom} from the line of ס, ` + k); ok(near(letter('ת', k).gap, Math.max(1, 9 - k)), 'the white of ת, ' + k); if (k > 6) for (const n of 'ורדת') ok(near(letter(n, k).h, letter('כ', k).h), `the slit of ${n} on the line of כ, ` + k); });
 const m9 = letter('מ', 9).s; ok(m9.top === 7 && m9.end >= 15 || m9.top === 7, 'the strip of מ at 900 starts in row 7'); console.log(bad.length ? [...new Set(bad)].join('\n') + `\n${bad.length} broken` : 'all closed rules hold'); process.exit(bad.length ? 1 : 0);

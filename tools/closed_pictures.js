@@ -17,25 +17,19 @@ const OLD = make([1, 2, 3, 4, 5, 6, 7, 8, 8, 8]), DEEP = [2, 2, 2, 2, 2, 2, 2, 1
   const NINE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   await page('done-all', NINE.map((k, j) => row(k + '00', line(ALL, k, 0, 14.8), 80, j ? 26 : 0)).join(''));
   await page('done-balance', [.5, 1].map(q => `<section><h2>איזון ${q * 100}</h2>${[3, 5, 7, 9].map((k, j) => row(k + '00', line(ALL, k, q, 14.8), 80, j ? 26 : 8)).join('')}</section>`).join(''));
-  await page('done-before', [3, 5, 7, 9].map(k => `<section><h2>${k}00</h2>${row('היום במעבדה', line(ALL, k, 0, 13.7, {}, 11, today), 190, 6)}${row('אחרי ההחלטות', line(ALL, k, 0, 13.7), 190, 18)}</section>`).join(''));
+  await page('done-before', [2, 3, 5, 7, 9].map(k => `<section><h2>${k}00</h2>${row('היום במעבדה', line(ALL, k, 0, 13.7, {}, 11, today), 190, 6)}${row('אחרי ההחלטות', line(ALL, k, 0, 13.7), 190, 18)}</section>`).join(''));
   // the shared lines: orange the base of מ ם ס ת, blue the opening of כ נ and, from 700 up, the upper slit of ו ר ד ת
   const strip = (y, x0, x1, c, u) => `<div style="position:absolute;right:${N(x0 * u)}px;width:${N((x1 - x0) * u)}px;top:${N(y * u - 2.5)}px;border-top:5px dashed ${c}"></div>`;
   await page('done-lines', [[4, 'ב-400'], [7, 'ב-700'], [9, 'ב-900']].map(([k, t]) => { const u = 15.6, L = 'חסםמתכנורד', w = [...L].map(n => letter(n, k).W), at = i => w.slice(0, i).reduce((a, x) => a + x + 1, 0), base = 15 - letter('ם', k).s.f, op = 2 + letter('כ', k).h;
     return `<section><h2>${t}</h2><div style="position:relative;width:max-content;margin-top:14px">${line(L, k, 0, u)}${strip(base, at(1) - .5, at(5) - .5, '#e8762c', u)}${strip(op, at(k < 7 ? 5 : 4) - .5, at(k < 7 ? 7 : 10) - .5, '#2f7de1', u)}${k < 7 ? strip(4, at(7) - .5, at(10) - .5, '#8a4fd0', u) + strip(4, at(4) - .5, at(5) - .5, '#8a4fd0', u) : ''}</div></section>`; }).join(''));
   await page('done-words', NINE.map((k, j) => row(k + '00', say('מתנות כתר סתם חתונות', k, 0, 8.2), 80, j ? 24 : 0)).join(''));
+  // the light weights after his choice of 27.12 14:55, in words that hold all ten letters
+  await page('done-light', [1, 2, 3, 4].map((k, j) => row(k + '00', say('מתנות כתר סתם דוח', k, 0, 9.6), 80, j ? 28 : 0)).join(''));
   await page('done-small', [40, 26, 16].map((h, i) => `<section style="margin-top:${i ? 34 : 0}px"><div class="q">גובה ${h} פיקסלים</div>${[3, 5, 7, 9].map(k => `<div style="display:flex;align-items:center;margin-top:14px"><div style="width:90px;color:#555;font-size:22px">${k}00</div>${say('מתנות סתם כתר חתונות דומות סודות נוחות מכרתם', k, 0, h / 15)}</div>`).join('')}</section>`).join(''));
   await page('done-width', [7, 11, 15].map((W, i) => `<section style="margin-top:${i ? 44 : 0}px"><h2>רוחב ${W}${W === 11 ? ', הרגיל' : ''}</h2>${[4, 7].map((k, j) => row(k + '00', line(ALL, k, 0, 10.6, {}, W), 80, j ? 20 : 6)).join('')}</section>`).join(''));
   // for the spec, chapter 6: the 12 letters at 700. א and ג are still as he drew them, so they stand apart, in grey
   await page('spec-700', `<div style="display:flex;justify-content:space-between;align-items:flex-end">${line(ALL, 7, 0, 13)}<div style="display:flex;gap:13px">${['א', 'ג'].map(n => svg(DRAWN[n], 13)).join('')}</div></div>`);
-  // the questions
-  // ר ד have a slit of .83 and .67 of a cube at 200, against his own "less than a cube looks like a mistake", and ו is the same letter at 100, 200 and 300
-  const LIGHT = [['א. כמו עכשיו', {}], ['ב. ב-200 הגזע של ר ו-ד ברוחב 2 והחריץ קובייה שלמה, כמו ב-ת', { deep200: 'two' }], ['ג. כמו ב, וגם ל-ו יש גזע 2 וחריץ כבר מ-200', { deep200: 'two', vav: 'two' }]];
-  await page('ask-light', LIGHT.map(([t, o]) => `<section><h2>${t}</h2><div style="display:flex;justify-content:space-between">${[1, 2, 3, 4].map(k => `<div><div class="q">${k}00</div>${line('תורדכ', k, 0, 8.4, o)}</div>`).join('')}</div></section>`).join(''));
-  await page('ask-mirror', [['איזון 0', 0], ['איזון 100', 1]].map(([t, q]) => `<section><h2>${t}</h2>${[4, 7].map((k, j) => row(k + '00', line(ALL, k, q, 14.8), 80, j ? 22 : 6)).join('')}</section>`).join(''));
-  await page('ask-foot', [['א. החריץ נשאר במקום', 0], ['ב. החריץ זז יחד עם הפתח של כ ו-נ', 1]].map(([t, slitMoves]) => `<section><h2>${t}</h2><div style="display:flex;justify-content:space-between">${[-1, 0, 1].map(m => `<div><div class="q">${m < 0 ? 'הרגל נמוכה בקובייה' : m ? 'הרגל גבוהה בקובייה' : 'רגיל'}</div>${line('סתכנורד', 7, 0, 7.6, { line: m, slitMoves })}</div>`).join('')}</div></section>`).join(''));
-  // how much ink each letter has at 700 (spec, chapter 5), and the names of the parts that wait for his yes
-  const INK700 = { ח: 76, ת: 65, ס: 81, ם: 83, מ: 81, כ: 81, נ: 76, ו: 74, ר: 61, ד: 49 };
-  await page('ask-ink', `<div style="display:flex;gap:15px">${[...ALL].map(n => `<div>${svg(letter(n, 7), 15.4)}<div style="text-align:center;margin-top:8px">${INK700[n]}%</div></div>`).join('')}</div>`);
+  // the names of the parts, closed 27.12 13:58
   const block = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, BLUE = '#2f7de1', ORANGE = '#e8762c', GREEN = '#2e9d6a', key = l => `<div>${l.map(([c, t]) => `<div style="display:flex;align-items:center;gap:14px;font-size:34px;margin-bottom:14px"><i style="width:34px;height:34px;background:${c}"></i>${t}</div>`).join('')}</div>`;
   const resh = letter('ר', 7), mem = letter('מ', 7), under = `<svg viewBox="0 0 9 15" style="width:${9 * 30}px;height:${15 * 30}px">${block(3, 2, 5, 3, BLUE)}<path d="${resh.body}" fill="${INK}"/>${block(8, 2, 1, 3, ORANGE)}${block(3, 5, 6, 10, GREEN)}</svg>`;
   await page('ask-names', `<div style="display:flex;justify-content:space-around;align-items:center"><div style="display:flex;gap:40px;align-items:center">${under}${key([[BLUE, 'חריץ עליון'], [ORANGE, 'צוואר'], [GREEN, 'גזע']])}</div><div style="display:flex;gap:40px;align-items:center">${svg(mem, 30, block(7, 11, 1, 4, BLUE) + block(8, 11, 3, 4, GREEN))}${key([[BLUE, 'חריץ תחתון'], [GREEN, 'רגל']])}</div></div>`);
@@ -45,8 +39,8 @@ const OLD = make([1, 2, 3, 4, 5, 6, 7, 8, 8, 8]), DEEP = [2, 2, 2, 2, 2, 2, 2, 1
     return { ...z, raw: `<clipPath id="${id}"><path d="${z.body}"/></clipPath><g clip-path="url(#${id})">${over}</g>${z.cut.map(d => `<path d="${d}" fill="#fff"/>`).join('')}` }; };
   await page('lead-balance', [0, .5, 1].map((q, j) => `<section style="margin-top:${j ? 34 : 0}px"><h2>איזון ${q * 100}</h2><div style="display:flex;gap:40px;justify-content:space-between">${['חמםס', 'תכנורד'].map(t => line(t, 7, q, 14.4, {}, 11, thinLine)).join('')}</div></section>`).join(''));
   // 27.12 14:02, his idea: a balance of top and bottom beside the balance of the sides, in place of the two axes of the foot and of the roof
-  const MOST = { 4: 1.5, 7: 3, 9: 3 }, upOf = (k, v) => ({ up: MOST[k] * v, slitMoves: 1 });
+  const MOST = { 4: 1.5, 7: 3, 9: 3 }, upOf = (k, v) => ({ up: MOST[k] * v });
   await page('updown-map', `<div style="display:grid;grid-template-columns:150px repeat(3,max-content);justify-content:space-between;align-items:center;row-gap:34px"><div></div>${[0, 50, 100].map(q => `<h2 style="margin:0">לצדדים ${q}</h2>`).join('')}${[0, .5, 1].map(v => `<h2 style="margin:0">לגובה ${v * 100}</h2>${[0, .5, 1].map(q => line('סכר', 7, q, 14.4, upOf(7, v))).join('')}`).join('')}</div>`);
   await page('updown-all', [4, 7, 9].map(k => `<section><h2>${k}00</h2>${[0, .5, 1].map((v, j) => row('לגובה ' + v * 100, line(ALL, k, 0, 13.9, upOf(k, v)), 150, j ? 20 : 6)).join('')}</section>`).join(''));
-  await page('updown-lost', [['המצב הרגיל', {}], ['רגל גבוהה, כמו בציור הראשון', { line: 3, slitMoves: 1 }], ['גם גג עבה וגם רגל גבוהה', { roof: 2, line: 1, slitMoves: 1 }]].map(([t, o], j) => `<section style="margin-top:${j ? 34 : 0}px"><h2>${t}</h2>${line(ALL, 7, 0, 14.8, o)}</section>`).join(''));
+  await page('updown-lost', [['המצב הרגיל', {}], ['רגל גבוהה, כמו בציור הראשון', { line: 3 }], ['גם גג עבה וגם רגל גבוהה', { roof: 2, line: 1 }]].map(([t, o], j) => `<section style="margin-top:${j ? 34 : 0}px"><h2>${t}</h2>${line(ALL, 7, 0, 14.8, o)}</section>`).join(''));
   await b.close(); })();
