@@ -29,17 +29,20 @@ const core = FORM => {
     const width = widthOf(n, W);
     if ('כנ'.includes(n)) { const r = X(thin(n, k, q)), h = g.open; return { W: width, R, r, y: R + h, x0: n === 'נ' ? width - 1 - 3 * w : 0, c: whole(Math.max(0, Math.min(LOW[k - 1], h - 1, width - r - 1))) }; }
     const cut = (d, more) => { const h = d > .001 ? g.slit : 0; return { W: width, R, d, h, c: whole(Math.min(TURN[k - 1], d, h)), ...more }; };
-    // ת has the white and the two stems of ח, and the heavy one always stands on the right, so at 50 they are equal (27.12 16:46). Only at 200 the right one stays 2, for its upper slit
-    if (n === 'ת') { const h = plain.shape('ח', { k, W, p: q, d: 0, R: 2 }), both = h.l + W - h.x, right = Math.max(h.l, W - h.x, k > 1 ? X(2) : 1), out = 1, L = out + both - right; return cut(deepOf(right, X(thin('כ', k, q))), { a: width - right, L, out, y: 15 - g.foot, e: whole(Math.min(TURN[k - 1], g.foot + both - right - 2, out)) }); }
+    // ת has the white of ח and its two stems together, and the heavy one always stands on the right. The foot makes the left side look thicker, so the white stands half a cube to the left: at 50 it is in the middle
+    // of the whole letter, the left stem is as thick as the neck, and with its foot as wide as the right stem (27.12 16:46 and 16:54)
+    if (n === 'ת') { const h = plain.shape('ח', { k, W, p: q, d: 0, R: 2 }), both = h.l + W - h.x, left = Math.max(1, Math.min(h.l, W - h.x) - .5), right = both - left, out = 1, L = out + left; return cut(deepOf(right, left), { a: width - right, L, out, y: 15 - g.foot, e: whole(Math.min(TURN[k - 1], g.foot + left - 2, out)) }); }
     const end = width - (n === 'ד' ? 1 + w : 0), s = X(leg(n, k)); return cut(deepOf(s, X(thin(n === 'ו' ? 'נ' : 'כ', k, q))), { end, a: end - s }); };
   const N = x => +x.toFixed(4), turn = (r, x, y) => r > .001 ? `A${N(r)} ${N(r)} 0 0 0 ${N(x)} ${N(y)}` : '', slit = z => z.d > .001 ? `V${N(z.R + z.h)}H${N(z.a + z.d - z.c)}${turn(z.c, z.a + z.d, z.R + z.h - z.c)}` : '';
   // the outline: the first path is ink, the others are cut out of it
   const draw = (n, z) => 'חמםס'.includes(n) ? plain.paths(z) : 'כנ'.includes(n) ? [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(z.W - z.r - z.c)}${turn(z.c, z.W - z.r, z.y - z.c)}V${N(z.R)}H${N(z.x0)}Z`]
     : n === 'ת' ? [`M0 0H${N(z.W)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H${N(z.L)}V15H0V${N(z.y)}H${N(z.out - z.e)}${turn(z.e, z.out, z.y - z.e)}V${N(z.R)}H0Z`] : [`M0 0H${N(z.W)}V${N(z.R)}H${N(z.end)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H0Z`];
   return { BASE, OPEN, SLIT, widthOf, heights, thin, leg, nums, draw }; };
+// A proposal that waits for his word (27.12 16:50): one slider for the roof and the base together, 0 to 1. 0 is a heavy bottom (roof 1, base 100), the middle the usual state, 1 a heavy top (roof 9, base 0)
+const oneHeight = h => ({ roof: h < .5 ? 1 + 2 * h : 2 + 14 * (h - .5), base: 100 * (1 - h) });
 const C = core(new Function(formula + ';return FORM')());
 // One letter for a picture: its outline, and the measures a picture or a test asks for. o: R the roof in cubes, base the slider of the base, 0 to 1
 function letter(n, k, q = 0, W = 11, { R = 2, base = .5 } = {}) { const z = C.nums(n, k, q, W, R, base), [body, ...cut] = C.draw(n, z), o = { W: z.W, body, cut: cut.filter(Boolean) };
   if ('חמםס'.includes(n)) return { ...o, s: z, stems: [z.l, z.W - z.x], turns: [z.up, z.lr, z.ll] }; if ('כנ'.includes(n)) return { ...o, stems: [z.r], h: z.y - R, base: 15 - z.y, turns: [z.c] };
   const t = (n === 'ת' ? z.W : z.end) - z.a, slit = { neck: t - z.d, deep: z.d, h: z.h }; return n === 'ת' ? { ...o, ...slit, stems: [z.L - z.out, t], base: 15 - z.y, gap: z.a - z.L, turns: [z.c, z.e] } : { ...o, ...slit, stems: [t], turns: [z.c] }; }
-module.exports = { letter, core, formula: formula.trim(), ...C, ALL: 'חתסםמכנורד', make: new Function(formula + ';return FORM')() };
+module.exports = { letter, oneHeight, core, formula: formula.trim(), ...C, ALL: 'חתסםמכנורד', make: new Function(formula + ';return FORM')() };
