@@ -1,8 +1,9 @@
-// A proposal on a copy of tools/closed_rules.js, from an idea of Danny's of 27.12 21:35, waits for his word: the bottom of the white of כ נ stands in the middle, between the bottom of the white of ס and the bottom of the upper slit of ו ר ד.
-// Between the two lines there are 14 - k - slit cubes in every balance of the height, so the opening goes by the weight alone, as before.
-// Taken to the letter, in every weight from 200, the base is 6 to 7 cubes even at 200, because the slit is high up there already: exact() below, drawn for the page. So here the line is in the middle from 700 on. Before that it leaves the line of ס by equal parts, from 100, where there is no slit.
-const { core, rules, ALL, SLIT } = require('./closed_rules');
-const between = part => SLIT.map((s, i) => +(13 - i - part(i + 1) * (13 - i - s)).toFixed(4));
-const put = open => { let src = core.toString(); const old = /OPEN = \[[^\]]*\]/.exec(src)[0]; if (src.split(old).length !== 2) throw Error('not found: ' + old); return src.replace(old, `OPEN = [${open.join(', ')}]`); };
-const source = put(between(k => Math.min(6, k - 1) / 12)), make = src => rules(new Function('return ' + src)());
-module.exports = { ...make(source), exact: () => make(put(between(k => k < 2 ? 0 : .5))), source, ALL, about: 'התחתית של החלל ב-כ ו-נ היא בין זו של ס לבין החריץ של ו, ר, ד. מ-700 בדיוק באמצע.' };
+// A proposal on a copy of tools/closed_rules.js, waits for Danny's word. 27.12 21:45: his middle point for the base of כ נ is good in the light weights, and today is better in the heavy ones. Is there a rule that joins them?
+// The rule: from 600 the lying white of כ נ is as high as the standing white of ס is wide, 4, 3, 2, 1, so the white is equally thick in all the letters. That is what the closed numbers already say.
+// At 100 it can not be so, because there every line is one cube, and the opening is 13. From 100 to 600 the opening closes by equal steps, 1.8 cubes a weight, and the base goes up by 1.3. So 600 to 900 stay as they are, and 200 to 400 come within half a cube of the middle point.
+const { core, rules, ALL } = require('./closed_rules'), THICK = 6;
+const put = open => { const src = core.toString(), old = /OPEN = \[[^\]]*\]/.exec(src)[0]; if (src.split(old).length !== 2) throw Error('not found: ' + old); return src.replace(old, `OPEN = [${open.join(', ')}]`); }, make = src => rules(new Function('return ' + src)()), weights = f => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => +f(k).toFixed(4));
+const source = put(weights(k => k >= THICK ? 10 - k : 13 - (k - 1) * (13 - 10 + THICK) / (THICK - 1)));
+// his middle point as it was shown to him at 21:38, for the picture beside it
+const SLIT = make(core.toString()).SLIT, middle = make(put(weights(k => 14 - k - Math.min(6, k - 1) / 12 * (14 - k - SLIT[k - 1]))));
+module.exports = { ...make(source), middle, source, ALL, about: 'מ-600 כמו היום. בין 100 ל-600 הבסיס של כ ו-נ עולה בצעדים שווים.' };

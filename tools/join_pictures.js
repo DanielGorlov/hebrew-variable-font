@@ -1,0 +1,12 @@
+// The pictures of the proposal in tools/even_rules.js (27.12 21:45), for the page of pictures
+// Usage, from the root of the repository: node tools/join_pictures.js, draws join-thick.png (the white of ס and of כ, equally thick from 600) and join-all.png (all the letters in all the weights) in build/pictures
+const C = require('./closed_rules'), E = require('./even_rules'), { chromium } = require('playwright'), N = x => +x.toFixed(3), K = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const svg = (z, u, more = '') => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${15 * u}px"><path d="${z.body}" fill="#161616"/>${z.cut.map(d => `<path d="${d}" fill="#fff"/>`).join('')}${more}</svg>`;
+// the thickness of the white as an orange bar: across in ס, up and down in כ
+const bar = (x, y, w, h) => `<rect x="${N(x)}" y="${N(y)}" width="${N(w)}" height="${N(h)}" fill="#f28c38"/>`;
+const pair = k => { const s = C.letter('ס', k), c = E.letter('כ', k), t = .7; return `<div><div class="r">${svg(s, 13, bar(s.z.l, (s.z.top + s.z.end) / 2 - t / 2, s.z.x - s.z.l, t))}${svg(c, 13, bar(3, c.z.R, t, c.h))}</div><b>${k}00: ${c.h === 1 ? 'קובייה אחת' : N(c.h) + ' קוביות'}</b></div>`; };
+const col = (t, f) => `<div class="c"><h2>${t}</h2>${K.map(k => `<div class="l"><div class="q">${k}00</div><div class="r">${[...E.ALL].map(n => svg(f(n, k), 7.6)).join('')}</div></div>`).join('')}</div>`;
+const PAGES = { 'join-thick': [1400, `<div class="p">${[6, 7, 8, 9].map(pair).join('')}</div>`], 'join-all': [2860, `<div class="p">${col('היום', C.letter)}${col('הצעה', E.letter)}${col('נקודת האמצע, הקודמת', E.middle.letter)}</div>`] };
+(async () => { const b = await chromium.launch(); await Promise.all(Object.entries(PAGES).map(async ([name, [width, html]]) => { const p = await b.newPage({ viewport: { width, height: 100 }, deviceScaleFactor: 2 });
+  await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:24px/1.3 Heebo,'Noto Sans Hebrew',sans-serif;padding:20px}svg{display:block}h2{font-size:29px}.p{display:flex;justify-content:space-between}.c{width:905px}.l{display:flex;justify-content:space-between;align-items:center;margin-top:16px}.q{color:#555;width:104px}.r{display:flex;gap:7px}b{display:block;text-align:center;margin-top:12px;font-weight:400;color:#555}</style>${html}`);
+  await p.screenshot({ path: `build/pictures/${name}.png`, fullPage: true }); })); await b.close(); })();

@@ -1,11 +1,11 @@
-// The proposal of tools/even_rules.js (27.12 21:35, his idea): the bottom of the white of כ נ stands between the bottom of the white of ס and the bottom of the slit of ו ר ד. Run: node tests/even_rules.js
+// The proposal of tools/even_rules.js (27.12 21:45): כ נ in the light weights as in his middle point, in the heavy ones as today. Run: node tests/even_rules.js
 const { letter, ALL } = require('../tools/even_rules'), C = require('../tools/closed_rules'), bad = [], near = (a, b, e = .01) => Math.abs(a - b) < e; let n = 0; const ok = (t, w) => { n++; if (!t) bad.push(w); }, K = [1, 2, 3, 4, 5, 6, 7, 8, 9], same = (a, b) => JSON.stringify([a.body, a.cut]) === JSON.stringify([b.body, b.cut]);
 for (const k of K) for (const c of ALL) for (let i = 0; i <= 2 * (k - 1); i++) for (const h of [0, .5, 1]) for (const W of [7, 11, 15]) { const q = i / Math.max(1, 2 * (k - 1)), z = letter(c, k, q, W, h), at = `${c} ${k}00 side ${q * 100} height ${h * 100} width ${W}`;
-  if (!'כנ'.includes(c)) { ok(same(z, C.letter(c, k, q, W, h)), `${at}: not as in the closed rules`); continue; }
-  // from 700 exactly in the middle, before that nearer to ס, by equal parts, and at 100 on its line. In every place of the two balances
-  const low = 15 - C.letter('ם', k, q, W, h).z.f, up = z.z.R + C.SLIT[k - 1], part = Math.min(6, k - 1) / 12; ok(near(z.z.y, low - part * (low - up)), `${at}: the line is at ${z.z.y}, between ${low} and ${up}`);
+  if (!'כנ'.includes(c) || k === 1 || k > 5) { ok(same(z, C.letter(c, k, q, W, h)), `${at}: not as in the closed rules`); continue; }
   ok([...z.stems, z.h, z.base].every(x => x > 1 - 1e-6) && z.turns.every(r => r < .001 || r > 1 - 1e-6), `${at}: under a cube`); }
-// the white closes at every weight, by steps that differ by less than a cube and a quarter, and the base only goes up. Today they are 1, 3, 2
-const open = K.map(k => letter('כ', k).h), step = open.slice(1).map((x, i) => open[i] - x), base = K.map(k => letter('כ', k).base); console.log('opening', open.map(x => +x.toFixed(2)).join(' '), 'base', base.map(x => +x.toFixed(2)).join(' ')); ok(step.every(x => x > .6 && x < 1.9), `the opening closes by ${step}`); ok(base.every((x, i) => !i || x > base[i - 1] + .1), `the base goes ${base}`);
+// from 600 the white of כ נ is as high as the white of ס is wide, and up to there it closes by the same step
+for (const c of 'כנ') { const open = K.map(k => letter(c, k).h), base = K.map(k => letter(c, k).base); console.log(c, 'opening', open.map(x => +x.toFixed(2)).join(' '), 'base', base.map(x => +x.toFixed(2)).join(' ')); for (const k of [6, 7, 8, 9]) { const s = C.letter('ס', k).z; ok(near(open[k - 1], s.x - s.l), `${c} ${k}00: ${open[k - 1]} high, ס ${s.x - s.l} wide`); } for (let i = 1; i < 6; i++) ok(near(open[i - 1] - open[i], 1.8) && near(base[i] - base[i - 1], 1.3), `${c}: uneven step at ${i + 1}00`);
+  // near his middle point in the light weights, which he called good there
+  [[2, 11.17], [3, 9.5], [4, 8]].forEach(([k, x]) => ok(near(open[k - 1], x, .45), `${c} ${k}00: ${open[k - 1]}, and the middle point gave ${x}`)); }
 for (const c of ALL) for (let k = 1; k <= 10; k += .5) for (const q of [0, .2, .5, 1]) for (const W of [7, 9, 11, 15]) for (const h of [0, .2, .5, .7, 1]) { const z = letter(c, k, q, W, h); ok(![z.body, ...z.cut].some(d => /NaN|undefined|Infinity/.test(d)), `${c} ${k} ${q} ${W} ${h} is not a drawing`); }
 console.log(bad.length ? [...new Set(bad)].slice(0, 14).join('\n') + `\n${bad.length} broken of ${n}` : `the proposal holds, ${n} checks`); process.exit(bad.length ? 1 : 0);
