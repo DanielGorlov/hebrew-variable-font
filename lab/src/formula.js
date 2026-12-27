@@ -8,7 +8,7 @@
 const FORMULA=(()=>{
   const FOOT=[1,2,3,4,5,6,7,8,8,8],LIM={k:[1,10],W:[7,15],R:[1,9]},letters=['ח','מ','ם','ס','נ','כ'],
     /* the letters that are open to the side: their width, where their roof begins, and how high the opening is in every weight */
-    SIDE={'נ':{W:7,x0:3},'כ':{W:9,x0:0}},OPEN=[12,10.5,9,7.5,6,4.5,3,2,1,1],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
+    SIDE={'נ':{W:7,x0:3},'כ':{W:9,x0:0}},OPEN=[12,11,10,7,5.5,4,3,2,1,1],to=(a,b,x)=>Math.max(a,Math.min(b,x)),snap=x=>Math.round(2*x+1e-6)/2;
   /* the width stretches the skeleton of 11 and leaves the height as it is: a left stem of one cube, a space of one, a right stem of one, and 8 cubes that weight and balance share out. In another width
      those 8 are (W - 3) / 8 wide each. So a step of weight always takes the same from the space: half a cube in 7, one in 11, one and a half in 15. These three are the drawn widths, the others lie between them.
      wideAt goes from a measure in 11 to the same one in width W, and backAt returns */
