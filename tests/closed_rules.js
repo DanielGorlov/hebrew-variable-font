@@ -1,26 +1,28 @@
-// The closed rules (spec, chapters 4, 5, 7) hold in every weight, every balance, every roof and every place of the base: nothing under one cube, no round under one cube, and the numbers he closed on 27.12. Run: node tests/closed_rules.js
-const { letter, ALL } = require('../tools/closed_rules'), bad = [], ok = (c, t) => c || bad.push(t), near = (a, b) => Math.abs(a - b) < .01;
-const BASE = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], ROOF = [1, 2, 3, 4, 5, 6, 7, 8, 9], T = [0, .5, 1], low = (n, z) => 'חמםס'.includes(n) ? z.s.f : 'כנת'.includes(n) ? z.base : null; let n = 0;
-for (let k = 1; k <= 9; k++) for (let i = 0; i <= 16; i++) for (const R of ROOF) for (const t of T) for (const c of ALL) { const q = i / 16, z = letter(c, k, q, 11, { R, base: t }), at = `${c} ${k}00 balance ${q * 100} roof ${R} base ${t * 100}`; n++;
-  z.stems.forEach(t => ok(t > 1 - 1e-6, `${at}: a stem of ${t.toFixed(2)}`)); z.turns.forEach(r => ok(r < .001 || r > 1 - 1e-6, `${at}: a round of ${r.toFixed(2)}`));
-  if (z.neck) ok(z.neck > 1 - 1e-6, `${at}: a neck of ${z.neck.toFixed(2)}`); if (z.deep) ok(z.deep > 1 - 1e-6, `${at}: an upper slit ${z.deep.toFixed(2)} deep`); if (z.h) ok(z.h > 1 - 1e-6, `${at}: an opening of ${z.h.toFixed(2)}`); if (z.base) ok(z.base > 1 - 1e-6, `${at}: a base of ${z.base}`);
-  // 27.12 16:11: the base goes from 2 cubes (or the usual one where it is lower) to the middle between the roof and the ground, and a thick roof pushes it down to that middle
-  if ('םסת'.includes(c) || c === 'מ' && k < 9) { const b = BASE[k - 1], mid = (15 - R) / 2; ok(near(low(c, z), Math.min(mid, [Math.min(2, b), b, Math.max(b, mid)][2 * t])), `${at}: the base is ${low(c, z)}`); }
-  // 27.12 12:55 and 16:11: the strip of מ at 900 starts in row 7 with every base, and 3 cubes under a thick roof
-  if (c === 'מ' && k === 9) ok(near(z.s.top, Math.max(7, R + 3)) && z.s.sr - z.s.sl > .99, `${at}: the strip starts in row ${z.s.top}`);
-  // 27.12 16:11: the roof of ת is as wide as the letter
-  if (c === 'ת') ok(z.body.startsWith('M0 0H12V'), `${at}: the roof is not of the whole width`); }
-// what he closed, in numbers
-// 27.12 14:55: from 200 a stem with an upper slit is 2 wide at least, so the slit is always there and a cube deep at least
-const LEGS = { ו: [1, 2, 2, 17 / 8, 5 / 2, 23 / 8, 13 / 4, 29 / 8, 4], ר: [1, 2, 8 / 3, 7 / 2, 13 / 3, 31 / 6, 6, 41 / 6, 23 / 3], ד: [1, 2, 7 / 3, 3, 11 / 3, 13 / 3, 5, 17 / 3, 19 / 3] };
-for (const n in LEGS) LEGS[n].forEach((t, i) => [0, .5, 1].forEach(q => ok(near(letter(n, i + 1, q).stems[0], t), `stem of ${n}, ${i + 1}00 ${q * 100}`)));
-for (let k = 1; k <= 9; k++) for (let i = 0; i <= 16; i++) for (const n of 'ורדת') { const z = letter(n, k, i / 16); ok(k < 2 ? !z.deep : z.deep > 1 - 1e-6 && z.h > .9, `${n} ${k}00: the upper slit`); if (k > 1) ok(z.stems[z.stems.length - 1] > 2 - 1e-6, `${n} ${k}00: a stem under 2`); }
-[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(k => { ok(near(letter('כ', k, .5).stems[0], 1 + 3 / 8 * (k - 1)), 'stem of כ at 50, ' + k); ok(near(letter('נ', k, .5).stems[0], 1 + (k - 1) / 4), 'stem of נ at 50, ' + k); ok(near(letter('ם', k).s.f, 1 + (k - 1) / 2), 'base of ם, ' + k);
-  ok(near(letter('כ', k).h, [12, 11.5, 9, 7, 5.5, 4, 3, 2, 1][k - 1]), 'the opening of כ, ' + k); if (k > 6) for (const n of 'ורדת') ok(near(letter(n, k).h, letter('כ', k).h), `the slit of ${n} on the line of כ, ` + k); });
+// The closed rules (spec, chapters 4, 5, 7) hold in every weight, both balances and three widths: nothing under one cube, no round under one cube, every height on its line, and the numbers he closed on 27.12. Run: node tests/closed_rules.js
+const { letter, heights, leg, ALL } = require('../tools/closed_rules'), bad = []; let n = 0; const ok = (c, t) => { n++; if (!c) bad.push(t); }, near = (a, b, e = .01) => Math.abs(a - b) < e, TWO = 'חמםס', K = [1, 2, 3, 4, 5, 6, 7, 8, 9], OPEN = [13, 12, 9, 7, 5.5, 4, 3, 2, 1];
+for (const k of K) for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) for (const c of ALL) { const q = i / 16, h = j / 16, z = letter(c, k, q, 11, h), at = `${c} ${k}00 side ${q * 100} height ${h * 100}`, R = 1 + h * (k - 1), foot = k + 1 - R;
+  z.stems.forEach(t => ok(t > 1 - 1e-6, `${at}: a stem of ${t.toFixed(2)}`)); if (z.neck) ok(z.neck > 1 - 1e-6, `${at}: a neck of ${z.neck.toFixed(2)}`); if (z.deep) ok(z.deep > 1 - 1e-6, `${at}: an upper slit ${z.deep.toFixed(2)} deep`); if (z.h) ok(z.h > 1 - 1e-6, `${at}: an opening of ${z.h.toFixed(2)}`); if (z.base) ok(z.base > 1 - 1e-6, `${at}: a base of ${z.base}`);
+  // the drawn states have no round under a cube. Between them a round may grow from nothing
+  if (j % 8 === 0 && Number.isInteger(q * (2 * k - 2))) z.turns.forEach(r => ok(r < .001 || r > 1 - 1e-6, `${at}: a round of ${r.toFixed(2)}`));
+  // 27.12 17:33: the roof and the base are together a cube more than the weight. At 0 the roof is one cube, at 50 they are equal, at 100 the base is one cube. The balance to the sides never moves a height (15:47)
+  if (!(c === 'מ' && k === 9)) ok(near(z.z.R, R), `${at}: a roof of ${z.z.R}`); // ס at 800 and 900 stops at a base of 2: with one cube its round corners would tear from the thin stem. It goes there evenly from the 50, so its slider never stands still
+  const low = c === 'ס' && k > 7 && h > .5 ? foot + 2 * h - 1 : foot; if ('םס'.includes(c) || c === 'מ' && k < 9) ok(near(z.z.f, low), `${at}: a base of ${z.z.f}`); if (c === 'ת') ok(near(z.base, foot), `${at}: a foot of ${z.base}`);
+  // the opening of כ נ goes by the weight alone, and its bottom is on the line of ס or 2 cubes from it at least (10:21)
+  if ('כנ'.includes(c)) { ok(near(z.h, OPEN[k - 1]), `${at}: an opening of ${z.h}`); const up = z.base - foot; ok(k < 3 ? near(up, 0) : up > 2 - 1e-6, `${at}: the base is ${up} from the line of ס`); } if (k > 6 && 'ורדת'.includes(c)) ok(near(z.h, OPEN[k - 1]), `${at}: the upper slit is not on the line of כ`);
+  // the balance to the sides fills the whole slider in every weight (17:33)
+  if (TWO.includes(c) && !(c === 'מ' && k === 9)) ok(near(z.stems[0], 1 + (1 - q) * (k - 1)) && near(z.stems[1], 1 + q * (k - 1)), `${at}: stems ${z.stems}`);
+  // the strip of מ at 900: after 5 of every 13 rows under the roof, 3 rows at least
+  if (c === 'מ' && k === 9) ok(near(z.z.top, h < .5 ? [83 / 13, 115 / 13].reduce((a, b) => a + (b - a) * 2 * h) : 115 / 13 + (12 - 115 / 13) * (2 * h - 1)) && z.z.sr - z.z.sl > .99, `${at}: the strip begins in row ${z.z.top}`); if (c === 'ת') ok(z.body.startsWith('M0 0H12V'), `${at}: the roof is not of the whole width`); }
+// 27.12 14:55 and 17:33: the stem of ו ר ד is 1 at 100, 2 at 200, and from there goes in equal steps to its 900. From 200 there is always an upper slit
+for (const [c, end] of [['ו', 4], ['ר', 23 / 3], ['ד', 19 / 3]]) for (const k of K) for (const q of [0, .5, 1]) ok(near(leg(c, k), k < 2 ? 1 : 2 + (end - 2) * (k - 2) / 7) && near(letter(c, k, q).stems[0], leg(c, k)), `the stem of ${c} at ${k}00`);
+for (const k of K) for (let i = 0; i <= 16; i++) for (const c of 'ורדת') { const z = letter(c, k, i / 16); ok(k < 2 ? !z.deep : z.deep > 1 - 1e-6 && z.h > .9, `${c} ${k}00: the upper slit`); if (k > 1) ok(z.stems[z.stems.length - 1] > 2 - 1e-6, `${c} ${k}00: a stem under 2`); }
+for (const k of K) { ok(near(letter('כ', k, .5).stems[0], 1 + 3 / 8 * (k - 1)), 'stem of כ at 50, ' + k); ok(near(letter('נ', k, .5).stems[0], 1 + (k - 1) / 4), 'stem of נ at 50, ' + k); }
 // 27.12 16:45 to 16:54: ת is ח with a foot of one cube: the same white, and the same two stems together, the heavy one always on the right. At 50 the white stands in the middle of the whole letter:
 // above, the left stem is as thick as the neck, and below, the left stem with its foot is as wide as the right one. So the two sides look alike
-for (const W of [7, 8, 9, 11, 13, 15]) for (let k = 1; k <= 9; k++) for (let i = 0; i <= 16; i++) { const h = letter('ח', k, i / 16, W), z = letter('ת', k, i / 16, W), at = `ת ${k}00 balance ${i / .16} width ${W}`, [a, b] = h.stems.slice().sort((x, y) => x - y); n++;
+for (const W of [7, 11, 15]) for (let k = 1; k <= 9; k++) for (let i = 0; i <= 16; i++) { const h = letter('ח', k, i / 16, W), z = letter('ת', k, i / 16, W), at = `ת ${k}00 balance ${i / .16} width ${W}`, [a, b] = h.stems.slice().sort((x, y) => x - y);
   ok(near(z.gap, h.W - a - b), `${at}: the white is ${z.gap.toFixed(2)}, in ח ${(h.W - a - b).toFixed(2)}`); ok(near(z.W, h.W + 1) && near(z.W - z.gap - z.stems[0] - z.stems[1], 1), `${at}: the foot is not one cube long`);
-  ok(near(z.stems[0], Math.max(1, a - .5)), `${at}: the left stem is ${z.stems[0].toFixed(2)}`); if (k > 1 && W > 10) ok(near(z.neck, z.stems[0]), `${at}: the neck is ${z.neck.toFixed(2)}, the left stem ${z.stems[0].toFixed(2)}`);
+  if (W < 12 || Number.isInteger(i / 16 * (2 * k - 2))) ok(near(z.stems[0], Math.max(1, a - .5)), `${at}: the left stem is ${z.stems[0].toFixed(2)}`); if (k > 1 && W > 10) ok(near(z.neck, z.stems[0]), `${at}: the neck is ${z.neck.toFixed(2)}, the left stem ${z.stems[0].toFixed(2)}`);
   if (i === 8 && k > 1 && W > 10) ok(near(1 + z.stems[0] + z.gap / 2, z.W / 2), `${at}: the white is not in the middle`); }
-console.log(bad.length ? [...new Set(bad)].slice(0, 20).join('\n') + `\n${bad.length} broken of ${n}` : `all closed rules hold, ${n} states`); process.exit(bad.length ? 1 : 0);
+// every state between the drawn ones is a whole drawing
+for (const c of ALL) for (let k = 1; k <= 10; k += .5) for (const q of [0, .2, .5, 1]) for (const W of [7, 9, 11, 15]) for (const h of [0, .2, .5, .7, 1]) { const z = letter(c, k, q, W, h); ok(![z.body, ...z.cut].some(d => /NaN|undefined|Infinity/.test(d)), `${c} ${k} ${q} ${W} ${h} is not a drawing`); }
+console.log(bad.length ? [...new Set(bad)].slice(0, 20).join('\n') + `\n${bad.length} broken of ${n}` : `all closed rules hold, ${n} checks`); process.exit(bad.length ? 1 : 0);

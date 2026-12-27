@@ -1,16 +1,13 @@
 // A live sketch of how the font looks in a design application: the four sliders of the font (closed 27.12 17:11: weight, width, balance to the sides, balance of the height) over one big letter, or over several letters side by side (27.12 15:50, his request), and over a line of words. It is a sketch on a copy, neither the lab nor a font file.
-// Two rules to compare, one button for each: the proposal of tools/even_rules.js, and today's rules, tools/closed_rules.js, with one slider for the roof and the base. The states between the drawn ones are the way from one to the other, as in a real variable font: the weights are drawn at every hundred, the balance at every sixteenth,
-// the widths at 7, 11 and 15, the roof at every whole cube, the base at its two ends and in the middle.
+// Two rules to compare, one button for each: the proposal of tools/even_rules.js, and the closed rules, tools/closed_rules.js. The states between the drawn ones are the way from one to the other, as in a real variable font (between, in tools/closed_rules.js).
 // Usage, from the root of the repository: node tools/axes_demo.js page.html      writes the script between the two marks <!--demo--> and <!--/demo-->. The page has a <div id="demo"></div>, the script fills it
-const fs = require('fs'), { core, formula, oneHeight } = require('./closed_rules'), even = require('./even_rules');
-const between = C => { const mix = (a, b, t) => { const o = {}; for (const i in a) o[i] = a[i] + (b[i] - a[i]) * t; return o; }, along = (f, x, step) => { const i = Math.floor(x / step + 1e-6), t = x / step - i; return t < 1e-6 ? f(i * step) : mix(f(i * step), f((i + 1) * step), t); };
-  return (n, k, q, W, R, t) => along(R => along(t => along(k => along(q => along(x => C.nums(n, k, q, x + 7, R, t), W - 7, 4), q, 1 / 16), k, 1), t, .5), R, 1); };
+const fs = require('fs'), { core, formula, between } = require('./closed_rules'), even = require('./even_rules');
 const page = (C, ways) => { const { widthOf, draw } = C, N = x => +x.toFixed(3);
 
   // ---- the page: like the page of the axes in the lab. A big letter with coloured lines one can pull, the ten letters, the four sliders, and a line of words
   const AXES = [['weight', 'משקל', 'Weight', '#1f6feb', 100, 1000, 700], ['width', 'רוחב', 'Width', '#7a7a76', 7, 15, 11], ['side', 'איזון לרוחב', 'Balance', '#e0218a', 0, 100, 0], ['high', 'איזון לגובה', 'Height', '#0b7285', 0, 100, 50]];
   const ALL = 'חתסםמכנורד', BLUE = '#00a3d9', colour = { ...Object.fromEntries(AXES.map(a => [a[0], a[3]])), roof: '#2b8a3e', base: '#ff8a00' }, USUAL = Object.fromEntries(AXES.map(a => [a[0], a[6]])), at = { ...USUAL }, $ = i => document.getElementById(i);
-  // two ways to compare: the proposal, where the roof and the base are equal at 50, and as it is today
+  // two ways to compare: the proposal, where every white closes in equal steps, and the closed rules
   let way = 'same'; const make = (n, a = at) => ways[way](n, a.weight / 100, a.side / 100, a.width, a.high / 100), ink = (n, z) => draw(n, z).map((d, i) => d ? `<path d="${d}" fill="${i ? '#fff' : '#161616'}"/>` : '').join('');
   const PLAY = '<svg viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9-5.5z"/></svg>', STOP = '<svg viewBox="0 0 14 14" fill="currentColor"><path d="M2.5 2h3v10h-3zM8.5 2h3v10h-3z"/></svg>';
   const css = `#demo{color-scheme:light;color:#1b1b1b;font-size:15px;line-height:1.4}#demo .card{border:1px solid #e1e1de;border-radius:10px;overflow:clip;background:#fff}#demo .main{display:grid;grid-template:"see set"/minmax(0,1fr) minmax(300px,400px)}#demo [hidden]{display:none}#demo *{box-sizing:border-box}#demo button{font:inherit;color:inherit;border:0;background:none;border-radius:8px;cursor:pointer}#demo button:focus-visible,#demo input:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
@@ -61,12 +58,12 @@ const page = (C, ways) => { const { widthOf, draw } = C, N = x => +x.toFixed(3);
     lines.forEach((line, row) => { let x = room; line.forEach((w, i) => { if (i) x -= 4.5; for (const c of w) { x -= zs[c].W; all.push(`<g transform="translate(${N(x)} ${row * 20})">${ink(c, zs[c])}</g>`); x -= 1; } }); });
     const high = Math.max(1, lines.length) * 20 - 5; $('demo-line').setAttribute('viewBox', `0 0 ${N(room)} ${high}`); $('demo-line').style.height = N(high * one) + 'px'; $('demo-line').innerHTML = all.join(''); };
   // what every slider does to the letter on the screen
-  const say = z => { const heavy = at.weight > 699.9; return {
+  const say = z => ({
     weight: at.weight > 900 && !stems(n) ? 'ב-1000 סגורות רק ח, מ, ם ו-ס. כאן רואים את 900.' : 'כמה מהאות הוא שחור.', width: `האות ברוחב ${many(z.W)}.`, side: stems(n) ? at.weight > 999 ? 'האות מלאה, ואין מה להזיז.' : 'מזיז את הלבן בין שני הגזעים.' : 'קובע כמה עבה הקו הדק. 0 ו-100 נראים אותו דבר.',
-    high: `${tilt()}. הגג ${cubes(z.R)}${n === 'ח' ? ', ואין בסיס' : 'ורד'.includes(n) ? heavy || way !== 'now' ? `, והחריץ נגמר בגובה ${many(15 - z.R - z.h)}` : '' : at.weight > 950 ? '' : `, הבסיס ${cubes('כנת'.includes(n) ? 15 - z.y : z.f)}`}.` }; };
-  const tilt = () => at.high < 49.9 ? 'הלבן למעלה, למטה כבד' : at.high > 50.1 ? 'הלבן למטה, למעלה כבד' : way === 'now' ? 'המצב הרגיל' : 'באמצע';
+    high: `${tilt()}. הגג ${cubes(z.R)}${n === 'ח' ? ', ואין בסיס' : 'ורד'.includes(n) ? z.h > .1 ? `, והחריץ בגובה ${many(z.h)}` : '' : at.weight > 950 ? '' : `, הבסיס ${cubes('כנת'.includes(n) ? 15 - z.y : z.f)}`}.` });
+  const tilt = () => at.high < 49.9 ? 'הלבן למעלה, למטה כבד' : at.high > 50.1 ? 'הלבן למטה, למעלה כבד' : 'באמצע';
   const sayAll = zs => ({ weight: at.weight > 900 ? 'ב-1000 סגורות רק ח, מ, ם ו-ס. שאר האותיות כאן הן 900.' : 'כמה מהאות הוא שחור.', width: `ח ברוחב ${many(zs.ח.W)}, וכל השאר נמתחות איתה.`, side: 'ב-ח, מ, ם ו-ס הלבן זז מצד לצד. בשאר משתנה רק הקו הדק.', high: `${tilt()}. הגג ${cubes(zs.ח.R)}${at.weight > 950 ? '' : `, הבסיס של ם ${cubes(zs.ם.f)} ושל כ ${cubes(15 - zs.כ.y)}`}.` });
-  const RULE = { same: 'גג ובסיס מתנהגים כמו שני הגזעים: ב-50 שווים, והמשקל קובע כמה עבים שניהם יחד.', now: 'הכללים של היום, עם סליידר אחד לגובה.' };
+  const RULE = { same: 'כל לבן נסגר בצעדים שווים מ-100 ועד 900. השינוי הוא ב-כ, נ, ו, ר, ד ו-ת.', now: 'החוק שסגרנו ב-17:33, עם הקפיצות ב-כ, נ, ו, ר, ד ו-ת.' };
   const show = () => { const zs = Object.fromEntries([...ALL].map(c => [c, make(c)])), words = alone ? say(zs[n]) : sayAll(zs); if (alone) paintBig(zs[n]); else paintMany(zs); paintWords(zs);
     for (const b of document.querySelectorAll('#demo [data-m]')) b.ariaPressed = String((b.dataset.m === 'one') === alone); $('demo-pick').firstChild.textContent = alone ? 'לוחצים על אות כדי לראות אותה בגדול.' : group.length ? 'לוחצים כדי להוסיף או להוריד אות.' : 'לוחצים על האותיות שרוצים לראות זו ליד זו.'; for (const b of document.querySelectorAll('#demo-pick button')) b.hidden = alone;
     for (const b of $('demo-letters').children) { const c = b.dataset.n; b.ariaPressed = String(alone ? c === n : group.includes(c)); b.firstChild.innerHTML = `<g transform="translate(${N((17.5 - zs[c].W) / 2)} 0)">${ink(c, zs[c])}</g>`; }
@@ -75,11 +72,9 @@ const page = (C, ways) => { const { widthOf, draw } = C, N = x => +x.toFixed(3);
 
   // ---- the jumps, as in the lab: a hundred of weight, a cube of width, half a cube of the white to the sides and up or down. With Alt held everything moves smoothly ----
   let fine = false; const keep = (x, a, b) => Math.max(a, Math.min(b, x));
-  // where an axis may stop now. In the proposal every stop of the two balances is half a cube of black that goes from side to side, and the stops fill the whole slider. So a light weight has fewer stops: it has less black to move.
-  // In today's rules nothing moves near the two ends of the side balance in a light weight, so there the next stop is the end itself
+  // where an axis may stop now. Every stop of the two balances is half a cube of black that goes from side to side, and the stops fill the whole slider. So a light weight has fewer stops: it has less black to move.
   const stops = i => { const [, , , , lo, hi] = AXES.find(a => a[0] === i), k = Math.min(at.weight / 100, 9), even = (m, a = lo, b = hi) => Array.from({ length: m + 1 }, (_, j) => a + (b - a) * j / m), half = x => Math.max(1, Math.round(2 * x)); if (i === 'weight') return even(9); if (i === 'width') return even(8);
-    if (i === 'side') return way === 'now' ? even(16).filter(x => x < 1 || x > 99 || Math.abs(x - 50) < 100 * (k - 1) / 16 - 1e-6) : even(half(k - 1));
-    return way === 'now' ? [...even(4, 0, 50), ...even(7, 50, 100).slice(1)] : even(half(k - 1)); };
+    return even(half(k - 1)); };
   const snap = (i, v) => fine ? v : stops(i).reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
   // ---- pulling a line ----
   // the value of an axis that brings the line nearest to the hand
@@ -90,7 +85,7 @@ const page = (C, ways) => { const { widthOf, draw } = C, N = x => +x.toFixed(3);
     else if (r === 'width') put('width', reach('width', 7, 15, r, D.v + 2 * (q[0] - D.p[0])));
     else if (r === 'side') put('side', stems(n) ? reach('side', 0, 100, r, want) : D.side > 50 ? reach('side', 100, 50, r, want) : reach('side', 0, 50, r, want));
     // the line of a stem moves the weight and the balance, so that the other stem stays as it was
-    else { const W = at.width, back = x => 1 + (x - 1) * 8 / (W - 3), s = r === 'left' ? D.far - keep(want, 1, D.far - 1) : keep(want, D.far + 1, W - 1) - D.far; put('weight', 100 * keep(10 - back(s), 1, 9)); const l = r === 'left' ? D.far - (1 + (9 - at.weight / 100) * (W - 3) / 8) : D.far; const b = back(keep(l, 1, W - 2)), k = at.weight / 100; put('side', keep(way === 'now' ? 100 * (4.5 - b + k / 2) / 8 : k > 1.001 ? 100 * (1 - (b - 1) / (k - 1)) : at.side, 0, 100)); }
+    else { const W = at.width, back = x => 1 + (x - 1) * 8 / (W - 3), s = r === 'left' ? D.far - keep(want, 1, D.far - 1) : keep(want, D.far + 1, W - 1) - D.far; put('weight', 100 * keep(10 - back(s), 1, 9)); const l = r === 'left' ? D.far - (1 + (9 - at.weight / 100) * (W - 3) / 8) : D.far; const b = back(keep(l, 1, W - 2)), k = at.weight / 100; put('side', keep(k > 1.001 ? 100 * (1 - (b - 1) / (k - 1)) : at.side, 0, 100)); }
     show(); };
   const L = $('demo-letter'), spot = e => { const m = L.querySelector('.let').getScreenCTM(); return [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d, m.a]; };
   const pick = (q, touch) => { const px = 1 / q[2]; let b = null; for (const k of held) { const d = Math.hypot(q[0] - k.x, q[1] - k.y) / ((touch ? 26 : 18) * px); if (d < 1 && (!b || d < b.d)) b = { o: k.of, d }; } if (b) return b.o;
@@ -115,7 +110,7 @@ const page = (C, ways) => { const { widthOf, draw } = C, N = x => +x.toFixed(3);
   for (const b of document.querySelectorAll('#demo [data-way]')) b.onclick = () => { stop(); way = b.dataset.way; hot = []; show(); };
   $('demo-usual').onclick = () => { stop(); Object.assign(at, USUAL); hot = []; show(); };
   $('demo-text').oninput = show; addEventListener('resize', show); show(); window.demoWays = ways; window.demoDraw = draw; window.demoAt = at; window.demoLines = () => seen; };
-const code = `${formula}\nconst C=(${core})(FORM),now=(${between})(C),one=${oneHeight},glide=${even.between},ways={now:(n,k,q,W,h)=>{const o=one(h);return now(n,k,q,W,o.roof,o.base/100)},same:glide((${even.source})(FORM))};`;
+const code = `${formula}\nconst C=(${core})(FORM),glide=${between},ways={now:glide(C),same:glide((${even.source})(FORM))};`;
 const file = require.main === module && process.argv[2]; if (file) { const s = fs.readFileSync(file, 'utf8'), a = s.indexOf('<!--demo-->'), b = s.indexOf('<!--/demo-->'); if (a < 0 || b < a) throw Error('the page has no marks for the demo'); const all = `<script>(()=>{${code}(${page})(C,ways)})()</script>`; fs.writeFileSync(file, s.slice(0, a + 11) + all + s.slice(b)); console.log('demo', all.length); }
 // the calculation alone, without the page, for the tests
-module.exports = new Function(code + 'return { ways, state: now }')();
+module.exports = new Function(code + 'return { ways }')();
