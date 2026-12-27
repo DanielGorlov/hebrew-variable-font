@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הצעה: השוואה ופאנל תחתון במעבדה</title>
+<meta name="claude:search" content="A Hebrew proposal page for a font lab: sketches of a lower panel and of one comparison screen that share one clean table of letters, a table of what is good and missing in each view, ready-made views, and a list of mouse and keyboard helpers. Black letters on white with blue marks.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#161616,#f1f1f1);--soft:light-dark(#5a5a5a,#b4b4b4);--line:light-dark(#dcdcdc,#3b3b3b);--blue:light-dark(#1f6feb,#7db0ff);--tint:light-dark(#eaf2ff,#1c2a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:36px 20px 72px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h2{font-size:27px;line-height:1.2;margin:68px 0 10px}
+p{margin:0 0 14px;max-width:68ch}.lead{font-size:20px}
+.soft{color:var(--soft)}
+figure{margin:26px 0 0}img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+figcaption{margin-top:10px;color:var(--soft);font-size:15px;max-width:80ch}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th,td{text-align:start;vertical-align:top;padding:13px 0;padding-inline-end:26px;border-top:1px solid var(--line)}
+thead th{border:0;color:var(--soft);font-weight:400;font-size:15px;padding-block:0 8px}
+tbody th{font-weight:700;width:19%}
+.key{background:var(--tint);border-radius:12px;padding:20px 24px;margin-top:22px}.key p{margin:0}
+@media(max-width:700px){thead{display:none}tr{display:block;border-top:1px solid var(--line);padding-block:12px}tbody th,td{display:block;width:auto;border:0;padding:2px 0}td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}}
+</style></head><body><main>
+<h1>פאנל תחתון באותו היגיון</h1>
+<p class="lead">במקום שש לשוניות, אותה טבלה נקייה של מסך ההשוואה. כשהפאנל נמוך רואים שורה אחת: האיזון שעובדים בו עכשיו, בכל המשקלים. מושכים אותו למעלה, ומתחתיה מופיעים שאר האיזונים.</p>
+<p class="soft">זו סקיצה בלבד, מחכה לאישור.</p>
+<figure><img src="drawer-low.png" width="2880" height="1800" alt="סקיצה של מסך האות: מ גדולה למעלה, ומתחתיה שורה אחת של עשרה משקלים באיזון 50, עם 700 מסומן בכחול">
+<figcaption>פאנל נמוך: השורה של האיזון עכשיו. היא מתעדכנת בזמן שעורכים. הנקודה ליד המספר אומרת שהמשקל נעול.</figcaption></figure>
+<figure><img src="drawer-high.png" width="2880" height="1800" alt="אותו מסך עם פאנל גבוה: עוד שורות, לאיזון 100 ולאיזון 75">
+<figcaption>מושכים למעלה: עוד איזונים, באותו גודל. גוללים כדי לראות את כולם.</figcaption></figure>
+<h2>לאן הולך כל דבר שיש היום</h2>
+<table><thead><tr><th>היום</th><th>במקום זה</th></tr></thead><tbody>
+<tr><th>משקלים</th><td>השורה הראשונה בטבלה, תמיד שם.</td></tr>
+<tr><th>איזונים, הכול</th><td>השורות שמתחתיה, כשמושכים את הפאנל למעלה.</td></tr>
+<tr><th>השוואה</th><td>"אות מול אות" ו"לפני ואחרי", אותן תצוגות כמו במסך ההשוואה.</td></tr>
+<tr><th>אנימציה</th><td>יורדת מהפאנל. כפתורי ההפעלה שליד הסליידרים מזיזים את האות הגדולה עצמה, ואליהם מצטרפת גם תנועה של שניהם יחד.</td></tr>
+<tr><th>במילה</th><td>נשארת.</td></tr>
+<tr><th>"משקלים ואיזונים" שליד הכלים</th><td>יורד. הטבלה למטה מראה את אותו דבר. לחיצה על אות בטבלה מעלה אותה לעריכה.</td></tr>
+</tbody></table>
+<p style="margin-top:16px"><b>מה מפסידים:</b> היום אפשר לגרור קו ישר על אחת מהאותיות הקטנות. בהצעה עורכים רק את האות הגדולה, והקטנות מראות איך השאר זזות.</p>
+<h1 style="margin-top:96px">מסך השוואה אחד במקום שלושה</h1>
+<p class="lead">שלוש התצוגות של היום הן אותה טבלה, רק ממרחק אחר. לכן אפשר לאחד אותן: טבלה גדולה ונקייה בצד אחד, והמצב המסומן בגדול בצד השני.</p>
+<p class="soft">מאושר מ-25.12, 15:12, ונבנה עכשיו.</p>
+
+<figure><img src="all.png" width="2880" height="1800" alt="סקיצה של מסך השוואה: טבלה של ח בכל המשקלים והאיזונים, ומשמאל המצב המסומן בגדול עם מפה, סליידרים והפעלה">
+<figcaption>"כל המצבים". המסגרת הכחולה היא המצב המסומן. היא זזה עם הסליידרים, עם המפה ועם ההפעלה, והאות הגדולה משמאל זזה איתה.</figcaption></figure>
+
+<div class="key"><p><b>הידית הכחולה בין שני הצדדים היא מה שמחליף את שלושת הכפתורים.</b> גוררים אותה לצד אחד ומקבלים רק טבלה. גוררים לצד השני ומקבלים את האות הגדולה, כמו באנימציה של היום. באמצע רואים את שתיהן יחד.</p></div>
+
+<h2>מה טוב ומה חסר בכל תצוגה היום</h2>
+<table><thead><tr><th>תצוגה</th><th>מה טוב</th><th>מה חסר</th><th>איפה זה במסך החדש</th></tr></thead><tbody>
+<tr><th>טבלה</th><td data-l="מה טוב">רואים הרבה מצבים יחד, ואפשר לבחור כל משקל ואיזון.</td><td data-l="מה חסר">האותיות קטנות, יש קווים ומספרים סביב כל אחת, והטבלה לא מחוברת לסליידרים.</td><td data-l="במסך החדש">הצד הימני, גדול ונקי יותר.</td></tr>
+<tr><th>משקלים ואיזונים</th><td data-l="מה טוב">חי. מזיזים סליידר ורואים את השכנים של המצב.</td><td data-l="מה חסר">זו רק שורה אחת ועמודה אחת מתוך אותה טבלה.</td><td data-l="במסך החדש">השורה והעמודה של המסגרת הכחולה.</td></tr>
+<tr><th>אנימציה</th><td data-l="מה טוב">האות גדולה, וקפיצות לא חלקות בולטות מיד.</td><td data-l="מה חסר">אין לידה שום דבר להשוות אליו.</td><td data-l="במסך החדש">הצד השמאלי, עם כפתור הפעלה.</td></tr>
+</tbody></table>
+
+<h2>למה דף התמונות נוח יותר לעין</h2>
+<table><thead><tr><th>מה יש בדף</th><th>מה קורה במעבדה</th><th>מה אני מציע</th></tr></thead><tbody>
+<tr><th>אותיות גדולות</th><td data-l="במעבדה">הכול נדחס למסך אחד. כשמשווים שתי אותיות, כל אות קטנה בערך לחצי.</td><td data-l="ההצעה">האותיות נשארות גדולות וגוללים למטה. סליידר "גודל" לשליטה.</td></tr>
+<tr><th>שחור על לבן, בלי קווים</th><td data-l="במעבדה">כרטיסים, רשת, קווים מקווקווים ושלושה מספרים לכל אות.</td><td data-l="ההצעה">בהשוואה הקווים כבויים מההתחלה. כפתור אחד מחזיר את כולם.</td></tr>
+<tr><th>מספר אחד שעונה על שאלה</th><td data-l="במעבדה">תמיד אותם מספרים, גם כשבודקים משהו אחר.</td><td data-l="ההצעה">בוחרים איזה מספר יופיע: פינה ליד הגג, פינה ליד הרגל, חריץ, גזעים, או בלי מספר.</td></tr>
+<tr><th>לפני ואחרי</th><td data-l="במעבדה">אין.</td><td data-l="ההצעה">תצוגה מוכנה, עם הפינה מקרוב על הקוביות.</td></tr>
+</tbody></table>
+
+<figure><img src="before.png" width="2880" height="1800" alt="סקיצה של לפני ואחרי: ח לפני ועכשיו, העמודה 700 מסומנת בכחול, ומשמאל הפינה מקרוב לפני ועכשיו">
+<figcaption>"לפני ואחרי". לדוגמה, השינוי של היום בפינה של ח ב-700. מה שהשתנה מסומן בכחול לבד, ומשמאל רואים אותו מקרוב. כדי שזה יעבוד צריך כפתור "לשמור מצב", שממנו משווים.</figcaption></figure>
+
+<h2>תצוגות מוכנות בלחיצה אחת</h2>
+<table><tbody>
+<tr><th>כל המצבים</th><td>אות אחת בכל המשקלים ובחמישה איזונים.</td></tr>
+<tr><th>אות מול אות</th><td>כמה אותיות באותו משקל ואיזון, שורה לכל אות. למשל ח מול מ.</td></tr>
+<tr><th>לפני ואחרי</th><td>המצב השמור מול המצב עכשיו.</td></tr>
+<tr><th>הקצוות</th><td>רק 100, 700, 900 ו-1000, באיזון 0, 50 ו-100. שם הטעויות מתגלות קודם.</td></tr>
+<tr><th>תצוגה שלי</th><td>כל בחירה אחרת, נשמרת בשם.</td></tr>
+</tbody></table>
+<p style="margin-top:16px">את האותיות בוחרים בפס שלמעלה. לוחצים על מספר של משקל או איזון כדי להסתיר אותו או להחזיר אותו. כך הפאנל עם כל הכפתורים הקטנים כבר לא נחוץ. לחיצה על אות מסמנת אותה, לחיצה כפולה פותחת אותה לעריכה, והחזרה היא לאותו מקום.</p>
+
+<h2>עכבר וקיצורים, בכל המעבדה</h2>
+<table><tbody>
+<tr><th>גלגלת על סליידר</th><td>כל צעד בגלגלת הוא קפיצה אחת: משקל ב-100, איזון בחצי קובייה, מידה בקובייה. עם Alt הצעדים קטנים. כשגוללים את הפאנל והסליידר רק עובר מתחת לעכבר, הוא לא זז.</td></tr>
+<tr><th>שתי אצבעות על המפה</th><td>למעלה ולמטה משנה משקל, ימינה ושמאלה משנה איזון.</td></tr>
+<tr><th>גרירה על מספר</th><td>תופסים את המספר עצמו וגוררים כדי לשנות אותו.</td></tr>
+<tr><th>לחיצה כפולה על סליידר</th><td>חזרה לברירת המחדל: משקל 700, איזון 50, ובמידות המספר מהטבלה המשותפת.</td></tr>
+<tr><th>חיצים</th><td>ימינה ושמאלה משקל, למעלה ולמטה איזון. בכל מסך, כשלא נבחר חלק באות.</td></tr>
+<tr><th>להחזיק מקש</th><td>כל עוד הוא לחוץ, רואים את האות כמו שהייתה לפני השינוי.</td></tr>
+<tr><th>⌘ וגלגלת</th><td>האותיות בהשוואה גדלות וקטנות.</td></tr>
+</tbody></table>
+
+<h2>סדר הבנייה</h2>
+<p>העכבר והקיצורים כבר במעבדה. אחר כך המסך המאוחד עם התצוגות המוכנות. בסוף "לפני ואחרי" ושמירת מצבים, כי זה החלק הגדול ביותר.</p>
+</main></body></html>

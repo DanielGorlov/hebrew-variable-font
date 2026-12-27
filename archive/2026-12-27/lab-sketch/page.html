@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סקיצה: מעבדת הפונט החדשה</title>
+<style>:root{color-scheme:light;--chrome:#f1f1ef;--panel:#fbfbfa;--line:#e1e1de;--ink:#1b1b1b;--mute:#6b6b68;--faint:#b5b5b1;--paper:#fff;--glyph:#151515;--sel:#1f6feb;--soft:#e7f0ff;--low:#ff8a00;--mid:#00a3d9;--up:#e6007e;--mine:#151515}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--chrome);color:var(--ink);font:13px/1.45 Heebo,"Segoe UI",Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;border-radius:6px;padding:0}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+[hidden]{display:none!important}
+svg{display:block}h2,h3,p{margin:0}
+.app{height:100dvh;display:flex;flex-direction:column}
+.note{flex:none;background:#17325c;color:#dfe8f7;padding:5px 16px;font-size:12.5px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap}
+.note b{color:#fff}.note button{margin-inline-start:auto;color:#fff;text-decoration:underline;text-underline-offset:3px}
+
+/* letters, in a bar of their own at the very top */
+.letters{flex:none;height:var(--top);background:var(--panel);display:flex;align-items:stretch;border-bottom:1px solid var(--line);position:relative}
+.rail{flex:1;display:flex;gap:2px;overflow-x:auto;padding:5px 12px;scrollbar-width:thin}
+.lt{flex:none;border-radius:8px;display:grid;place-items:center;position:relative;padding:4px 7px}
+.lt svg{height:calc(var(--top) - 26px);width:auto}
+.lt:hover{background:var(--chrome)}
+.lt.on{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--sel)}
+.lt.many::after{content:"";position:absolute;bottom:2px;inset-inline:0;margin:auto;width:5px;height:5px;border-radius:50%;background:var(--sel)}
+.gridB{flex:none;padding:0 14px;border-inline-start:1px solid var(--line);border-radius:0;color:var(--mute)}
+.gridB:hover{color:var(--ink)}
+.over{position:absolute;top:100%;inset-inline:0;background:var(--chrome);z-index:15;padding:14px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;box-shadow:0 18px 40px rgba(0,0,0,.2);max-height:74vh;overflow:auto}
+.over .f{background:var(--paper);border-radius:9px;padding:12px 8px 7px;display:grid;justify-items:center;gap:8px;font-size:11.5px;color:var(--mute)}
+.over .f svg{height:78px;width:auto;max-width:100%}.over .f.off{background:none;box-shadow:inset 0 0 0 1px var(--line)}.over .f.on{box-shadow:inset 0 0 0 2px var(--sel)}
+
+.top{flex:none;height:46px;display:flex;align-items:stretch;gap:18px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:15px;align-self:center;white-space:nowrap}
+.places{display:flex;gap:2px;align-items:stretch}
+.places button{padding:0 12px;border-radius:0;color:var(--mute);font-size:14px;border-block:2px solid transparent;white-space:nowrap}
+.places button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--sel)}
+.step{align-self:center;display:flex}
+.acts{margin-inline-start:auto;display:flex;align-items:center;gap:3px}
+.ib{height:32px;min-width:32px;display:grid;place-items:center;padding:0 6px}
+.ib:hover:not(:disabled){background:var(--chrome)}.ib svg{width:18px;height:18px}
+.ib.pn{color:var(--faint)}.ib.pn.on{color:var(--ink)}
+.sep{width:1px;height:20px;background:var(--line);margin:0 7px}
+.saved{color:var(--mute);font-size:12px;padding:0 8px;white-space:nowrap}
+
+.main{flex:1;display:flex;min-height:0}
+.stage{flex:1;display:flex;flex-direction:column;min-height:0}
+.sub{flex:none;display:flex;align-items:center;gap:8px 12px;padding:9px 14px 7px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#e6e6e3;border-radius:8px;padding:2px;flex:none}
+.seg button{padding:5px 11px;color:var(--mute);border-radius:6px;white-space:nowrap}
+.seg button.on{background:var(--paper);color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.seg button svg{width:17px;height:17px;display:inline-block;vertical-align:-4px;margin-inline-end:5px}
+.sub .say{color:var(--mute);margin-inline-start:auto;font-size:12.5px;text-align:end}
+.boards{flex:1;min-height:0;padding:3px 12px 10px;display:grid;gap:10px;place-content:center;position:relative;overflow:hidden}
+.bd{background:var(--paper);border-radius:9px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px var(--line);position:relative}
+.bd.on{box-shadow:0 0 0 2px var(--sel)}.one .bd.on{box-shadow:none}
+.bd>svg{flex:1;width:100%;min-height:0;touch-action:none;user-select:none}
+.bd .cap{flex:none;display:flex;align-items:center;gap:3px;padding:5px 7px 6px;font-size:12.5px;min-height:31px;white-space:nowrap;overflow:hidden}
+.bd .cap b{overflow:hidden;text-overflow:ellipsis}
+.one .cap{display:none}
+.boards.long{overflow-y:auto;place-content:start center}
+.long .bd:not(.on)>svg{touch-action:pan-y}
+.lk{width:22px;height:22px;display:inline-grid;place-items:center;flex:none;color:var(--faint)}.lk svg{width:14px;height:14px}.lk.on{color:var(--mine)}.lk:hover{background:var(--chrome)}
+.lnk{color:var(--sel);font-size:12px;margin-inline-start:auto}
+.tag{font-size:11px;color:#1c7a3f;font-weight:500}
+.textv{flex:1;overflow:auto;padding:6px 18px 20px;display:grid;gap:26px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:.62em}.row .w{display:flex;gap:.11em}.row svg{height:1em;width:auto}
+
+/* drawer below: every option at every weight */
+.draw{flex:none;height:var(--bot);background:var(--paper);border-top:1px solid var(--line);display:flex;flex-direction:column;position:relative}
+.draw .hd{flex:none;display:flex;gap:10px;align-items:center;padding:6px 14px 2px;color:var(--mute);font-size:12px}
+.draw .hd .seg button{padding:3px 9px;font-size:12px}
+.tb{flex:1;overflow:auto;padding:0 14px 8px;scrollbar-width:thin}
+.tb .g{display:grid;grid-template-columns:104px repeat(9,minmax(46px,84px));gap:2px 4px;align-items:center}
+.tb .nm{font-weight:700;text-align:start;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.tb .nm.on{color:var(--ink)}.tb .nm small{display:block;font-weight:500;color:#1c7a3f;font-size:11px}
+.cl{border-radius:7px;display:grid;justify-items:center;gap:1px;padding:4px 3px 1px;font-size:11px;color:var(--mute)}
+.cl svg.l{height:46px;width:auto}
+.cl:hover{background:var(--chrome)}.cl.on{background:var(--soft);color:var(--sel);font-weight:700}
+.cl span{display:flex;align-items:center;gap:3px;height:16px}
+.cl i{width:6px;height:6px;border-radius:50%;background:var(--mine)}
+.cl.on i{background:var(--sel)}
+
+.draw .go{display:flex;align-items:center;gap:7px;background:var(--ink);color:#fff;padding:5px 13px;font-size:12.5px;font-weight:500}.draw .go svg{width:12px;height:12px}
+.tb.an{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:36px;padding:10px 24px 16px;overflow:hidden}
+#anL{height:100%;max-height:100%;width:auto;min-height:0;cursor:pointer}#anM{width:170px}
+.annum{justify-self:end;min-width:120px;max-width:230px;font-variant-numeric:tabular-nums;color:var(--mute);line-height:1.6}.annum b{display:block;font-size:21px;color:var(--ink);direction:ltr;text-align:right}.annum span{display:block}.annum p{margin-top:8px;font-size:12.5px}
+.panel{flex:none;width:var(--side);background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;position:relative;min-height:0}
+.ax{flex:none;padding:11px 15px 11px;border-bottom:1px solid var(--line);box-shadow:0 5px 12px -11px rgba(0,0,0,.4);z-index:1}
+.hdl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.nums{margin-inline-start:auto;font-size:16px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+.map{width:100%;height:auto;max-height:150px;touch-action:none;cursor:crosshair;margin:4px 0 0}
+.map text{font-size:10.5px;fill:var(--mute)}
+.sl{display:grid;grid-template-columns:38px minmax(0,1fr) auto 28px;align-items:center;gap:8px;margin-top:6px}
+.sl output{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--ink);margin:0}
+.st2{display:grid;grid-template-columns:24px 31px 24px;align-items:center;background:var(--chrome);border-radius:6px}.st2 button{height:26px;font-weight:700}.st2 button:hover:not(:disabled){background:#e1e1de}
+.play{width:28px;height:26px;display:grid;place-items:center;background:var(--chrome)}.play.on{background:var(--ink);color:#fff}.play svg{width:13px;height:13px}
+.here{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:12.5px;color:var(--mute);line-height:1.35}
+.here button{flex:none;display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--chrome);color:var(--ink);font-weight:500}
+.here button svg{width:14px;height:14px}.here button.on{background:var(--ink);color:#fff}
+.more{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:10px 15px;font-weight:700;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-inline-start:auto;width:7px;height:7px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;rotate:45deg;translate:0 -2px}
+details[open]>summary::after{rotate:225deg;translate:0 2px}
+summary small{font-weight:400;color:var(--mute);font-size:12px}
+.in{padding:0 15px 13px;display:grid;gap:10px}.in p{color:var(--mute)}
+.r{display:flex;align-items:center;gap:10px;justify-content:space-between}.r>span{white-space:nowrap}
+.m .r output{font-weight:700;font-variant-numeric:tabular-nums}
+.m{display:grid;gap:3px}.m+.m{padding-top:4px}
+.sq{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:7px;align-items:center}
+.sq button{background:var(--chrome);height:26px;font-weight:700}
+.nine{display:grid;grid-template-columns:repeat(9,1fr);gap:1px}
+.nine button{font-size:11.5px;height:22px;color:var(--faint);border-radius:4px;font-variant-numeric:tabular-nums}
+.nine button.my{color:var(--ink);font-weight:700}.nine button.on{background:var(--soft);color:var(--sel);font-weight:700}
+.nine.h button{height:16px;font-size:10px;color:var(--faint);font-weight:400}
+.btns{display:flex;flex-wrap:wrap;gap:6px}.btns button{background:var(--chrome);padding:6px 11px}.btns button:hover:not(:disabled){background:#e6e6e3}
+.btns .main{background:var(--sel);color:#fff}.btns .main:hover:not(:disabled){background:#1a60cd}
+input[type=text]{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:6px 9px}
+
+/* edges that resize a panel */
+.rz{position:absolute;z-index:6;touch-action:none}.rz:hover,.rz.on{background:var(--sel);opacity:.35}
+.rz.t{inset-inline:0;bottom:-4px;height:8px;cursor:row-resize}.rz.b{inset-inline:0;top:-4px;height:8px;cursor:row-resize}.rz.s{inset-block:0;inset-inline-start:-4px;width:8px;cursor:col-resize}
+.clean .note,.clean .letters,.clean .panel,.clean .draw{display:none}
+.toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:9px;padding:9px 15px;z-index:30;pointer-events:none}
+.help{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 28px));height:max-content;max-height:86vh;overflow:auto;background:var(--paper);border-radius:14px;box-shadow:0 20px 70px rgba(10,25,50,.4);padding:20px 24px;z-index:40}
+.help h2{font-size:17px;margin-bottom:10px}.help ul{padding-inline-start:18px;margin:0 0 14px}.help li{margin-bottom:8px}
+.shade{position:fixed;inset:0;background:rgba(15,20,30,.35);z-index:39}
+kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:var(--paper)}
+@media(max-width:760px){
+.note{padding:4px 10px;font-size:12px}.top{padding:0 8px;gap:4px;height:44px}.brand,.saved,.sep{display:none}.places button{padding:0 9px}.ib{min-width:36px;height:40px}
+.main{flex-direction:column}.panel{width:auto;height:var(--sheet);border:0;border-top:1px solid var(--line);overflow:auto}.more{overflow:visible;flex:none}.ax{position:sticky;top:0;background:var(--panel);z-index:3;padding:8px 12px}
+.map{display:none}.sl{grid-template-columns:40px minmax(0,1fr) auto 38px}.play{width:38px;height:34px}.sl input,.sq input{height:30px}.sq{grid-template-columns:40px minmax(0,1fr) 40px}.sq button{height:36px}
+.rz.s{inset-inline:0;top:-5px;bottom:auto;width:auto;height:12px;cursor:row-resize}
+.sub{padding:7px 8px 5px;gap:6px}.sub .say,.note .long{display:none}.seg button{padding:6px 9px}.sub{flex-wrap:nowrap}.sub .seg button{padding:7px 7px;font-size:12.5px}.sub [role=toolbar] span,.sub [role=toolbar] :disabled{display:none}.sub [role=toolbar] button{padding:6px 10px}.sub [role=toolbar] svg{margin:0}.boards{padding:0 8px 8px;gap:6px}
+.draw .hd{padding-inline:8px;flex-wrap:wrap}.tb.an{grid-template-columns:auto 1fr;gap:12px;padding:6px 14px 12px}#anM{display:none}.annum{min-width:104px;max-width:130px}.annum b{font-size:18px}#anL{justify-self:center;max-width:100%}.st2{grid-template-columns:34px 34px 34px}.st2 button{height:34px}.tb{padding-inline:8px}.tb .g{grid-template-columns:62px repeat(9,46px)}
+.help{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="note"><span><b>סקיצה לניסוי.</b> <span class="long">אפשר לערוך כאן באמת. </span>המעבדה שלך לא משתנה.</span><button id="reset">להתחיל מחדש</button></div>
+  <nav class="letters" id="letters" aria-label="אותיות"><div class="rail" id="rail"></div><button class="gridB" id="allB" aria-expanded="false">כל האותיות</button><div class="over" id="over" hidden></div><div class="rz t" data-rz="top"></div></nav>
+  <header class="top">
+    <span class="brand">מעבדת הפונט</span>
+    <div class="places"><button data-go="letter" id="goL"></button><button data-go="text">טקסט</button></div>
+    <div class="acts">
+      <span class="saved" id="saved"></span>
+      <button class="ib" id="undo" aria-label="ביטול פעולה"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3.5 7.5 7 11M4 7.5h8a4.5 4.5 0 0 1 0 9H8"/></svg></button>
+      <button class="ib" id="redo" aria-label="חזרה על פעולה"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4l3.5 3.5L13 11M16 7.5H8a4.5 4.5 0 0 0 0 9h4"/></svg></button>
+      <span class="sep"></span>
+      <button class="ib pn" data-pn="top" aria-label="פס האותיות"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 4h14v3.5H3z" fill="currentColor"/></svg></button>
+      <button class="ib pn" data-pn="bot" aria-label="טבלת המשקלים"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 12h14v4H3z" fill="currentColor"/></svg></button>
+      <button class="ib pn" data-pn="side" aria-label="לוח ההגדרות"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 4h5v12H3z" fill="currentColor"/></svg></button>
+      <span class="sep"></span>
+      <button class="ib" id="helpB" aria-label="איך זה עובד"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M8 8a2 2 0 1 1 2.8 1.9c-.6.3-.8.7-.8 1.3"/><path d="M10 14v.01"/></svg></button>
+    </div>
+  </header>
+  <div class="main">
+    <main class="stage">
+      <div class="sub" id="sub"></div>
+      <div class="boards" id="boards"></div>
+      <div class="textv" id="textv" hidden></div>
+      <section class="draw" id="draw" aria-label="משקלים ואיזונים"><div class="rz b" data-rz="bot"></div><div class="hd" id="drawH"></div><div class="tb" id="tb"></div></section>
+    </main>
+    <aside class="panel" id="panel" aria-label="הגדרות"><div class="rz s" data-rz="side"></div>
+      <section class="ax">
+        <div class="hdl"><span id="who"></span><span class="nums" id="nums"></span></div>
+        <svg class="map" id="map" viewBox="0 0 264 132" role="img" aria-label="מפת המשקל והאיזון"></svg>
+        <div class="sl"><label for="wt">משקל</label><input type="range" id="wt" min="100" max="900" step="100"><div class="st2"><button data-ax="t,1" aria-label="כבד יותר">+</button><output id="wtv"></output><button data-ax="t,-1" aria-label="קל יותר">−</button></div><button class="play" data-play="t" aria-label="להזיז את המשקל"></button></div>
+        <div class="sl"><label for="bl">איזון</label><input type="range" id="bl" min="0" max="100" step="1"><div class="st2"><button data-ax="b,1" aria-label="איזון, יותר">+</button><output id="blv"></output><button data-ax="b,-1" aria-label="איזון, פחות">−</button></div><button class="play" data-play="b" aria-label="להזיז את האיזון"></button></div>
+        <div class="here" id="here"></div>
+      </section>
+      <div class="more" id="more"></div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="shade" id="shade" hidden></div>
+<div class="help" id="help" role="dialog" aria-label="איך זה עובד" hidden></div>
+<script>
+const DATA={"ח":{"w":11,"sh":[[[[0,0],[11,0],[11,2],[0,2]]],[[[4,2,1],[11,2],[11,15],[3,15],[3,3.5]]],[[[9,2],[7,4,0],[7,15],[0,15],[0,5],[3,2,1]]]],"o":[{"i":"font","n":"הפונט","L":{"1":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,5,2,11,2,11,15,5,15,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,2,0,2,5,2,11,2,11,15,5,15,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,4,15,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,2,0,2,5,2,11,2,11,15,5,15,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.85,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,4,15,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,3,15,3,3.5,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,9,2,9,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.625,"v":[0,0,11,0,11,2,0,2,5,2,11,2,11,15,5,15,5,2,4,2,4,2,4,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.75,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,4,15,4,2,4,2,3,3,3,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,2,15,2,5,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}},{"i":"v7","n":"לפני הפינה האחידה","L":{"1":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,4,15,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.85,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,4,15,4,2,4,2,2,4.5,2,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,3,15,3,3.5,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,9,2,9,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.625,"v":[0,0,11,0,11,2,0,2,5,2,11,2,11,15,5,15,5,2,4,2,4,2,4,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.75,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,4,15,4,2,4,2,3,3,3,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,2,15,2,5,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}},{"i":"v3","n":"מ-03:33","L":{"1":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,4,15,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,3,15,3,3.5,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,2,0,2,10,2,11,2,11,15,10,15,10,2,9,2,9,2,9,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.625,"v":[0,0,11,0,11,2,0,2,5,2,11,2,11,15,5,15,5,2,4,2,4,2,4,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.75,"v":[0,0,11,0,11,2,0,2,4.5,2,11,2,11,15,4,15,4,3,4,2,3,3,3,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.875,"v":[0,0,11,0,11,2,0,2,4.5,2,11,2,11,15,3,15,3,4,4,2,2,4,2,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,2,0,2,4,2,11,2,11,15,2,15,2,5,4,2,1,5,1,15,0,15,0,5,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}}]},"מ":{"w":11,"sh":[[[[0,0],[11,0],[11,13],[9,15,1],[6,15],[6,10],[7,10],[9,8,0],[9,5],[10,2,1],[8,2],[5,5,0],[5,15],[0,15],[0,5],[3,2,1],[0,2]]]],"o":[{"i":"font","n":"הפונט","L":{"1":[{"b":0,"v":[0,0,11,0,11,15,11,15,4,15,4,14,10,14,10,14,10,2,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"4":[{"b":0,"v":[0,0,11,0,11,15,11,15,5,15,5,11,9,11,10,10,10,2,10,2,7,2,4,5,4,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,11,6,11,7,10,7,2,7,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,15,11,15,7,15,7,9,8.5,9,10,7.5,10,2,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,9,3.5,9,5,7.5,5,2,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,8,8,8,10,6,10,2,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,15,11,15,3,15,3,8,3,8,5,6,5,2,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,8,2,8,4,6,4,2,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,15,11,15,9,15,9,7,9,7,10,6,10,2,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,15,11,15,4,15,4,7,4,7,5,6,5,2,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8571,"v":[0,0,11,0,11,15,11,15,3,15,3,7,3,7,4,6,4,2,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,3,6,3,3.5,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,15,11,15,10,15,10,7,10,7,10,7,10,7,10,7,9,7,9,7,9,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,2,7,2,7,2,7,1,7,1,7,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]},"from":"1+2"},{"i":"eq","n":"1+2 מאוזנת","L":{"1":[{"b":0,"v":[0,0,11,0,11,15,11,15,4,15,4,14,10,14,10,14,10,2,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"4":[{"b":0,"v":[0,0,11,0,11,15,11,15,5,15,5,11,9,11,10,10,10,2,10,2,7,2,4,5,4,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.5,"v":[0,0,11,0,11,15,11,15,3.5,15,3.5,12.5,7.5,12.5,8.5,11.5,8.5,2,8.5,2,5.5,2,2.5,5,2.5,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,11,6,11,7,10,7,2,7,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,15,11,15,7,15,7,9,8.5,9,10,7.5,10,2,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.5,"v":[0,0,11,0,11,15,11,15,4.5,15,4.5,11.5,6,11.5,7.5,10,7.5,2,7.5,2,6.5,2,3.5,5,3.5,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,9,3.5,9,5,7.5,5,2,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,8,8,8,10,6,10,2,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.5,"v":[0,0,11,0,11,15,11,15,5,15,5,11,5,11,7,9,7,2,7,2,6,2,4,4,4,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,15,11,15,3,15,3,9,3,9,5,7,5,2,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,8,2,8,4,6,4,2,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,15,11,15,9,15,9,7,9,7,10,6,10,2,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.5,"v":[0,0,11,0,11,15,11,15,5.5,15,5.5,10.5,5.5,10.5,6.5,9.5,6.5,2,6.5,2,5.5,2,4.5,3,4.5,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,15,11,15,4,15,4,9,4,9,5,8,5,2,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8571,"v":[0,0,11,0,11,15,11,15,3,15,3,8,3,8,4,7,4,2,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,3,6,3,3.5,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,15,11,15,10,15,10,7,10,7,10,7,10,7,10,7,9,7,9,7,9,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,2,7,2,7,2,7,1,7,1,7,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}},{"i":"1","n":"1","L":{"1":[{"b":0,"v":[0,0,11,0,11,12,8,15,6,15,6,14,7.5,14,10,11.5,10,2,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"4":[{"b":0,"v":[0,0,11,0,11,13.5,9.5,15,5,15,5,11,7.5,11,10,8.5,10,2,10,2,7,2,4,5,4,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,13.5,9.5,15,2,15,2,11,4.5,11,7,8.5,7,2,7,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,15,11,15,7,15,7,9,8,9,10,7,10,2,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,9,3,9,5,7,5,2,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,8,8,8,10,6,10,2,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,15,11,15,3,15,3,8,3,8,5,6,5,2,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,8,2,8,4,6,4,2,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,15,11,15,9,15,9,7,9,7,10,6,10,2,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,15,11,15,4,15,4,7,4,7,5,6,5,2,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8571,"v":[0,0,11,0,11,15,11,15,3,15,3,7,3,7,4,6,4,2,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,3,6,3,3.5,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,15,11,15,10,15,10,7,10,7,10,7,10,7,10,7,9,7,9,7,9,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,2,7,2,7,2,7,1,7,1,7,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}},{"i":"m","n":"1+2","L":{"1":[{"b":0,"v":[0,0,11,0,11,15,11,15,4,15,4,14,10,14,10,14,10,2,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"4":[{"b":0,"v":[0,0,11,0,11,15,11,15,5,15,5,11,9,11,10,10,10,2,10,2,7,2,4,5,4,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,11,6,11,7,10,7,2,7,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,15,11,15,7,15,7,9,8.5,9,10,7.5,10,2,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,9,3.5,9,5,7.5,5,2,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,8,8,8,10,6,10,2,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,15,11,15,3,15,3,8,3,8,5,6,5,2,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,8,2,8,4,6,4,2,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,15,11,15,9,15,9,7,9,7,10,6,10,2,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,15,11,15,4,15,4,7,4,7,5,6,5,2,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8571,"v":[0,0,11,0,11,15,11,15,3,15,3,7,3,7,4,6,4,2,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,3,6,3,3.5,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,15,11,15,10,15,10,7,10,7,10,7,10,7,10,7,9,7,9,7,9,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,2,7,2,7,2,7,1,7,1,7,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}},{"i":"d","n":"1+2 עמוק","L":{"1":[{"b":0,"v":[0,0,11,0,11,15,11,15,2.5,15,2.5,14,8,14,10,12,10,2,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,15,11,15,7,15,7,9,8,9,10,7,10,2,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,9,3,9,5,7,5,2,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,8,8,8,10,6,10,2,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,15,11,15,3,15,3,8,3,8,5,6,5,2,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,8,2,8,4,6,4,2,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,15,11,15,9,15,9,7,9,7,10,6,10,2,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,15,11,15,4,15,4,7,4,7,5,6,5,2,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8571,"v":[0,0,11,0,11,15,11,15,3,15,3,7,3,7,4,6,4,2,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,3,6,3,3.5,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,15,11,15,10,15,10,7,10,7,10,7,10,7,10,7,9,7,9,7,9,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,2,7,2,7,2,7,1,7,1,7,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}},{"i":"2","n":"2","L":{"1":[{"b":0,"v":[0,0,11,0,11,15,11,15,2,15,2,14,8,14,10,12,10,2,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,15,11,15,7,15,7,9,8,9,10,7,10,2,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,9,3,9,5,7,5,2,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,8,8,8,10,6,10,2,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,15,11,15,3,15,3,8,3,8,5,6,5,2,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,8,2,8,4,6,4,2,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,15,11,15,9,15,9,7,9,7,10,6,10,2,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,15,11,15,4,15,4,7,4,7,5,6,5,2,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8571,"v":[0,0,11,0,11,15,11,15,3,15,3,7,3,7,4,6,4,2,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,3,6,3,3.5,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,15,11,15,10,15,10,7,10,7,10,7,10,7,10,7,9,7,9,7,9,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,2,7,2,7,2,7,1,7,1,7,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}},{"i":"3","n":"3","L":{"1":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,14,8,14,10,12,10,2,10,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"6":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,9,8,9,10,7,10,2,10,2,9,2,6,5,6,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,3,15,3,9,3,9,5,7,5,2,5,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"7":[{"b":0,"v":[0,0,11,0,11,15,11,15,8,15,8,8,8,8,10,6,10,2,10,2,9,2,7,4,7,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8333,"v":[0,0,11,0,11,15,11,15,3,15,3,8,3,8,5,6,5,2,5,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,8,2,8,4,6,4,2,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"8":[{"b":0,"v":[0,0,11,0,11,15,11,15,9,15,9,7,9,7,10,6,10,2,10,2,9,2,8,3,8,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.7143,"v":[0,0,11,0,11,15,11,15,4,15,4,7,4,7,5,6,5,2,5,2,4,2,3,3,3,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":0.8571,"v":[0,0,11,0,11,15,11,15,3,15,3,7,3,7,4,6,4,2,4,2,4,2,2,4,2,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,3,6,3,3.5,4,2,4,2,1,5,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],"9":[{"b":0,"v":[0,0,11,0,11,15,11,15,10,15,10,7,10,7,10,7,10,7,10,7,9,7,9,7,9,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"b":1,"v":[0,0,11,0,11,15,11,15,2,15,2,7,2,7,2,7,2,7,2,7,1,7,1,7,1,15,0,15,0,5,3,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}}]},"א":{"w":11,"sh":[[[[4,0],[10,0],[10,2],[4,2],[1,5,0],[1,3],[4,0,1]]],[[[4,4],[7,4],[11,8,1],[11,15],[4,15]]],[[[4,4],[4,7],[1,4,0]]],[[[1,6],[3,8,0],[3,15],[1,15]]],[[[0,0],[1,0],[1,15],[0,15]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[4,0,10,0,10,2,4,2,1,5,1,3,4,0,4,4,7,4,11,8,11,15,4,15,4,4,4,7,1,4,1,6,3,8,3,15,1,15,0,0,1,0,1,15,0,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}}]},"ס":{"w":11,"sh":[[[[7,15,1],[4,15],[0,11,1],[0,5],[3,2,1],[0,2],[0,0],[11,0],[11,11]],[[7,8],[8,8],[10,6,0],[10,2],[9,2],[7,4,0]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[7,15,4,15,0,11,0,5,3,2,0,2,0,0,11,0,11,11,7,8,8,8,10,6,10,2,9,2,7,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}}]},"ם":{"w":11,"sh":[[[[3,2,1],[0,2],[0,0],[11,0],[11,15],[0,15],[0,5]],[[7,8],[10,8],[10,2],[9,2],[7,4,0]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[3,2,0,2,0,0,11,0,11,15,0,15,0,5,7,8,10,8,10,2,9,2,7,4,0,0,0,0,0,0,0,0,0,0,0,0]}]}}]},"ו":{"w":3,"sh":[[[[2,2,0],[0,2],[0,0],[3,0],[3,15],[0,15],[0,4]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[2,2,0,2,0,0,3,0,3,15,0,15,0,4,0,0,0,0,0,0,0]}]}}]},"ת":{"w":11,"sh":[[[[2,6,0],[2,2],[1,2],[1,0],[11,0],[11,15],[4,15],[4,4],[6,2,0],[3,2],[3,15],[0,15],[0,8]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[2,6,2,2,1,2,1,0,11,0,11,15,4,15,4,4,6,2,3,2,3,15,0,15,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}}]},"ד":{"w":10,"sh":[[[[5,2,0],[0,2],[0,0],[10,0],[10,2],[8,2],[8,15],[3,15],[3,4]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[5,2,0,2,0,0,10,0,10,2,8,2,8,15,3,15,3,4,0,0,0,0,0,0,0,0,0]}]}}]},"ר":{"w":10,"sh":[[[[6,2,0],[0,2],[0,0],[10,0],[10,15],[4,15],[4,4]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[6,2,0,2,0,0,10,0,10,15,4,15,4,4,0,0,0,0,0,0,0]}]}}]},"כ":{"w":9,"sh":[[[[4,15,1],[0,15],[0,5],[6,5],[8,3,0],[8,2],[0,2],[0,0],[9,0],[9,10]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[4,15,0,15,0,5,6,5,8,3,8,2,0,2,0,0,9,0,9,10,0,0,0,0,0,0,0,0,0,0]}]}}]},"ג":{"w":6,"sh":[[[[2,0],[6,0],[6,15],[5,15],[5,2],[2,2]]],[[[0,7],[3,4,1],[4,4],[4,15],[0,15]]],[[[4,4],[6,4],[4,6,0]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[2,0,6,0,6,15,5,15,5,2,2,2,0,7,3,4,4,4,4,15,0,15,4,4,6,4,4,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}]}}]},"נ":{"w":6,"sh":[[[[5,3,0],[5,2],[3,2],[3,0],[6,0],[6,11],[2,15,1],[0,15],[0,5],[3,5]]]],"o":[{"i":"font","n":"הפונט","L":{"7":[{"b":0,"v":[5,3,5,2,3,2,3,0,6,0,6,11,2,15,0,15,0,5,3,5,0,0,0,0,0,0,0,0,0,0]}]}}]}};
+/* one method for every letter: shapes made of points, and a few locked weights. Everything else fills in from its neighbours. */
+const num=v=>+(+v).toFixed(4),half=v=>Math.sign(v)*Math.round(Math.abs(v)*2)/2,to01=v=>Math.min(1,Math.max(0,v)),sgn=v=>v>1e-6?1:v<-1e-6?-1:0;
+function mkST(w,shapes){const T={w,rings:[],arc:{},p:[],nx:[],N:0,tpl:[]};
+  shapes.forEach((rs,s)=>rs.forEach(r=>{const o=T.N,n=r.length;T.rings.push({o,n,s});
+    r.forEach((q,i)=>{T.p.push(o+(i+n-1)%n);T.nx.push(o+(i+1)%n);T.tpl.push(q[0],q[1]);if(q[2]==null)return;
+      const A=r[(i+n-1)%n],dx=sgn(q[0]-A[0]),dy=sgn(q[1]-A[1]);T.arc[o+i]=(dx*dy>0?1:0)===q[2]?{h:1,i:[dx,0],u:[0,dy],w:q[2]}:{h:0,i:[0,dy],u:[dx,0],w:q[2]}});T.N+=n}));
+  T.tpl=[...T.tpl,...Array(T.N).fill(0)];return T}
+const X=(v,i)=>v[2*i],Y=(v,i)=>v[2*i+1],R=(T,v,i)=>v[2*T.N+i];
+const cornerOf=(T,v,i)=>{const a=T.arc[i],A=T.p[i];return a?a.h?[X(v,i),Y(v,A)]:[X(v,A),Y(v,i)]:[X(v,i),Y(v,i)]};
+const dirs=(T,v,i)=>{const a=T.arc[i];if(a)return[a.i,a.u];const P=T.p[i],N=T.nx[i];return[[sgn(X(v,i)-X(v,P)),sgn(Y(v,i)-Y(v,P))],[sgn(X(v,N)-X(v,i)),sgn(Y(v,N)-Y(v,i))]]};
+const straight=(T,v,i)=>{const[a,b]=dirs(T,v,i);return Math.abs(a[0])+Math.abs(a[1])===1&&Math.abs(b[0])+Math.abs(b[1])===1&&a[0]*b[0]+a[1]*b[1]===0};
+/* how far the start (along the way in) and the end (along the way out) of an arc are from its corner */
+const reach=(T,v,i)=>{const a=T.arc[i],c=cornerOf(T,v,i),A=T.p[i];return[(c[0]-X(v,A))*a.i[0]+(c[1]-Y(v,A))*a.i[1],(X(v,i)-c[0])*a.u[0]+(Y(v,i)-c[1])*a.u[1]]};
+const radius=(T,v,i)=>T.arc[i]?Math.max(...reach(T,v,i)):R(T,v,i);
+const roomFor=(T,v,i)=>{const c=cornerOf(T,v,i),P=T.arc[i]?T.p[T.p[i]]:T.p[i],N=T.nx[i],d=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1]);return num(Math.min(d(c,[X(v,P),Y(v,P)]),d(c,[X(v,N),Y(v,N)])))};
+function setR(T,v,i,r){v=v.slice();r=Math.max(0,Math.min(r,roomFor(T,v,i)));const a=T.arc[i];if(!a){v[2*T.N+i]=r;return v}
+  const c=cornerOf(T,v,i),A=T.p[i];v[2*A]=num(c[0]-r*a.i[0]);v[2*A+1]=num(c[1]-r*a.i[1]);v[2*i]=num(c[0]+r*a.u[0]);v[2*i+1]=num(c[1]+r*a.u[1]);return v}
+/* an arc may not turn inside out */
+function fix(T,v){for(const k in T.arc){const i=+k,a=T.arc[i],[p,q]=reach(T,v,i);if(p>=-1e-6&&q>=-1e-6)continue;v=v.slice();const c=cornerOf(T,v,i),A=T.p[i];if(p<0){v[2*A]=c[0];v[2*A+1]=c[1]}if(q<0){v[2*i]=c[0];v[2*i+1]=c[1]}}return v}
+/* a line moves with both its ends, and with the far end of the arcs that touch it, so the radius stays */
+function moveEdge(T,v,i,d){v=v.slice();const A=T.p[i],k=Math.abs(X(v,A)-X(v,i))<=Math.abs(Y(v,A)-Y(v,i))?0:1,on=new Set([A,i]);if(T.arc[A])on.add(T.p[A]);if(T.arc[T.nx[i]])on.add(T.nx[i]);for(const j of on)v[2*j+k]=num(v[2*j+k]+d);return fix(T,v)}
+const lerp=(p,q,k)=>k<=0?p:k>=1?q:p.map((x,j)=>num(x+k*(q[j]-x)));
+const along=(st,b)=>{if(st.length===1||b<=st[0].b)return st[0].v;let i=0;while(i<st.length-2&&b>st[i+1].b)i++;const p=st[i],q=st[i+1];return b>=q.b?q.v:lerp(p.v,q.v,(b-p.b)/(q.b-p.b))};
+/* half cubes, and a round corner stays round */
+function neat(T,v){const o=v.map(half);for(const k in T.arc){const i=+k,a=T.arc[i],[p,q]=reach(T,v,i);if(Math.abs(p-q)>.02)continue;const c=cornerOf(T,v,i).map(half),r=half(p),A=T.p[i];o[2*A]=c[0]-r*a.i[0];o[2*A+1]=c[1]-r*a.i[1];o[2*i]=c[0]+r*a.u[0];o[2*i+1]=c[1]+r*a.u[1]}return o}
+/* the balances of one weight: its own when it is locked, otherwise worked out from the locked weights beside it */
+function stops(T,L,k){if(L[k])return L[k];const ks=Object.keys(L).map(Number).sort((a,b)=>a-b),lo=ks.filter(x=>x<k).pop(),hi=ks.find(x=>x>k);if(lo===undefined)return L[hi];if(hi===undefined)return L[lo];
+  const A=L[lo],B=L[hi],f=(k-lo)/(hi-lo),bs=[...new Set([...A,...B].map(s=>s.b))].sort((a,b)=>a-b),mix=b=>lerp(along(A,b),along(B,b),f),e0=mix(0),n0=neat(T,e0),e1=mix(1),n1=neat(T,e1);
+  return bs.map(b=>({b,v:b===0?n0:b===1?n1:mix(b).map((x,j)=>num(x+(1-b)*(n0[j]-e0[j])+b*(n1[j]-e1[j])))}))}
+const shape=(T,L,t,b)=>{const x=1+8*t,k=Math.min(9,Math.floor(x+1e-6)),p=along(stops(T,L,k),b);return x-k<1e-5?p:lerp(p,along(stops(T,L,k+1),b),x-k)};
+function paths(T,v){const out=[];for(const{o,n,s}of T.rings){
+    const cut=j=>{const i=o+(j+n)%n;let r=T.arc[i]||T.arc[T.nx[i]]?0:R(T,v,i);if(r)r=Math.min(r,roomFor(T,v,i));if(!r||!straight(T,v,i))return null;const[a,u]=dirs(T,v,i),x=X(v,i),y=Y(v,i);return{r,a:[num(x-r*a[0]),num(y-r*a[1])],b:[num(x+r*u[0]),num(y+r*u[1])],w:a[0]*u[1]-a[1]*u[0]>0?1:0}};
+    const l=cut(-1);let d='M'+(l?l.b:[X(v,o+n-1),Y(v,o+n-1)]).join(' ');
+    for(let j=0;j<n;j++){const i=o+j,a=T.arc[i],c=a?null:cut(j);if(a){const A=T.p[i],rx=num(Math.abs(X(v,i)-X(v,A))),ry=num(Math.abs(Y(v,i)-Y(v,A)));d+=rx&&ry?`A${rx} ${ry} 0 0 ${a.w} ${X(v,i)} ${Y(v,i)}`:`L${X(v,i)} ${Y(v,i)}`}else d+=c?`L${c.a.join(' ')}A${c.r} ${c.r} 0 0 ${c.w} ${c.b.join(' ')}`:`L${X(v,i)} ${Y(v,i)}`}
+    out[s]=(out[s]||'')+d+'Z'}return out}
+/* change a shape in the weight and balance you are looking at. where = {w: all weights, b: only this balance} */
+const lock=(T,L,k)=>{if(!L[k])L[k]=stops(T,L,k).map(s=>({b:s.b,v:s.v.slice()}))};
+function stopAt(st,b){let s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;const v=along(st,b).slice();if(st.length===1)st.push({b:1,v:st[0].v.slice()});s=st.find(s=>Math.abs(s.b-b)<.012);if(s)return s;s={b,v};st.push(s);st.sort((p,q)=>p.b-q.b);return s}
+function change(T,L,k,b,op,where){if(!where.w)lock(T,L,k);const ks=where.w?Object.keys(L).map(Number):[k];
+  for(const j of ks){if(where.b&&j===1&&k!==1)continue;if(!where.b||j===1)L[j]=L[j].map(s=>({b:s.b,v:fix(T,op(s.v))}));else{const st=L[j];if(st.length===1)st.push({b:1,v:st[0].v.slice()});const s=stopAt(st,b);s.v=fix(T,op(s.v))}}}
+
+const $=i=>document.getElementById(i),r1=v=>+(+v).toFixed(2),copy=o=>JSON.parse(JSON.stringify(o));
+const ABC='אבגדהוזחטיכךלמםנןסעפףצץקרשת',FAM={'ש':14,'ת':12,'ט':11,'ב':11,'ה':11,'פ':11,'ק':11,'ע':11,'צ':10,'ף':10,'ץ':10,'ל':9,'ך':9,'ז':6,'י':3,'ן':3};
+const T={};for(const n in DATA)T[n]=mkST(DATA[n].w,DATA[n].sh);
+let M=Object.fromEntries(Object.keys(DATA).map(n=>[n,copy(DATA[n].o)]));
+const S={place:'letter',n:'מ',o:'font',t:.25,b:0,want:[.25,0],view:'opts',tool:'move',on:false,sel:null,allW:false,oneB:false,by:'w',tab:'w',grid:true,guides:false,ghost:0,ol:.1,words:'סוחר נחמד מוכר מנגו אדום',size:96,play:null,an:{on:!matchMedia('(prefers-reduced-motion:reduce)').matches,way:'all',speed:1},ui:{top:[1,76],bot:[1,196],side:[1,304]},open:{meas:1,sel:1}};
+const phone=()=>innerWidth<=760;
+try{const u=JSON.parse(localStorage.getItem('hf-sketch2-ui')||'null');if(u)for(const k of['n','view','tool','by','tab','grid','guides','ghost','ol','words','size','an','ui','open'])if(k in u)S[k]=u[k];else;else if(phone()){S.ui.bot[0]=0;S.ui.top[1]=60}}catch{}
+const keepUi=()=>{try{localStorage.setItem('hf-sketch2-ui',JSON.stringify(S))}catch{}};
+const K=()=>Math.round(1+8*S.t),opts=(n=S.n)=>M[n]||[],opt=(i=S.o,n=S.n)=>opts(n).find(o=>o.i===i)||opts(n)[0];
+const val=(n,o,t,b)=>shape(T[n],o.L,t,b);
+
+/* moving on the axes: whole cubes in the weight, half cubes in the balance, and the white stays centred where it is */
+const snapB=(t,b)=>t<=0?0:to01((8*t+1-half(8*t+1-b*8*t))/(8*t)),keepB=t=>{const[u,b]=S.want;return t===0?0:b===0||b===1?b:to01((1-u*(1-2*b)/t)/2)},bAt=k=>snapB((k-1)/8,keepB((k-1)/8));
+const setT=v=>{stop();S.t=Math.round(to01(v)*8)/8;S.b=snapB(S.t,keepB(S.t));go()},setB=v=>{stop();S.b=snapB(S.t,to01(v));S.want=[S.t,S.b];go()};
+const balances=t=>t?[...new Set([0,.17,.33,.5,.67,.83,1].map(b=>snapB(t,b)))]:[0];
+
+/* ink */
+const inkD=(ds,fill='var(--glyph)')=>ds.map(d=>`<path d="${d}" fill="${fill}" fill-rule="evenodd"${S.ol?` stroke="${fill}" stroke-width="${2*S.ol}" stroke-miterlimit="3"`:''}/>`).join('');
+const small=(n,o,t,b,cls='')=>{if(!M[n]){const w=FAM[n]||8;return`<svg class="${cls}" viewBox="-.45 -.45 ${w+.9} 15.9" aria-hidden="true"><rect x=".1" y=".1" width="${w-.2}" height="14.8" fill="none" stroke="#d3d3cf" stroke-width=".18" stroke-dasharray=".7 .5"/><text x="${w/2}" y="9.4" font-size="6" text-anchor="middle" fill="#a9a9a4">${n}</text></svg>`}
+  return`<svg class="${cls}" viewBox="-.45 -.45 ${T[n].w+.9} 15.9" aria-hidden="true">${inkD(paths(T[n],val(n,o,t,b)))}</svg>`};
+
+/* which lines and points are really on the edge of the ink (parts of one shape can lie inside another) */
+const cx=document.createElement('canvas').getContext('2d');
+function edgeOf(n,v){const P=paths(T[n],v).map(d=>new Path2D(d)),ink=(x,y)=>P.some(p=>cx.isPointInPath(p,x,y,'evenodd')),st=T[n],e=new Set,p=new Set;
+  for(let i=0;i<st.N;i++){const A=st.p[i],x=X(v,i),y=Y(v,i);let a=0;for(let q=0;q<8;q++)a+=ink(x+.07*Math.cos(q*Math.PI/4+.3),y+.07*Math.sin(q*Math.PI/4+.3));if(a&&a<8)p.add(i);
+    if(st.arc[i])continue;const dx=x-X(v,A),dy=y-Y(v,A),l=Math.hypot(dx,dy);if(l<.05)continue;for(const f of[.2,.5,.8]){const mx=X(v,A)+dx*f,my=Y(v,A)+dy*f;if(ink(mx-dy/l*.05,my+dx/l*.05)!==ink(mx+dy/l*.05,my-dx/l*.05)){e.add(i);break}}}
+  return{e,p}}
+const mid=(st,v,i)=>{const c=cornerOf(st,v,i);if(!st.arc[i])return c;const a=st.arc[i],[p,q]=reach(st,v,i),k=1-Math.SQRT1_2;return[c[0]-a.i[0]*p*k+a.u[0]*q*k,c[1]-a.i[1]*p*k+a.u[1]*q*k]};
+const canRound=(st,v,i)=>st.arc[i]?true:!st.arc[st.nx[i]]&&straight(st,v,i);
+function hit(n,v,x,y,tol){const st=T[n],vis=edgeOf(n,v),far=(a,b)=>Math.hypot(a-x,b-y);let best=null,d=1e9;const put=(q,t,i)=>{if(q<d){d=q;best={t,i}}};
+  if(S.tool==='round'){for(let i=0;i<st.N;i++)if(canRound(st,v,i)&&(vis.p.has(i)||vis.p.has(st.p[i])&&st.arc[i])){const m=mid(st,v,i),c=cornerOf(st,v,i);put(Math.min(far(...m),far(...c)),'c',i)}return d<Math.max(1.5,tol*2)?best:null}
+  for(const i of vis.p)if(!(R(st,v,i)>0))put(far(X(v,i),Y(v,i)),'p',i);if(d<tol*.7)return best;d=1e9;best=null;
+  for(let i=0;i<st.N;i++){if(st.arc[i]){if(radius(st,v,i)>.2)put(far(...mid(st,v,i)),'c',i)}else if(R(st,v,i)>0&&vis.p)put(far(...cornerOf(st,v,i)),'c',i)}
+  for(const i of vis.e){const A=st.p[i],ax=X(v,A),ay=Y(v,A),dx=X(v,i)-ax,dy=Y(v,i)-ay,f=to01(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));put(far(ax+f*dx,ay+f*dy),'e',i)}
+  return d<tol?best:null}
+const flat=(st,v,i)=>Math.abs(X(v,st.p[i])-X(v,i))>Math.abs(Y(v,st.p[i])-Y(v,i));
+
+/* measures: handles on groups of points, nothing more. Any point, line or corner that is marked becomes one too */
+const mv=(v,ps,k,d)=>{v=v.slice();for(const i of ps)v[2*i+k]=num(v[2*i+k]+d);return v},Rm=(n,name,i)=>({id:'r'+i,n:name,s:.5,get:v=>radius(T[n],v,i),set:(v,x)=>setR(T[n],v,i,x),lim:v=>[0,Math.min(8,roomFor(T[n],v,i))]});
+const mm=T['מ'],slitIn=v=>{v=v.slice();for(const i of[4,5])v[2*i]=Math.min(v[2*i],v[14]);return setR(mm,v,7,radius(mm,v,7))};
+const MEAS={'מ':[
+  {id:'l',n:'גזע שמאל',s:1,get:v=>X(v,12),set:(v,x)=>slitIn(mv(v,[4,5,10,11,12],0,x-X(v,12))),lim:v=>[1,X(v,8)-1]},
+  {id:'r',n:'גזע ימין',s:1,get:v=>11-X(v,8),set:(v,x)=>slitIn(mv(v,[6,7,8,9],0,11-x-X(v,8))),lim:v=>[1,10-X(v,12)]},
+  {id:'s',n:'רוחב החריץ',s:1,get:v=>X(v,4)-X(v,12),set:(v,x)=>slitIn(mv(v,[4,5],0,X(v,12)+x-X(v,4))),lim:v=>[1,X(v,8)-X(v,12)]},
+  {id:'f',n:'גובה הרגל',s:1,get:v=>15-Y(v,5),set:(v,x)=>slitIn(mv(v,[5,6,7],1,15-x-Y(v,5))),lim:v=>[1,14-Y(v,8)]},
+  Rm('מ','פינה פנימית של הרגל',7),Rm('מ','פינה חיצונית של הרגל',3),Rm('מ','פינה פנימית למעלה',11),Rm('מ','כתף',15)],
+ 'ח':[
+  {id:'l',n:'גזע שמאל',s:1,get:v=>X(v,11),set:(v,x)=>moveEdge(T['ח'],v,11,x-X(v,11)),lim:v=>[1,X(v,7)-1]},
+  {id:'r',n:'גזע ימין',s:1,get:v=>11-X(v,7),set:(v,x)=>moveEdge(T['ח'],v,8,11-x-X(v,7)),lim:v=>[1,10-X(v,11)]},
+  Rm('ח','פינה פנימית משמאל',10),Rm('ח','פינה פנימית מימין',4),Rm('ח','כתף',14)]};
+const numsOf=(n,v)=>{const m=MEAS[n];if(!m)return null;const a=m[0].get(v),c=m[1].get(v);return[a,11-a-c,c]};
+function marked(){const s=S.sel,n=S.n;if(!s||!M[n])return[];const st=T[n];
+  if(s.t==='c')return[{...Rm(n,'רדיוס הפינה',s.i),id:'mc'}];const pos=(k,name,set)=>({id:'m'+k,n:name,s:1,get:v=>v[2*s.i+k],set,lim:()=>[-2,k?17:st.w+2]});
+  if(s.t==='p')return[0,1].map(k=>pos(k,k?'מרחק מלמעלה':'מרחק משמאל',(v,x)=>mv(v,[s.i],k,x-v[2*s.i+k])));
+  const k=flat(st,val(n,opt(),S.t,S.b),s.i)?1:0;return[pos(k,k?'מרחק מלמעלה':'מרחק משמאל',(v,x)=>moveEdge(st,v,s.i,x-v[2*s.i+k]))]}
+
+/* changes, undo and saving */
+const past=[],next=[];let lastKey='',lastAt=0;
+const remember=(key,n=S.n,j)=>{const now=Date.now();if(key&&key===lastKey&&now-lastAt<900){lastAt=now;return}lastKey=key;lastAt=now;past.push({n,j:j||JSON.stringify(n==='*'?M:M[n])});if(past.length>200)past.shift();next.length=0};
+function back(from,to){const x=from.pop();if(!x)return;to.push({n:x.n,j:JSON.stringify(x.n==='*'?M:M[x.n])});lastKey='';if(x.n==='*'){M=JSON.parse(x.j);Object.keys(M).forEach(save)}else{M[x.n]=JSON.parse(x.j);if(S.n!==x.n){S.n=x.n;S.sel=null}save(x.n)}if(!opts().some(o=>o.i===S.o))S.o='font';go()}
+const mine=o=>{if(o.i==='font'){o.fr??={};if(S.allW){o.from='';o.fr={}}else o.fr[K()]=''}};
+/* one change, at the weight and balance on the screen, or wider if he asked for it */
+function edit(op,key){stop();S.t=Math.round(S.t*8)/8;remember(key);const o=opt();change(T[S.n],o.L,K(),S.b,op,{w:S.allW,b:S.oneB&&K()>1});mine(o);save();go()}
+const AT={},wait={};let db=null;const idx=n=>'l'+ABC.indexOf(n);
+function save(n=S.n){AT[n]=Date.now();const j=JSON.stringify(M[n]);try{localStorage.setItem('hf-sketch2-'+idx(n),JSON.stringify({at:AT[n],j}))}catch{}$('saved').textContent='נשמר';if(db){clearTimeout(wait[n]);wait[n]=setTimeout(()=>push(n),500)}}
+const busy={};async function push(n){if(busy[n]){wait[n]=setTimeout(()=>push(n),400);return}busy[n]=1;$('saved').textContent='שומר…';try{await db.doc('sketch/'+idx(n)).set({at:AT[n],j:JSON.stringify(M[n])});$('saved').textContent='נשמר'}catch{$('saved').textContent='נשמר רק במכשיר הזה'}busy[n]=0}
+for(const n in M)try{const s=JSON.parse(localStorage.getItem('hf-sketch2-'+idx(n))||'null');if(s){M[n]=JSON.parse(s.j);AT[n]=s.at}}catch{}
+(async()=>{try{db=await window.claude?.use?.('db')||null;if(!db)return;db.collection('sketch').onSnapshot(s=>{if(D)return;let c=false;for(const d of s.docs){const n=ABC[+d.id.slice(1)],x=d.data();if(M[n]&&x&&x.at>(AT[n]||0)){M[n]=JSON.parse(x.j);AT[n]=x.at;c=true}}if(c)go()},()=>{})}catch{}})();
+
+/* options: the font is one of them, and any weight can be taken from another one */
+const same=(p,q)=>p.length===q.length&&p.every((s,i)=>Math.abs(s.b-q[i].b)<.001&&s.v.every((x,j)=>Math.abs(x-q[i].v[j])<.001));
+const inFont=(o,k)=>same(stops(T[S.n],o.L,k),stops(T[S.n],opt('font').L,k));
+function take(i,k){const o=opt(i),f=opt('font');remember('');if(k){f.L[k]=copy(stops(T[S.n],o.L,k));(f.fr??={})[k]=o.n;toast(`משקל ${k}00 של ${o.n} נכנס לפונט.`)}else{f.L=copy(o.L);f.fr={};f.from=o.n;toast(`${o.n} נכנסה לפונט, בכל המשקלים.`)}save();go()}
+function dup(){const o=opt(),i='u'+Date.now().toString(36),base=o.i==='font'?'מהפונט':o.n;let k=2,name=base+' '+k;while(opts().some(x=>x.n===name))name=base+' '+ ++k;remember('');const l=M[S.n];l.splice(l.indexOf(o)+1,0,{i,n:name,L:copy(o.L)});S.o=i;if(S.view==='one')S.view='opts';save();go()}
+function drop(){const l=M[S.n],o=opt();if(o.i==='font')return;remember('');l.splice(l.indexOf(o),1);S.o='font';save();go();toast(`${o.n} הוסרה. אפשר להחזיר עם החץ למעלה.`)}
+function toggleLock(o=opt(),k=K()){remember('');if(o.L[k]){if(Object.keys(o.L).length<2){past.pop();toast('צריך לפחות משקל נעול אחד.');return}delete o.L[k];if(o.fr)delete o.fr[k]}else lock(T[S.n],o.L,k);save();go()}
+
+/* the boards */
+const LOCK={on:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>',no:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.4-1"/></svg>'};
+const VIEWS={one:'אות אחת',opts:'כל האפשרויות',wts:'כל המשקלים'};
+const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):S.view==='wts'?[9,8,7,6,5,4,3,2,1].map(k=>({o:opt(),t:(k-1)/8,b:bAt(k)})):[{o:opt(),t:S.t,b:S.b}];
+const active=c=>c.o.i===S.o&&(S.view!=='wts'||Math.abs(c.t-S.t)<.06);
+function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view==='one',mx=one?2:1,my=one?1.3:.8,x0=-mx,y0=-my,W=w+2*mx,H=15+2*my;let g='';
+  if(S.ghost)g+=paths(st,val(n,c.o,S.ghost===1?0:1,S.ghost===1?0:c.b)).map(d=>`<path d="${d}" fill="none" stroke="#e8a13a" stroke-width=".1"/>`).join('');let o=inkD(paths(st,v));
+  if(S.grid&&(one||on)){let l='';for(let i=Math.ceil(x0);i<=w+mx;i++)l+=`M${i} ${y0}V${y0+H}`;for(let j=Math.ceil(y0);j<=15+my;j++)l+=`M${x0} ${j}H${w+mx}`;o+=`<path d="${l}" stroke="#8d8d89" stroke-opacity=".34" stroke-width=".035" fill="none"/>`}
+  if(S.guides)o+=[[4,'--up'],[5,'--mid'],[8,'--low']].map(([y,q])=>`<path d="M${x0} ${y}H${w+mx}" stroke="var(${q})" stroke-width=".07"/>`).join('');o+=g;
+  if(on&&S.on&&!S.play){const vis=edgeOf(n,v),s=S.sel,q=one?.17:.22;
+    if(s?.t==='e'&&s.i<st.N)o+=`<path d="M${X(v,st.p[s.i])} ${Y(v,st.p[s.i])}L${X(v,s.i)} ${Y(v,s.i)}" stroke="var(--sel)" stroke-width=".26" stroke-linecap="round"/>`;
+    if(s?.t==='c'){const C=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),[p1,q1]=st.arc[s.i]?reach(st,v,s.i):[R(st,v,s.i),R(st,v,s.i)],r=Math.max(p1,q1);o+=r?`<path d="M${C[0]-a[0]*p1} ${C[1]-a[1]*p1}A${p1||.01} ${q1||.01} 0 0 ${a[0]*u[1]-a[1]*u[0]>0?1:0} ${C[0]+u[0]*q1} ${C[1]+u[1]*q1}" fill="none" stroke="var(--sel)" stroke-width=".26"/>`:`<circle cx="${C[0]}" cy="${C[1]}" r=".42" fill="none" stroke="var(--sel)" stroke-width=".12"/>`}
+    if(S.tool==='round'){for(let i=0;i<st.N;i++)if(canRound(st,v,i)&&(vis.p.has(i)||st.arc[i]&&vis.p.has(st.p[i]))){const m=mid(st,v,i);o+=`<circle cx="${m[0]}" cy="${m[1]}" r="${q*1.25}" fill="${s?.t==='c'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}}
+    else for(const i of vis.p)o+=R(st,v,i)>0?`<circle cx="${X(v,i)}" cy="${Y(v,i)}" r="${q}" fill="none" stroke="var(--sel)" stroke-width=".07"/>`:`<rect x="${X(v,i)-q}" y="${Y(v,i)-q}" width="${2*q}" height="${2*q}" fill="${s?.t==='p'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}
+  return`<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="האות ${n}, ${c.o.n}, משקל ${Math.round(100+800*c.t)}">${o}</svg>`}
+function boards(){const B=$('boards');B.className='boards '+(S.view==='one'?'one':'');if(!M[S.n]){B.style.gridTemplateColumns='';B.innerHTML=`<p style="color:var(--mute);text-align:center">האות ${S.n} עוד לא עוצבה.</p>`;return}
+  const l=list(),k=K(),one=S.view==='one',W=B.clientWidth-(phone()?16:24),H=B.clientHeight-(phone()?12:14),gap=phone()?6:10,cap=one?0:31,as=(T[S.n].w+(one?4:2))/(15+(one?2.6:1.6));let best=[0,1];
+  for(let c=1;c<=l.length;c++){const r=Math.ceil(l.length/c),h=Math.min((H-gap*(r-1))/r-cap,((W-gap*(c-1))/c)/as);if(h>best[0]+.5)best=[h,c]}
+  const least=Math.min(W,phone()?108:92);if(!one&&best[0]*as<least){const c=Math.max(1,Math.floor((W+gap)/(least+gap)));best=[((W-gap*(c-1))/c)/as,c]}
+  const[h,c]=best,w=h*as;B.classList.toggle('long',!one&&Math.ceil(l.length/c)*(h+cap+gap)-gap>H+1);B.style.gridTemplateColumns=`repeat(${c},${Math.floor(w)}px)`;B.style.gridAutoRows=Math.floor(h+cap)+'px';
+  B.innerHTML=l.map((x,i)=>{const on=active(x),q=Math.round(1+8*x.t),lk=!!x.o.L[q],nm=S.view==='wts'?q+'00':x.o.n,f=x.o.i==='font',src=f&&S.view==='opts'?(x.o.fr?.[q]??(lk?x.o.from:''))||'':'';
+    return`<div class="bd ${on?'on':''}" data-x="${i}">${art(x,on)}<div class="cap"><b><bdi>${nm}</bdi></b><button class="lk ${lk?'on':''}" ${w<112&&S.view!=='wts'?'hidden':''} data-lock="${i}" aria-label="${lk?'משקל נעול':'משקל שמתמלא לבד'}">${lk?LOCK.on:LOCK.no}</button>${w<140?'':f||S.view==='wts'?src?`<span class="tag">מתוך <bdi>${src}</bdi></span>`:'':inFont(x.o,k)?'<span class="tag">בפונט</span>':`<button class="lnk" data-take="${x.o.i}">לפונט</button>`}</div></div>`}).join('')}
+
+/* below: every option at every weight, or at every balance */
+function drawer(){if(!S.ui.bot[0]||S.place!=='letter')return;const k=K();$('drawH').innerHTML=`${seg('tab',[['w','משקלים'],['b','איזונים'],['a','אנימציה']])}${S.tab==='a'?anBar():''}<span>${!M[S.n]||S.tab==='a'?'':S.tab==='w'?'נקודה שחורה: משקל נעול. השאר מתמלאים לבד בין הנעולים.':k===1?'במשקל 100 אין מה לאזן.':`האיזון במשקל ${k}00. נקודה שחורה: איזון נעול.`}</span>`;
+  $('tb').classList.toggle('an',S.tab==='a');if(!M[S.n]){$('tb').innerHTML='';return}if(S.tab==='a'){if(!$('anL'))$('tb').innerHTML='<div class="annum"><b id="anN"></b><span id="anT"></span><span id="anB"></span><p id="anS"></p></div><svg id="anL" role="img" aria-label="האות זזה בין הצירים"></svg><svg id="anM" viewBox="0 0 264 132" aria-hidden="true"></svg>';anDraw();anGo();return}const hh=Math.max(26,Math.min(120,S.ui.bot[1]-34-34*1)),rows=opts().length,sz=rows>1?Math.max(30,Math.min(hh,58)):hh,bs=balances(S.t),cols=S.tab==='w'?9:bs.length;
+  $('tb').innerHTML=`<div class="g" style="grid-template-columns:${phone()?76:104}px repeat(${cols},minmax(46px,${Math.round(sz*1.35)}px))">${opts().map(o=>{const on=o.i===S.o;return`<button class="nm ${on?'on':''}" data-opt="${o.i}"><bdi>${o.n}</bdi></button>`+(S.tab==='w'?[9,8,7,6,5,4,3,2,1].map(q=>{const b=bAt(q);return cell(o,(q-1)/8,b,on&&q===k,!!o.L[q],q+'00',sz)}):bs.map(b=>{const m=numsOf(S.n,val(S.n,o,S.t,b));return cell(o,S.t,b,on&&Math.abs(b-S.b)<.04,!!o.L[k]&&o.L[k].some(s=>Math.abs(s.b-b)<.012),m?m.map(r1).join('|'):Math.round(b*100),sz)})).join('')}).join('')}</div>`}
+const cell=(o,t,b,on,dot,l,h)=>`<button class="cl ${on?'on':''}" data-opt="${o.i}" data-t="${t}" data-b="${b}">${small(S.n,o,t,b,'l').replace('<svg ',`<svg style="height:${h}px" `)}<span>${dot?'<i></i>':''}<bdi dir="ltr">${l}</bdi></span></button>`;
+
+/* the panel */
+const seg=(key,items)=>`<div class="seg" role="group">${items.map(([v,l,off])=>`<button data-set="${key}" data-v="${v}" class="${String(S[key])===String(v)?'on':''}" ${off?'disabled':''}>${l}</button>`).join('')}</div>`;
+const fold=(k,t,s,body)=>`<details data-k="${k}" ${S.open[k]?'open':''}><summary>${t}<small>${s||''}</small></summary><div class="in">${body}</div></details>`;
+const block=(m,p)=>`<div class="m" data-m="${p}${m.id}"><div class="r"><span>${m.n}</span><output></output></div><div class="sq"><button data-st="1" aria-label="${m.n}, יותר">+</button><input type="range" aria-label="${m.n}"><button data-st="-1" aria-label="${m.n}, פחות">−</button></div><div class="nine"></div></div>`;
+let sig='';
+function panel(){const n=S.n,has=!!M[n],o=has&&opt(),mk=marked(),k=K(),s=[S.place,n,S.o,S.by,S.allW,S.oneB,k===1,JSON.stringify(S.sel&&{...S.sel,f:mk.map(m=>m.id)}),opts().map(x=>x.i+x.n).join(),S.grid,S.guides,S.ghost,has&&opts().map(x=>inFont(x,k)?1:0).join('')].join('~');
+  if(s!==sig&&!(s.split('~').slice(0,8).join()===sig.split('~').slice(0,8).join()&&document.activeElement?.id==='nameI')){sig=s;const y=$('more').scrollTop;
+    const look=fold('look','תצוגה','',(S.place==='letter'?`<div class="r"><span>רשת קוביות</span>${seg('grid',[[true,'כן'],[false,'לא']])}</div><div class="r"><span>קווי עזר</span>${seg('guides',[[true,'כן'],[false,'לא']])}</div><div class="r"><span>משקל אחר ברקע</span>${seg('ghost',[[0,'בלי'],[1,'100'],[9,'900']])}</div>`:'')+`<div class="r"><span>קו מתאר</span><input type="range" id="olI" min="0" max=".4" step=".05" value="${S.ol}" aria-label="עובי קו המתאר"></div>`);
+    if(S.place==='text')$('more').innerHTML=fold('txt','טקסט','',`<input type="text" id="wordsI" value="${S.words}" aria-label="הטקסט"><div class="btns">${[['סוחר נחמד מוכר מנגו אדום','משפט'],['מוכרת חתמה סמך נתח','עוד משפט'],[ABC.replace(/[ךןףץ]/g,''),'אלפבית']].map(([w,l])=>`<button data-w="${w}">${l}</button>`).join('')}</div><div class="r"><span>גודל</span><input type="range" id="sizeI" min="40" max="220" step="4" value="${S.size}" aria-label="גודל"></div>`)+look;
+    else if(!has)$('more').innerHTML=fold('meas','מידות','','<p>כשתהיה כאן אות, המידות שלה יופיעו בכל משקל ובכל איזון.</p>')+look;
+    else $('more').innerHTML=`<div class="in" style="padding-top:12px;border-bottom:1px solid var(--line)"><b>השינוי חל על</b><div style="display:flex;flex-wrap:wrap;gap:6px">${seg('allW',[[false,'המשקל הזה'],[true,'כל המשקלים']])}${seg('oneB',[[false,'כל האיזונים'],[true,'האיזון הזה',k===1]])}</div></div>`
+      +fold('sel','מה שמסומן באות',mk.length?{p:'נקודה',e:'קו',c:'פינה'}[S.sel.t]:'',mk.length?mk.map(m=>block(m,'')).join(''):`<p>לוחצים על קו, על נקודה או על פינה באות. המידה שלהם תופיע כאן, בכל המשקלים.</p>`)
+      +fold('meas','מידות',MEAS[n]?'':'',`<div class="r"><span>להשוות</span>${seg('by',[['w','בין משקלים'],['b','בין איזונים']])}</div><div class="nine h" id="nineH"></div>`+(MEAS[n]?MEAS[n].map(m=>block(m,'')).join(''):'<p>לאות הזו עוד אין מידות קבועות. כל קו או פינה שמסמנים מקבלים מידה משלהם, למעלה.</p>'))
+      +fold('opt','אפשרויות',String(opts().length),`<div class="btns">${opts().map(x=>`<button data-opt="${x.i}" class="${x.i===S.o?'main':''}"><bdi>${x.n}</bdi></button>`).join('')}</div>${o.i==='font'?'<p>הפונט הוא התוצאה. לכל משקל אפשר לקחת צורה מאפשרות אחרת, ואפשר גם לערוך אותו ישר.</p>':`<input type="text" id="nameI" value="${o.n.replace(/"/g,'&quot;')}" aria-label="שם האפשרות"><div class="btns"><button data-take="${o.i}" ${inFont(o,k)?'disabled':''}>לשים את ${k}00 בפונט</button><button data-takeall="${o.i}">לשים את כולה בפונט</button></div>`}<div class="btns"><button data-dup>לשכפל</button>${o.i==='font'?'':'<button data-drop>להסיר</button>'}</div>`)+look;
+    $('more').scrollTop=y}
+  if(S.place==='letter'&&has){const bs=S.by==='w'?[9,8,7,6,5,4,3,2,1]:balances(S.t),h=$('nineH');if(h){h.style.gridTemplateColumns=`repeat(${bs.length},1fr)`;h.innerHTML=S.by==='w'?bs.map(q=>`<button data-t="${(q-1)/8}" data-keep>${q}00</button>`).join(''):bs.map((b,i)=>`<button data-t="${S.t}" data-b="${b}">${i===0?'מימין':i===bs.length-1&&i?'משמאל':''}</button>`).join('')}
+    const v=val(n,o,S.t,S.b);for(const m of[...mk,...(MEAS[n]||[])]){const e=$('more').querySelector(`[data-m="${m.id}"]`);if(!e)continue;const x=r1(m.get(v)),[lo,hi]=m.lim(v),i=e.querySelector('input'),f=m.s===1?r1(((x%1)+1)%1):0;e.querySelector('output').textContent=x;i.step=m.s;i.min=lo+f-(f&&lo+f-1>=lo?1:0);i.max=Math.max(hi,x);if(+i.value!==x)i.value=x;e.querySelectorAll('.sq button')[0].disabled=x>=hi-.01;e.querySelectorAll('.sq button')[1].disabled=x<=lo+.01;
+      const N=e.querySelector('.nine');N.style.gridTemplateColumns=`repeat(${bs.length},1fr)`;N.innerHTML=S.by==='w'?bs.map(q=>`<button data-t="${(q-1)/8}" data-keep class="${o.L[q]?'my':''} ${q===k?'on':''}">${r1(m.get(val(n,o,(q-1)/8,bAt(q))))}</button>`).join(''):bs.map(b=>`<button data-t="${S.t}" data-b="${b}" class="${o.L[k]?.some(s=>Math.abs(s.b-b)<.012)?'my':''} ${Math.abs(b-S.b)<.04?'on':''}">${r1(m.get(val(n,o,S.t,b)))}</button>`).join('')}}}
+const at2=(t,b)=>[132+(1-2*b)*t*104,122-t*98],ICO={go:'<svg viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9-5.5z"/></svg>',no:'<svg viewBox="0 0 14 14" fill="currentColor"><path d="M2.5 2h3v10h-3zM8.5 2h3v10h-3z"/></svg>'};
+function axes(){const L=S.place==='letter',has=!!M[S.n],o=has&&opt(),k=K(),nm=L&&has&&numsOf(S.n,val(S.n,o,S.t,S.b));
+  $('who').innerHTML=L?`${S.n}${has?`, <bdi>${o.n}</bdi>`:''}`:'כל הטקסט';$('nums').textContent=nm?nm.map(r1).join(' | '):'';$('wt').value=100+800*S.t;$('wtv').textContent=Math.round(100+800*S.t);$('bl').value=100-100*S.b;$('blv').textContent=Math.round(100*S.b);for(const[a,off]of[['t,-1',S.t<=0],['t,1',S.t>=1],['b,-1',!S.t||S.b<=0],['b,1',!S.t||S.b>=1]])document.querySelector(`[data-ax="${a}"]`).disabled=off;
+  const A=at2(1,0),B=at2(1,1),C=at2(0,0),[x,y]=at2(S.t,S.b);let g=`<path d="M${A}L${B}L${C}Z" fill="var(--chrome)" stroke="var(--line)"/>`;if(L&&has)for(const q in o.L)for(const s of o.L[q]){const[p,r]=at2((q-1)/8,q==1?0:s.b);g+=`<circle cx="${p}" cy="${r}" r="3" fill="var(--mine)"/>`}
+  g+=`<text x="4" y="14" text-anchor="start" direction="ltr">הלבן משמאל</text><text x="260" y="14" text-anchor="end" direction="ltr">הלבן מימין</text><text x="146" y="126" text-anchor="start" direction="ltr">קל</text>`;$('map').innerHTML=g+`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="var(--sel)" stroke-width="2.6"/>`;
+  document.querySelectorAll('[data-play]').forEach(b=>{const on=S.play===b.dataset.play;b.classList.toggle('on',on);b.innerHTML=on?ICO.no:ICO.go});
+  if(!L||!has){$('here').innerHTML=L?'':'הצירים מזיזים את כל האותיות יחד.';return}if(S.play){$('here').textContent='';return}
+  const lk=o.L[k],ks=Object.keys(o.L).map(Number),lo=ks.filter(q=>q<k).pop(),hi=ks.find(q=>q>k),inner=lk&&S.b>0&&S.b<1&&lk.find(s=>Math.abs(s.b-S.b)<.012);
+  $('here').innerHTML=`<button id="lockB" class="${lk?'on':''}">${lk?LOCK.on:LOCK.no}${lk?'נעול':'פתוח'}</button><span>${lk?`${k}00 נשאר בדיוק כך.`:lo&&hi?`${k}00 מתמלא לבד בין ${lo}00 ל-${hi}00. שינוי נועל אותו.`:`${k}00 נראה כמו ${lo||hi}00. שינוי נועל אותו.`}${inner?' <button id="freeB" style="display:inline;padding:0;background:none;color:var(--sel)">לשחרר את האיזון הזה</button>':''}</span>`}
+function sub(){$('sub').innerHTML=S.place==='text'?'':`<div class="seg" role="toolbar" aria-label="כלים">${[['move','הזזה','<path d="M4 3l12 6-5 1.6L9 16z"/>'],['round','עיגול','<path d="M4 16V11a7 7 0 0 1 7-7h5"/>'],['pen','עט','<path d="M4 16l1-4L13 4l3 3-8 8zM11 6l3 3"/>',1],['rect','מלבן','<path d="M4 5h12v10H4z"/>',1]].map(([k,n,p,off])=>`<button data-set="tool" data-v="${k}" aria-label="${n}" class="${S.tool===k?'on':''}" ${off?'disabled':''}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${p}</svg><span>${n}</span></button>`).join('')}</div>${seg('view',Object.entries(VIEWS))}<span class="say">${S.tool==='round'?'גוררים פינה פנימה או החוצה.':'גוררים קו או נקודה, בכל אחת מהאותיות.'} עט ומלבן יעברו מהמעבדה של היום.</span>`}
+const words=(t,px)=>`<div class="row" style="font-size:${px}px">${t.split(' ').filter(Boolean).map(w=>`<div class="w">${[...w].filter(c=>ABC.includes(c)).map(n=>small(n,opt('font',n),S.t,S.b)).join('')}</div>`).join('')}</div>`;
+const rail=()=>{$('rail').innerHTML=[...ABC].map(n=>`<button class="lt ${n===S.n?'on':''} ${M[n]&&Object.keys(opt('font',n).L).length>1?'many':''}" data-n="${n}" aria-label="${n}">${small(n,opt('font',n),S.t,S.b)}</button>`).join('');if(!$('over').hidden)$('over').innerHTML=[...ABC].map(n=>{const q=M[n]?Object.keys(opt('font',n).L).length:0;return`<button class="f ${M[n]?'':'off'} ${n===S.n?'on':''}" data-n="${n}">${small(n,opt('font',n),S.t,S.b)}<span>${!q?'עוד לא עוצבה':q>1?`${q} משקלים נעולים`:'רק משקל 700'}</span></button>`}).join('')};
+const low=()=>S.tab==='a'?Math.min(innerHeight*.8,S.ui.an||Math.round(innerHeight*.5)):S.ui.bot[1];
+function frame(){const u=S.ui,st=document.documentElement.style,L=S.place==='letter';st.setProperty('--top',u.top[1]+'px');st.setProperty('--bot',low()+'px');st.setProperty('--side',u.side[1]+'px');st.setProperty('--sheet',(u.sheet||Math.round(innerHeight*.42))+'px');
+  $('letters').hidden=!u.top[0];$('draw').hidden=!u.bot[0]||!L;$('panel').hidden=!u.side[0];document.querySelectorAll('[data-pn]').forEach(b=>{b.classList.toggle('on',!!u[b.dataset.pn][0]);b.setAttribute('aria-pressed',!!u[b.dataset.pn][0]);b.disabled=b.dataset.pn==='bot'&&!L})}
+function go(quick){const L=S.place==='letter';if(!quick){frame();$('goL').textContent='האות '+S.n;document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===S.place));rail();sub();$('undo').disabled=!past.length;$('redo').disabled=!next.length;keepUi()}
+  $('boards').hidden=!L;$('textv').hidden=L;if(L)boards();else $('textv').innerHTML=[S.size,S.size*.5,S.size*.27,S.size*.15].map(z=>words(S.words,z)).join('');axes();if(!quick){drawer();panel()}}
+
+/* the letter in motion, large, at the bottom: the same tour as in the lab. Heavy, flipped, light and back, through every state in between.
+   'Only the weight' keeps the white centred where it stands, 'only the balance' keeps the weight. It never changes a letter or the state on the screen */
+const AN={leg:0,p:0,last:0,raf:0},SWEEP=4000,anWay=()=>S.an.way==='t'?[[1,0],[0,0]]:S.an.way==='b'?[[S.t||1,0],[S.t||1,1]]:[[1,0],[1,1],[0,1],[0,0]];
+const anAt=()=>{const W=anWay(),n=W.length,a=W[AN.leg%n],b=W[(AN.leg+1)%n],e=Math.min(1,AN.p),k=e*e*e*(e*(6*e-15)+10),t=a[0]+(b[0]-a[0])*k;return[t,S.an.way==='t'?keepB(t):a[1]+(b[1]-a[1])*k]};
+const anBar=()=>`<button class="go" id="anPlay">${S.an.on?ICO.no:ICO.go}${S.an.on?'עצירה':'הפעלה'}</button>${seg2('way',[['all','הכול'],['t','רק המשקל'],['b','רק האיזון']],'מה זז')}${seg2('speed',[[.5,'איטי'],[1,'רגיל'],[2,'מהיר']],'מהירות')}`;
+const seg2=(k,items,l)=>`<div class="seg" role="group" aria-label="${l}">${items.map(([v,n])=>`<button data-an="${k}" data-v="${v}" class="${String(S.an[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
+function anDraw(){const n=S.n;if(!$('anL')||!M[n])return;const[t,b]=anAt(),o=opt(),v=val(n,o,t,b),m=numsOf(n,v),W=S.an.way==='t'?Array.from({length:25},(_,i)=>[1-i/24,keepB(1-i/24)]):anWay(),at=q=>at2(...q).map(x=>x.toFixed(1)).join(' '),[x,y]=at2(t,b);
+  $('anL').setAttribute('viewBox',`-.5 -.5 ${T[n].w+1} 16`);$('anL').innerHTML=inkD(paths(T[n],v));$('anN').textContent=m?m.map(x=>x.toFixed(1)).join(' | '):n;$('anT').textContent='משקל '+Math.round(100+800*t);$('anB').textContent='איזון '+Math.round(100*b);
+  $('anS').textContent=Object.keys(o.L).length<2&&o.L[Object.keys(o.L)[0]].length<2?'לאות הזו יש כרגע צורה אחת, ולכן היא לא זזה. אחרי שעורכים אותה במשקל אחר היא תזוז.':'';
+  $('anM').innerHTML=`<path d="M${at([1,0])}L${at([1,1])}L${at([0,0])}Z" fill="var(--chrome)" stroke="var(--line)"/><path d="M${W.map(at).join('L')}${S.an.way==='all'?'Z':''}" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="7" fill="var(--sel)"/>`}
+const anSeen=()=>S.an.on&&S.tab==='a'&&S.ui.bot[0]&&S.place==='letter'&&M[S.n];
+function anStep(now){if(!anSeen()){AN.raf=0;return}AN.p+=Math.min(50,now-AN.last)*S.an.speed/SWEEP;AN.last=now;if(AN.p>=1.1){const W=anWay(),n=W.length;AN.p=0;AN.leg=(AN.leg+1)%n;if(W[AN.leg][0]===0&&W[(AN.leg+1)%n][0]===0)AN.leg=(AN.leg+1)%n}anDraw();AN.raf=requestAnimationFrame(anStep)}
+const anGo=()=>{if(!AN.raf&&anSeen()){AN.last=performance.now();AN.raf=requestAnimationFrame(anStep)}};
+
+/* the axes on their own, back and forth */
+let raf=0;function stop(){S.play=null;cancelAnimationFrame(raf)}
+function play(k){if(S.play===k){stop();if(k==='t')setT(S.t);else setB(S.b);return}stop();S.play=k;let last=0;if(k==='b'&&S.t===0)S.t=.75;let ph=Math.acos(1-2*(k==='t'?S.t:S.b));const f=n=>{if(S.play!==k)return;const d=last?Math.min(60,n-last):0;last=n;ph+=d*S.an.speed*Math.PI/SWEEP;const v=(1-Math.cos(ph))/2;if(k==='t'){S.t=v;S.b=keepB(v)}else{S.b=v;S.want=[S.t,v]}go(true);raf=requestAnimationFrame(f)};go();raf=requestAnimationFrame(f)}
+let tm;const toast=s=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,3000)};
+
+/* dragging on any of the letters on the screen */
+let D=null;
+{const B=$('boards'),at=(m,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
+ B.addEventListener('pointerdown',e=>{const el=e.target.closest('.bd'),svg=e.target.closest('.bd svg');if(!el||!svg||!M[S.n]||e.target.closest('button')||e.button)return;if(e.pointerType==='touch'&&!el.classList.contains('on'))return;stop();const c=list()[+el.dataset.x];S.o=c.o.i;S.t=Math.round(c.t*8)/8;S.b=S.t?c.b:0;if(S.view!=='wts')S.want=[S.t,S.b];
+  const m=svg.getScreenCTM().inverse(),p=at(m,e),v=val(S.n,opt(),S.t,S.b),tol=(e.pointerType==='touch'?20:9)*m.a;S.on=true;S.sel=hit(S.n,v,...p,Math.max(.4,tol));if(S.sel){S.open.sel=1;D={m,p,v,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:S.sel.t==='c'?radius(T[S.n],v,S.sel.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
+ B.addEventListener('pointermove',e=>{if(!D)return;const st=T[S.n],s=S.sel,q=at(D.m,e),g=e.altKey?half:Math.round,v=D.v;let op,d;
+  if(s.t==='p'){const dx=num(g(q[0])-X(v,s.i)),dy=num(g(q[1])-Y(v,s.i));if(Math.hypot(q[0]-D.p[0],q[1]-D.p[1])<.3&&D.d==='0,0')return;d=dx+','+dy;op=u=>mv(mv(u,[s.i],0,dx),[s.i],1,dy)}
+  else if(s.t==='e'){const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=num(g(x+q[k]-D.p[k])-x);if(Math.abs(q[k]-D.p[k])<.3&&D.d==='0,0')return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
+  else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=D.r?1/(1-Math.SQRT1_2):1,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*(D.r?Math.min(k,2):1)))),y=num(r-D.r);d=y+',0';op=w=>setR(st,w,s.i,radius(st,w,s.i)+y)}
+  if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')change(st,o.L,K(),S.b,op,{w:S.allW,b:S.oneB&&K()>1});go()});
+ const end=()=>{if(!D)return;const x=D;D=null;if(x.d!=='0,0'){remember('',S.n,x.j);mine(opt());save();go()}};B.addEventListener('pointerup',end);B.addEventListener('pointercancel',end);
+ B.addEventListener('click',e=>{const el=e.target.closest('.bd');if(!el||e.target.closest('button')||el.classList.contains('on'))return;stop();const c=list()[+el.dataset.x];S.o=c.o.i;if(S.view==='wts'){S.t=c.t;S.b=c.b}S.on=true;S.sel=null;go()})}
+
+/* resizing and hiding the panels */
+{let r=null;const min={top:52,bot:110,side:236},show=(k,on)=>{S.ui[k][0]=on?1:0;go()};
+ document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-rz]');if(!h)return;const k=h.dataset.rz;r={k,h,x:e.clientX,y:e.clientY,v:k==='side'&&phone()?$('panel').offsetHeight:k==='bot'?low():S.ui[k][1]};h.setPointerCapture(e.pointerId);h.classList.add('on');e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!r)return;const{k}=r;if(k==='side'&&phone()){S.ui.sheet=Math.max(120,Math.min(innerHeight*.75,r.v-(e.clientY-r.y)));frame();boards();return}
+  const v=r.v+(k==='top'?e.clientY-r.y:k==='bot'?r.y-e.clientY:e.clientX-r.x),mx={top:170,bot:innerHeight*(S.tab==='a'?.8:.6),side:560}[k],h=Math.max(min[k],Math.min(mx,v));if(k==='bot'&&S.tab==='a')S.ui.an=h;else S.ui[k][1]=h;r.off=v<min[k]*.6;frame();if(S.place==='letter')boards();if(k==='bot')drawer()});
+ const end=()=>{if(!r)return;r.h.classList.remove('on');const{k,off}=r;r=null;if(off){if(k==='bot'&&S.tab==='a')S.ui.an=0;else S.ui[k][1]=Math.max(min[k],{top:76,bot:196,side:304}[k]);show(k,false);toast('הפאנל נסגר. פותחים אותו בכפתורים למעלה.')}else go()};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ document.addEventListener('dblclick',e=>{const h=e.target.closest('[data-rz]');if(h&&!(h.dataset.rz==='side'&&phone())){show(h.dataset.rz,false);toast('הפאנל נסגר. פותחים אותו בכפתורים למעלה.')}})}
+const hideAll=()=>{const u=S.ui,any=u.top[0]||u.bot[0]||u.side[0];if(any){S.was=[u.top[0],u.bot[0],u.side[0]];u.top[0]=u.bot[0]=u.side[0]=0}else[u.top[0],u.bot[0],u.side[0]]=S.was||[1,1,1];go()};
+const HELP=`<h2>איך זה עובד</h2><ul><li><b>עורכים כל אות שרואים.</b> לוחצים על קו, נקודה או פינה וגוררים. זה עובד באות אחת, בכל האפשרויות יחד ובכל המשקלים יחד.</li><li><b>משקל שנגעתם בו ננעל ונשאר בדיוק כך.</b> משקל שלא נגעתם בו מתמלא לבד בין הנעולים. המנעול משחרר אותו.</li><li><b>המידות הן אותה אות עצמה.</b> המחוון מזיז את אותן נקודות שגוררים ביד. מתחת לכל מידה רואים אותה בכל המשקלים, ואפשר לעבור ל"בין איזונים".</li><li><b>הפונט הוא השורה הראשונה.</b> לכל משקל אפשר לקחת צורה מאפשרות אחרת, בכפתור "לפונט".</li><li><b>אנימציה גדולה:</b> בפאנל שלמטה, בלשונית "אנימציה". אפשר לערוך את האות למעלה ולראות אותה זזה למטה.</li><li><b>פאנלים:</b> גוררים קצה כדי לשנות גודל. לחיצה כפולה על הקצה סוגרת.</li></ul><p><kbd>V</kbd> הזזה, <kbd>C</kbd> עיגול, <kbd>1</kbd> עד <kbd>9</kbd> משקל, חצים מזיזים את מה שמסומן, <kbd>Alt</kbd> חצי קובייה, <kbd>Tab</kbd> מסתיר את כל הפאנלים, <kbd>Ctrl Z</kbd> ביטול.</p>`;
+const help=on=>{$('help').innerHTML=HELP;$('help').hidden=$('shade').hidden=!on},over=on=>{$('over').hidden=!on;$('allB').setAttribute('aria-expanded',on);$('allB').textContent=on?'לסגור':'כל האותיות';rail()};
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+  if(q('#shade')){help(false);return}if(q('#helpB')){help(true);return}if(q('#allB')){over($('over').hidden);return}if(!$('over').hidden&&!q('#letters'))over(false);
+  if(q('#undo')){back(past,next);return}if(q('#redo')){back(next,past);return}
+  if(q('#reset')){remember('','*');M=Object.fromEntries(Object.keys(DATA).map(n=>[n,copy(DATA[n].o)]));Object.keys(M).forEach(n=>save(n));S.o='font';S.sel=null;go();toast('הסקיצה חזרה להתחלה. אפשר לבטל עם החץ למעלה.');return}
+  if(b=q('[data-pn]')){const k=b.dataset.pn,on=S.ui[k][0]?0:1;S.ui[k][0]=on;if(on&&phone()&&k!=='top')S.ui[k==='bot'?'side':'bot'][0]=0;go();return}if(q('#lockB')){toggleLock();return}
+  if(q('#freeB')){remember('');const l=opt().L,k=K();l[k]=l[k].filter(s=>Math.abs(s.b-S.b)>=.012);save();go();return}
+  if(b=q('[data-lock]')){const c=list()[+b.dataset.lock];S.o=c.o.i;if(S.view==='wts'){S.t=c.t;S.b=c.b}toggleLock(c.o,Math.round(1+8*c.t));return}
+  if(b=q('[data-take]')){take(b.dataset.take,K());return}if(b=q('[data-takeall]')){take(b.dataset.takeall);return}if(q('[data-dup]')){dup();return}if(q('[data-drop]')){drop();return}
+  if(b=q('[data-go]')){S.place=b.dataset.go;if(S.place==='text'){S.open.txt??=1;S.open.look??=1}go();return}if(b=q('[data-play]')){play(b.dataset.play);return}if(b=q('[data-ax]')){const[k,d]=b.dataset.ax.split(',');if(k==='t')setT(Math.round(S.t*8+ +d)/8);else setB(S.b+d*.5/(8*S.t));return}
+  if(q('#anPlay,#anL')){S.an.on=!S.an.on;drawer();keepUi();return}if(b=q('[data-an]')){const k=b.dataset.an;S.an[k]=k==='speed'?+b.dataset.v:b.dataset.v;if(k==='way')AN.leg=AN.p=0;drawer();keepUi();return}
+  if(b=q('[data-n]')){S.n=b.dataset.n;S.o='font';S.sel=null;S.on=false;S.place='letter';if(!$('over').hidden)over(false);go();return}
+  if(b=q('[data-set]')){let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;S[b.dataset.set]=v;if(b.dataset.set==='tool'){S.on=true;if(v==='round'&&S.sel?.t!=='c')S.sel=null}go();return}
+  if(b=q('[data-w]')){S.words=b.dataset.w;sig='';go();return}
+  if(b=q('.sq button')){const m=[...marked(),...(MEAS[S.n]||[])].find(m=>m.id===b.closest('.m').dataset.m),d=+b.dataset.st*(e.altKey?.5:m.s),v=val(S.n,opt(),S.t,S.b);step(m,m.get(v)+d);return}
+  if(b=q('[data-opt]')){S.o=b.dataset.opt;if('t'in b.dataset){stop();S.t=+b.dataset.t;S.b=+b.dataset.b;if(S.tab==='b')S.want=[S.t,S.b]}go();return}
+  if(b=q('[data-t]')){stop();S.t=+b.dataset.t;if('keep'in b.dataset)S.b=snapB(S.t,keepB(S.t));else{S.b=+b.dataset.b;S.want=[S.t,S.b]}go();return}
+});
+function step(m,x){const v=val(S.n,opt(),S.t,S.b),[lo,hi]=m.lim(v),d=num(Math.max(lo,Math.min(hi,x))-m.get(v));if(Math.abs(d)<.001)return;edit(u=>{const[l,h]=m.lim(u);return m.set(u,Math.max(Math.min(l,m.get(u)),Math.min(Math.max(h,m.get(u)),m.get(u)+d)))},S.n+S.o+K()+m.id)}
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k){S.open[k]=e.target.open?1:0;keepUi()}},true);
+$('wt').addEventListener('input',e=>setT((e.target.value-100)/800));$('bl').addEventListener('input',e=>setB(1-e.target.value/100));
+$('more').addEventListener('input',e=>{const t=e.target;if(t.id==='olI'){S.ol=+t.value;go()}else if(t.id==='sizeI'){S.size=+t.value;go(true);keepUi()}else if(t.id==='wordsI'){S.words=[...t.value].filter(c=>ABC.includes(c)||c===' ').join('');go(true);keepUi()}else if(t.id==='nameI'){remember('name');opt().n=t.value.slice(0,24)||'בלי שם';save();boards();drawer();axes()}
+  else if(t.closest('.m')){const m=[...marked(),...(MEAS[S.n]||[])].find(m=>m.id===t.closest('.m').dataset.m);step(m,+t.value)}});
+{const m=$('map');let d=false;const at=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.getScreenCTM().inverse()),t=Math.round(to01((122-q.y)/98)*8)/8;stop();S.t=t;S.b=t?snapB(t,to01((1-(q.x-132)/(t*104))/2)):0;S.want=[S.t,S.b];go()};m.addEventListener('pointerdown',e=>{d=true;m.setPointerCapture(e.pointerId);at(e)});m.addEventListener('pointermove',e=>d&&at(e));for(const k of['pointerup','pointercancel'])m.addEventListener(k,()=>d=false)}
+addEventListener('keydown',e=>{const a=document.activeElement,typing=/INPUT|TEXTAREA/.test(a?.tagName||'')&&a.type!=='range',cmd=e.ctrlKey||e.metaKey;if(typing)return;
+  if(cmd&&e.code==='KeyZ'){back(...(e.shiftKey?[next,past]:[past,next]));e.preventDefault();return}if(cmd&&e.code==='KeyY'){back(next,past);e.preventDefault();return}if(cmd)return;
+  if(e.key==='Escape'){if(!$('help').hidden)help(false);else if(!$('over').hidden)over(false);else{S.sel=null;S.on=false;go()}return}
+  if(e.key==='Tab'&&(!a||a===document.body)){hideAll();e.preventDefault();return}
+  if(S.place!=='letter')return;const t={KeyV:'move',KeyC:'round'}[e.code];if(t){S.tool=t;S.on=true;if(t==='round'&&S.sel?.t!=='c')S.sel=null;go();return}
+  if(/^[1-9]$/.test(e.key)){setT((e.key-1)/8);return}
+  const dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;if(!dx&&!dy||a?.type==='range')return;e.preventDefault();
+  if(!S.sel){if(dx)setT(S.t+dx/8);return}const st=T[S.n],s=S.sel,u=e.altKey?.5:1;
+  if(s.t==='p')edit(v=>mv(mv(v,[s.i],0,dx*u),[s.i],1,dy*u),'arrows');else if(s.t==='e'){const k=flat(st,val(S.n,opt(),S.t,S.b),s.i)?1:0,d=(k?dy:dx)*u;if(d)edit(v=>moveEdge(st,v,s.i,d),'arrows')}else edit(v=>setR(st,v,s.i,radius(st,v,s.i)+(dx||-dy)*.5),'arrows')});
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>go(),60)});
+go();document.querySelector('.lt.on')?.scrollIntoView({block:'nearest',inline:'center'});
+
+</script>
+</body>
+</html>
