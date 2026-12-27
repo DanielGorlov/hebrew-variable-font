@@ -6,7 +6,7 @@ let formula = fs.readFileSync(path.join(__dirname, '../lab/src/formula.js'), 'ut
 swap('const FORMULA=(()=>{', 'const FORM=(FOOT=>{'); swap(/FOOT=\[[^\]]*\],/.exec(formula)[0], ''); swap('ink}})();', 'ink}});');
 const core = FORM => {
   const BASE = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], OPEN = [12, 11.5, 9, 7, 5.5, 4, 3, 2, 1], SLIT = [2, 2, 2, 2, 2, 2, 3, 2, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
-  const WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10, ת: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: 3 / 8, ר: 5 / 6, ד: 2 / 3 };
+  const WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: 3 / 8, ר: 5 / 6, ד: 2 / 3 };
   // The heights of one state, the same in every letter and every balance. k the weight in hundreds, R the roof in cubes, t the slider of the base, 0 to 1. All closed by him, 27.12 15:47 and 16:11.
   // foot: the base of מ ם ס ת. 50 is the usual one, 100 the middle between the roof and the ground, 0 two cubes (or the usual one, where it is lower). A thick roof pushes it down to that middle, so a foot never turns into a stem.
   // open: the opening of כ נ. It hangs on the roof, and its base goes with the foot, one cube at most from 700. The base stops 2 cubes above the line of the foot, and at 100 and 200 it stands on that line.
@@ -20,20 +20,23 @@ const core = FORM => {
   const leg = (n, k) => k < 2 ? 1 : Math.max(2, 1 + LEG[n] * (k - 1));
   // the upper slit: beside it stays a neck as thick as the thin stem of its model, and it is a cube deep at least, as long as the neck keeps a cube
   const deepOf = (t, neck) => Math.max(Math.min(1, t - 1), t - neck);
+  // how wide a letter is when ח is W wide. ת is ח and a foot of one cube (27.12 16:45), in every width
+  const widthOf = (n, W) => 'חמםס'.includes(n) ? W : n === 'ת' ? W + 1 : 1 + (WIDE[n] - 1) * (W - 3) / 8;
   // The measures of one drawn state, always under the same names, so that two states can be mixed. n the letter, q the balance 0 to 1, W the width of ח (11 is the usual one, the width is still open).
   // At 1000 only ח מ ם ס are closed, the others stay for now as at 900
   const nums = (n, k, q, W = 11, R = 2, t = .5) => { const two = 'חמםס'.includes(n); if (k > 9 && !two) k = 9; const g = heights(Math.min(k, 9), R, t), w = (W - 3) / 8, X = x => 1 + (x - 1) * w;
     if (two) return of(n === 'מ' && k === 9 ? 15 - g.strip : g.foot).shape(n, { k, W, p: q, d: 0, R });
-    const width = X(WIDE[n]);
+    const width = widthOf(n, W);
     if ('כנ'.includes(n)) { const r = X(thin(n, k, q)), h = g.open; return { W: width, R, r, y: R + h, x0: n === 'נ' ? width - 1 - 3 * w : 0, c: whole(Math.max(0, Math.min(LOW[k - 1], h - 1, width - r - 1))) }; }
     const cut = (d, more) => { const h = d > .001 ? g.slit : 0; return { W: width, R, d, h, c: whole(Math.min(TURN[k - 1], d, h)), ...more }; };
-    if (n === 'ת') { const out = 2 * w, l = X(thin('כ', k, q)), L = out + l, a = Math.min(L + Math.max(1, X(9 - k)), width - (k > 1 ? X(2) : 1)); return cut(deepOf(width - a, l), { a, L, out, y: 15 - g.foot, e: whole(Math.min(TURN[k - 1], g.foot + l - 2, out)) }); }
+    // ת has the white and the two stems of ח, and the heavy one always stands on the right, so at 50 they are equal (27.12 16:46). Only at 200 the right one stays 2, for its upper slit
+    if (n === 'ת') { const h = plain.shape('ח', { k, W, p: q, d: 0, R: 2 }), both = h.l + W - h.x, right = Math.max(h.l, W - h.x, k > 1 ? X(2) : 1), out = 1, L = out + both - right; return cut(deepOf(right, X(thin('כ', k, q))), { a: width - right, L, out, y: 15 - g.foot, e: whole(Math.min(TURN[k - 1], g.foot + both - right - 2, out)) }); }
     const end = width - (n === 'ד' ? 1 + w : 0), s = X(leg(n, k)); return cut(deepOf(s, X(thin(n === 'ו' ? 'נ' : 'כ', k, q))), { end, a: end - s }); };
   const N = x => +x.toFixed(4), turn = (r, x, y) => r > .001 ? `A${N(r)} ${N(r)} 0 0 0 ${N(x)} ${N(y)}` : '', slit = z => z.d > .001 ? `V${N(z.R + z.h)}H${N(z.a + z.d - z.c)}${turn(z.c, z.a + z.d, z.R + z.h - z.c)}` : '';
   // the outline: the first path is ink, the others are cut out of it
   const draw = (n, z) => 'חמםס'.includes(n) ? plain.paths(z) : 'כנ'.includes(n) ? [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(z.W - z.r - z.c)}${turn(z.c, z.W - z.r, z.y - z.c)}V${N(z.R)}H${N(z.x0)}Z`]
     : n === 'ת' ? [`M0 0H${N(z.W)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H${N(z.L)}V15H0V${N(z.y)}H${N(z.out - z.e)}${turn(z.e, z.out, z.y - z.e)}V${N(z.R)}H0Z`] : [`M0 0H${N(z.W)}V${N(z.R)}H${N(z.end)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H0Z`];
-  return { BASE, OPEN, SLIT, WIDE, heights, thin, leg, nums, draw }; };
+  return { BASE, OPEN, SLIT, widthOf, heights, thin, leg, nums, draw }; };
 const C = core(new Function(formula + ';return FORM')());
 // One letter for a picture: its outline, and the measures a picture or a test asks for. o: R the roof in cubes, base the slider of the base, 0 to 1
 function letter(n, k, q = 0, W = 11, { R = 2, base = .5 } = {}) { const z = C.nums(n, k, q, W, R, base), [body, ...cut] = C.draw(n, z), o = { W: z.W, body, cut: cut.filter(Boolean) };
