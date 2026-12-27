@@ -1,0 +1,18 @@
+// The pictures of 27.12 21:28 and 21:30: why the white inside the letters is not even, what a straight way from 100 to 900 gives, and the proposal of tools/even_rules.js. For the page of pictures
+// Usage, from the root of the repository: node tools/white_pictures.js, draws white-600.png, white-straight.png and white-all.png in build/pictures
+const C = require('./closed_rules'), E = require('./even_rules'), { chromium } = require('playwright'), N = x => +x.toFixed(3), K = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+// only two drawings, 100 and 900, and every measure goes from one to the other in a straight line. The slit that has no depth at 100 is 2 high there, as in the rule, so it does not open from nothing
+const straight = (n, k) => { const a = { ...C.letter(n, 1).z }, b = C.letter(n, 9).z, z = {}; if (a.d < .001) a.h = C.SLIT[0]; for (const i in b) z[i] = a[i] + (b[i] - a[i]) * (k - 1) / 8; const [body, ...cut] = C.draw(n, z); return { W: z.W, z, body, cut: cut.filter(Boolean) }; };
+// the white inside a letter: from where, to where, and how high. It lies behind the ink, so the ink gives it its shape
+const white = (n, { z }) => 'חמםס'.includes(n) ? [z.l, z.x, n === 'ח' ? 15 : z.end] : n === 'ת' ? [z.L, z.a, 15, z.d] : 'כנ'.includes(n) ? z.a === undefined ? [0, z.W - z.r, z.y] : [0, z.a, z.y, z.d] : [0, z.a, 15, z.d];
+const half = x => { const r = Math.round(4 * x) / 4, w = Math.floor(r); return (w || r === 0 ? w : '') + ({ .25: '¼', .5: '½', .75: '¾' }[r - w] || ''); };
+const svg = (z, u, back = '') => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${15 * u}px">${back}<path d="${z.body}" fill="#161616"/>${z.cut.map(d => `<path d="${d}" fill="${back ? '#f28c38' : '#fff'}"/>`).join('')}</svg>`;
+const big = (n, f) => { const z = f(n, 6), [a, b, y, d = 0] = white(n, z), R = z.z.R, back = 'חמםס'.includes(n) ? '<g/>' : `<path d="M${N(a)} ${N(R)}H${N(b + d)}V${N(d ? R + z.z.h : y)}H${N(b)}V${N(y)}H${N(a)}Z" fill="#f28c38"/>`; return `<div class="b">${svg(z, 14.2, back)}<b><bdi dir="ltr">${half(b - a)} × ${half(y - R)}</bdi></b></div>`; };
+const line = (f, k) => `<div class="l"><div class="q">${k}00</div><div class="r">${[...C.ALL].map(n => svg(f(n, k), 7.6)).join('')}</div></div>`;
+const col = (t, f) => `<div class="c"><h2>${t}</h2>${K.map(k => line(f, k)).join('')}</div>`, two = (a, b) => `<section><div class="p">${a}${b}</div></section>`;
+const row = (t, f) => `<section><h2>${t}</h2><div class="p big">${[...C.ALL].map(n => big(n, f)).join('')}</div></section>`;
+const PAGES = { 'white-600': row('היום, 600', C.letter) + row('הצעה, 600', E.letter), 'white-straight': two(col('היום', C.letter), col('מעבר ישר מ-100 ל-900', straight)), 'white-all': two(col('היום', C.letter), col('הצעה', E.letter)) };
+if (require.main === module) (async () => { const b = await chromium.launch(); await Promise.all(Object.entries(PAGES).map(async ([name, html]) => { const p = await b.newPage({ viewport: { width: name === 'white-600' ? 1700 : 1920, height: 100 }, deviceScaleFactor: 2 });
+  await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:24px/1.3 Heebo,'Noto Sans Hebrew',sans-serif;padding:20px}svg{display:block}h2{font-size:29px}section+section{margin-top:48px}.p{display:flex;justify-content:space-between}.big{margin-top:16px}.b b{display:block;text-align:center;margin-top:8px;font-weight:400;color:#555;white-space:nowrap}.c{width:905px}.l{display:flex;justify-content:space-between;align-items:center;margin-top:16px}.q{color:#555;width:104px}.r{display:flex;gap:7px}</style>${html}`);
+  await p.screenshot({ path: `build/pictures/${name}.png`, fullPage: true }); })); await b.close(); })();
+module.exports = { straight, white };

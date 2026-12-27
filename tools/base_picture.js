@@ -1,8 +1,0 @@
-// The proposal of tools/even_rules.js explained on one letter, large: כ at 100 to 400 with its base in orange and how high it is, today and in the proposal
-// Usage, from the root of the repository: node tools/base_picture.js, draws base-one.png in build/pictures
-const C = require('./closed_rules'), E = require('./even_rules'), { chromium } = require('playwright'), U = 23, N = x => +x.toFixed(3), half = x => (x | 0) + (x % 1 ? '½' : '');
-const one = (f, k) => { const z = f.letter('כ', k, 0, 11, .5), id = `c${k}${f === C ? 0 : 1}`; return `<div><svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * U)}px;height:${15 * U}px"><clipPath id="${id}"><path d="${z.body}"/></clipPath><path d="${z.body}" fill="#161616"/><rect y="${N(15 - z.base)}" width="${N(z.W)}" height="${N(z.base)}" fill="#f28c38" clip-path="url(#${id})"/></svg><b>${k}00, בסיס <bdi dir="ltr">${half(z.base)}</bdi></b></div>`; };
-const row = (t, f) => `<section><h1>${t}</h1><div class="p">${[1, 2, 3, 4].map(k => one(f, k)).join('')}</div></section>`;
-(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 100 }, deviceScaleFactor: 2 });
-  await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:26px/1.3 Heebo,'Noto Sans Hebrew',sans-serif;padding:20px 30px}svg{display:block;direction:ltr;font-family:inherit}h1{font-size:32px;margin-bottom:12px}section+section{margin-top:44px}.p{display:flex;justify-content:space-between}b{display:block;text-align:center;margin-top:10px;font-weight:400;color:#555}</style>${row('היום', C)}${row('הצעה', E)}`);
-  await p.screenshot({ path: 'build/pictures/base-one.png', fullPage: true }); await b.close(); })();
