@@ -1,0 +1,12 @@
+// The pictures of the proposal in tools/even_rules.js (27.12 22:10): a smaller upper slit in ו ר ד ת. For the page of pictures
+// Usage, from the root of the repository: node tools/slit_pictures.js, draws slit-one.png (ר at 300, 500, 700 and 900 with the slit in orange) and slit-all.png (all the letters in all the weights) in build/pictures
+const C = require('./closed_rules'), E = require('./even_rules'), { chromium } = require('playwright'), N = x => +x.toFixed(3), K = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const svg = (z, u, back = '') => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${15 * u}px">${back}<path d="${z.body}" fill="#161616"/>${z.cut.map(d => `<path d="${d}" fill="#fff"/>`).join('')}</svg>`;
+const tall = h => N(h) === 1 ? 'קובייה אחת' : `<bdi>${+h.toFixed(1)}</bdi> קוביות`;
+const one = (f, k) => { const z = f('ר', k); return `<div>${svg(z, 17, `<rect x="${N(z.z.a)}" y="${N(z.z.R)}" width="${N(z.z.d)}" height="${N(z.h)}" fill="#f28c38"/>`)}<b>${k}00: ${tall(z.h)}</b></div>`; };
+const large = (t, f) => `<section><h2>${t}</h2><div class="p big">${[3, 5, 7, 9].map(k => one(f, k)).join('')}</div></section>`;
+const col = (t, f) => `<div class="c"><h2>${t}</h2>${K.map(k => `<div class="l"><div class="q">${k}00</div><div class="r">${[...E.ALL].map(n => svg(f(n, k), 7.6)).join('')}</div></div>`).join('')}</div>`;
+const PAGES = { 'slit-one': [900, large('היום', C.letter) + large('הצעה', E.letter)], 'slit-all': [2860, `<div class="p">${col('היום', C.letter)}${col('הצעה', E.letter)}${col('הכי קטן: קובייה אחת בכל משקל', E.least.letter)}</div>`] };
+(async () => { const b = await chromium.launch(); await Promise.all(Object.entries(PAGES).map(async ([name, [width, html]]) => { const p = await b.newPage({ viewport: { width, height: 100 }, deviceScaleFactor: 2 });
+  await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:24px/1.3 Heebo,'Noto Sans Hebrew',sans-serif;padding:20px}svg{display:block}h2{font-size:29px}section+section{margin-top:44px}.p{display:flex;justify-content:space-between}.big{margin-top:14px}.c{width:905px}.l{display:flex;justify-content:space-between;align-items:center;margin-top:16px}.q{color:#555;width:104px}.r{display:flex;gap:7px}b{display:block;text-align:center;margin-top:12px;font-weight:400;color:#555}</style>${html}`);
+  await p.screenshot({ path: `build/pictures/${name}.png`, fullPage: true }); })); await b.close(); })();

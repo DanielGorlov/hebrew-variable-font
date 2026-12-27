@@ -5,11 +5,11 @@ const fs = require('fs'), path = require('path');
 let formula = fs.readFileSync(path.join(__dirname, '../lab/src/formula.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); const swap = (a, b) => { if (!formula.includes(a)) throw Error('not found: ' + a); formula = formula.replace(a, b); };
 swap('const FORMULA=(()=>{', 'const FORM=(FOOT=>{'); swap(/FOOT=\[[^\]]*\],/.exec(formula)[0], ''); swap('ink}})();', 'ink}});');
 const core = FORM => {
-  const OPEN = [13, 12, 9, 7, 5.5, 4, 3, 2, 1], SLIT = [2, 2, 2, 2, 2, 2.5, 3, 2, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
+  const OPEN = [13, 11.2, 9.4, 7.6, 5.8, 4, 3, 2, 1], SLIT = [2, 2, 2, 2, 2, 2.5, 3, 2, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
   const WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: 3 / 8, ר: 5 / 6, ד: 2 / 3 };
   // The heights of one state, the same in every letter and every balance to the sides. k the weight in hundreds, h the balance of the height, 0 to 1. Closed by him, 27.12 17:33:
   // the roof R and the base (foot, of מ ם ס ת) behave as the two stems do. Together they are a cube more than the weight. At 50 they are equal, at 0 the roof is one cube and the base has the rest, at 100 the other way round.
-  // open: the opening of כ נ, by the weight alone. It hangs under the roof. slit: the upper slit of ו ר ד ת, from 700 on the line of כ נ. strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, 3 rows at least, for the round of the shoulder
+  // open: the opening of כ נ, by the weight alone. It hangs under the roof. From 600 it is as high as the white of ס is wide, and from 100 to there it closes by equal steps (27.12 22:10, for now, he will look at it more). slit: the upper slit of ו ר ד ת, from 700 on the line of כ נ. strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, 3 rows at least, for the round of the shoulder
   const heights = (k, h) => { const R = 1 + h * (k - 1); return { R, foot: k + 1 - R, open: OPEN[k - 1], slit: SLIT[k - 1], strip: R + Math.max(3, 5 * (15 - R) / 13) }; };
   const made = {}, of = f => made[f] = made[f] || FORM(Array(10).fill(f)), plain = of(1), whole = r => r < 1 - 1e-6 ? 0 : r;
   // how thick the stem of כ נ is, and with it the neck of the letters that take it: it grows with the thinner stem of ח, at the pace of the width of the letter
