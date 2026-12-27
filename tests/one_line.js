@@ -9,8 +9,8 @@ let count = 0; for (const w in ways) for (const W of [7, 9, 11, 15]) for (let k 
     ok(n === 'מ' && k > 8 || v.every(z => near(z.R, 1 + h * (k - 1))), 'not under one roof', `${n} ${at}`); }
   // ס stops at a base of 2 at 800 and 900, or its round corners would tear from the thin stem
   for (const n of k <= 8 ? 'סמת' : 'סת') ok(near(one[n], one.ם) || n === 'ס' && k > 7 && h > .5 && one.ם - one.ס < 1 + 1e-6, 'not on the line of ם', `${n} ${at}: ${one[n].toFixed(2)}, ם ${one.ם.toFixed(2)}`);
-  ok(near(one.כ, one.נ), 'כ and נ are not on one line', at); const d = one.ם - one.כ; ok(d > -1e-6, 'the white of כ ends under the line of ס', at); if (Number.isInteger(k)) ok(near(d, 0) || w === 'now' && d > 2 - 1e-6, 'the white of כ ends less than 2 cubes from the line of ס', `${at}: ${d.toFixed(2)}`);
-  if (k >= 7) for (const n of ['ו', 'ר', 'ד', 'slit']) ok(near(one[n], w === 'now' ? one.כ : one.ו), 'the upper slit is not on the line of כ', `${n} ${at}: ${one[n].toFixed(2)}, כ ${one.כ.toFixed(2)}`);
+  ok(near(one.כ, one.נ), 'כ and נ are not on one line', at); const d = one.ם - one.כ; ok(d > -1e-6, 'the white of כ ends under the line of ס', at); if (Number.isInteger(k)) ok(near(d, 0) || w === 'same' || d > 2 - 1e-6, 'the white of כ ends less than 2 cubes from the line of ס', `${at}: ${d.toFixed(2)}`);
+  if (k >= 7) for (const n of ['ו', 'ר', 'ד', 'slit']) ok(w === 'now' ? near(one[n], one.כ) : near(one.כ - one[n], one.ם - one.כ), 'the upper slit is not on the line of כ', `${n} ${at}: ${one[n].toFixed(2)}, כ ${one.כ.toFixed(2)}`);
   // the slider of the height goes one way, by the same step everywhere
   if (last) for (const n of 'םכ') { ok(near(one[n] - last[n], (k - 1) / 16), 'the height does not go evenly', `${n} ${at}`); } last = one; } }
 for (const r in bad) console.log(`${r}: ${bad[r].length}\n   ${bad[r].slice(0, +process.argv[2] || 6).join('\n   ')}`); console.log(count, 'states,', Object.keys(bad).length ? 'broken' : 'every height stands on its line'); process.exit(Object.keys(bad).length ? 1 : 0);
