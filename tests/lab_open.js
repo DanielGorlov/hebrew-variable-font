@@ -1,7 +1,7 @@
 // נ and כ, the letters whose space is open to the side (spec, chapters 4 to 6): the weight closes the opening, one stem stays one cube, and the blue line goes with the weight
 const { chromium } = require('playwright'), path = require('path'), U = 'file://' + path.resolve(__dirname, '../lab/index.html');
 let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok ' : 'BAD', m, c ? '' : JSON.stringify(x)); };
-const OPEN = '12 10.5 9 7.5 6 4.5 3 2 1', LOW = '2 3 3 3 3 3 2 1 0', HIS = { 'נ': [3, 0, 6, 0, 6, 2, 3, 2, 5, 2, 6, 2, 6, 12, 3, 15, 0, 15, 0, 5, 3, 5, 5, 3], 'כ': [0, 0, 9, 0, 9, 2, 0, 2, 8, 2, 9, 2, 9, 12, 6, 15, 0, 15, 0, 5, 6, 5, 8, 3] };
+const OPEN = '12 10.5 9 7.5 6 4.5 3 2 1', LOW = '2 2.5 3 3 3 3 2 1 0', HIS = { 'נ': [3, 0, 6, 0, 6, 2, 3, 2, 5, 2, 6, 2, 6, 12, 3, 15, 0, 15, 0, 5, 3, 5, 5, 3], 'כ': [0, 0, 9, 0, 9, 2, 0, 2, 8, 2, 9, 2, 9, 12, 6, 15, 0, 15, 0, 5, 6, 5, 8, 3] };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 1000 } }), er = []; p.setDefaultTimeout(4000); p.on('pageerror', e => er.push(e.message)); process.on('unhandledRejection', e => { console.log(String(e.stack).slice(0, 600), er); process.exit(1); });
   await p.goto(U); await p.waitForTimeout(300);

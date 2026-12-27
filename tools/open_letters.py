@@ -3,7 +3,7 @@
     python3 tools/open_letters.py        writes nun and kaf into lab/data/letters.json
 
 The roof is 2, the right stem is one cube and the width stays, so all that the weight changes is the opening: a cube and a half at every step up to 700, and then one cube. Its inner corner is the one of the
-shared table: 3, the base with the stem, or the opening less one cube, whichever is smallest. 700 is his drawing, and this gives it back as it was.
+shared table: 3 (2.5 at 200, so that it grows in even steps; 27.12, 09:12), the base with the stem, or the opening less one cube, whichever is smallest. 700 is his drawing, and this gives it back as it was.
 """
 import json
 from pathlib import Path
@@ -13,8 +13,8 @@ OPENING = [12, 10.5, 9, 7.5, 6, 4.5, 3, 2, 1]
 ROOF_FROM = {"נ": 3, "כ": 0}
 
 
-def side(width: int, left: int, opening: int) -> list:
-    y, stem, corner = 2 + opening, width - 1, min(3, opening - 1, 14 - opening)
+def side(width: int, left: int, opening: float, most: float = 3) -> list:
+    y, stem, corner = 2 + opening, width - 1, min(most, opening - 1, 14 - opening)
     roof = [(left, 0), (width, 0), (width, 2), (left, 2)]
     leg = [(stem, 2), (width, 2), (width, 12), (width - 3, 15), (0, 15), (0, y), (stem - corner, y), (stem, y - corner)]
     return [c for p in roof + leg for c in p] + [0] * 12
@@ -25,7 +25,7 @@ if __name__ == "__main__":
     for name, left in ROOF_FROM.items():
         letter = letters[name]
         font, drawn = letter["o"][0], letter["o"][0]["L"]["7"]
-        made = {str(k): [{"b": 0, "v": side(letter["w"], left, h)}] for k, h in enumerate(OPENING, 1)}
+        made = {str(k): [{"b": 0, "v": side(letter["w"], left, h, min(3, (k + 3) / 2))}] for k, h in enumerate(OPENING, 1)}
         assert made["7"] == drawn, f"{name}: 700 is not his drawing"
         font["L"] = made
     AT.write_text(json.dumps(letters, ensure_ascii=False, separators=(",", ":")))
