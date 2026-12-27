@@ -3,14 +3,17 @@
     python3 tools/open_letters.py        writes nun and kaf into lab/data/letters.json
 
 The roof is 2, the right stem is one cube and the width stays, so all that the weight changes is the opening: a cube and a half at every step up to 700, and then one cube. Its inner corner is the one of the
-shared table: 3 (2.5 at 200, so that it grows in even steps; 27.12, 09:12), the base with the stem, or the opening less one cube, whichever is smallest. 700 is his drawing, and this gives it back as it was.
+shared table: 3 (2.5 at 200, so that it grows in even steps; 27.12, 09:12), the base with the stem, or the opening less one cube, whichever is smallest. 700 of כ is his drawing, and this gives it back as it was.
+נ is 7 wide, one cube more than he drew, so that its roof is 4 as the roof of ו (27.12, 10:51). The cube goes to the roof and to the base, and the white beside the roof stays 3.
 """
 import json
 from pathlib import Path
 
 AT = Path(__file__).parent.parent / "lab/data/letters.json"
 OPENING = [12, 10.5, 9, 7.5, 6, 4.5, 3, 2, 1]
+WIDTH = {"נ": 7, "כ": 9}
 ROOF_FROM = {"נ": 3, "כ": 0}
+DRAWN = {"כ": [0, 0, 9, 0, 9, 2, 0, 2, 8, 2, 9, 2, 9, 12, 6, 15, 0, 15, 0, 5, 6, 5, 8, 3]}
 
 
 def side(width: int, left: int, opening: float, most: float = 3) -> list:
@@ -24,8 +27,7 @@ if __name__ == "__main__":
     letters = json.loads(AT.read_text())
     for name, left in ROOF_FROM.items():
         letter = letters[name]
-        font, drawn = letter["o"][0], letter["o"][0]["L"]["7"]
-        made = {str(k): [{"b": 0, "v": side(letter["w"], left, h, min(3, (k + 3) / 2))}] for k, h in enumerate(OPENING, 1)}
-        assert made["7"] == drawn, f"{name}: 700 is not his drawing"
-        font["L"] = made
+        made = {str(k): [{"b": 0, "v": side(WIDTH[name], left, h, min(3, (k + 3) / 2))}] for k, h in enumerate(OPENING, 1)}
+        assert name not in DRAWN or made["7"][0]["v"][:24] == DRAWN[name], f"{name}: 700 is not his drawing"
+        letter["w"], letter["o"][0]["L"] = WIDTH[name], made
     AT.write_text(json.dumps(letters, ensure_ascii=False, separators=(",", ":")))

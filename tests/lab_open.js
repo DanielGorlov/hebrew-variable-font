@@ -1,7 +1,7 @@
 // נ and כ, the letters whose space is open to the side (spec, chapters 4 to 6): the weight closes the opening, one stem stays one cube, and the blue line goes with the weight
 const { chromium } = require('playwright'), path = require('path'), U = 'file://' + path.resolve(__dirname, '../lab/index.html');
 let bad = 0; const ok = (c, m, x = '') => { if (!c) bad++; console.log(c ? 'ok ' : 'BAD', m, c ? '' : JSON.stringify(x)); };
-const OPEN = '12 10.5 9 7.5 6 4.5 3 2 1', LOW = '2 2.5 3 3 3 3 2 1 0', HIS = { 'נ': [3, 0, 6, 0, 6, 2, 3, 2, 5, 2, 6, 2, 6, 12, 3, 15, 0, 15, 0, 5, 3, 5, 5, 3], 'כ': [0, 0, 9, 0, 9, 2, 0, 2, 8, 2, 9, 2, 9, 12, 6, 15, 0, 15, 0, 5, 6, 5, 8, 3] };
+const OPEN = '12 10.5 9 7.5 6 4.5 3 2 1', LOW = '2 2.5 3 3 3 3 2 1 0', HIS = { 'נ': [3, 0, 7, 0, 7, 2, 3, 2, 6, 2, 7, 2, 7, 12, 4, 15, 0, 15, 0, 5, 4, 5, 6, 3], 'כ': [0, 0, 9, 0, 9, 2, 0, 2, 8, 2, 9, 2, 9, 12, 6, 15, 0, 15, 0, 5, 6, 5, 8, 3] };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 1000 } }), er = []; p.setDefaultTimeout(4000); p.on('pageerror', e => er.push(e.message)); process.on('unhandledRejection', e => { console.log(String(e.stack).slice(0, 600), er); process.exit(1); });
   await p.goto(U); await p.waitForTimeout(300);
@@ -12,10 +12,11 @@ const OPEN = '12 10.5 9 7.5 6 4.5 3 2 1', LOW = '2 2.5 3 3 3 3 2 1 0', HIS = { '
   const row = (n, f) => p.evaluate(([n, f]) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => seeIt(n, k)[f]).join(' '), [n, f]);
 
   // ---- the letters in the font ----
-  for (const [n, w, a] of [['נ', 6, 5], ['כ', 9, 8]]) {
+  for (const [n, w, a] of [['נ', 7, 6], ['כ', 9, 8]]) {
     ok(await p.evaluate(n => Object.keys(opt('font', n).L).join(), n) === '1,2,3,4,5,6,7,8,9', `${n} is there in nine weights`, await p.evaluate(n => Object.keys(opt('font', n).L), n));
     ok(await row(n, 'open') === OPEN, '   the opening in even steps (26.12, 18:37): a cube and a half to 700, then a cube', await row(n, 'open')); ok((await row(n, 'across')).split(' ').every(x => +x === a) && (await row(n, 'w')).split(' ').every(x => +x === w), '   the stem is one cube and the width stays, in every weight', [await row(n, 'across'), await row(n, 'w')]);
-    ok(await row(n, 'low') === LOW, '   the inner corner is the one of the shared table', await row(n, 'low')); ok(await p.evaluate(([n, v]) => opt('font', n).L[7].length === 1 && opt('font', n).L[7][0].v.slice(0, 24).join() === v, [n, HIS[n].join()]), '   and 700 is exactly his drawing');
+    ok(await row(n, 'low') === LOW, '   the inner corner is the one of the shared table', await row(n, 'low')); ok(await p.evaluate(([n, v]) => opt('font', n).L[7].length === 1 && opt('font', n).L[7][0].v.slice(0, 24).join() === v, [n, HIS[n].join()]), '   and 700 is his drawing, נ one cube wider (27.12, 10:51)');
+    if (n === 'נ') ok(await p.evaluate(() => { const roof = (n, k) => { const on = inkTest(n, val(n, opt('font', n), (k - 1) / 8, 0)); let r = 0; for (let x = .025; x < T[n].w; x += .05) if (on(x, 1)) r += .05; return +r.toFixed(1); }; return [1, 2, 3, 4, 5, 6, 7, 8, 9].every(k => roof('נ', k) === 4 && roof('ו', k) === 4); }), '   its roof is 4 in every weight, exactly as the roof of ו');
     ok(await p.evaluate(n => String(val(n, opt('font', n), 1.125, 0)) === String(val(n, opt('font', n), 1, 0)), n), '   1000 is not decided, so it stays as 900');
   }
   ok(await p.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 9].every(k => !strays('lo', k).some(e => 'נכ'.includes(e.n)) && !strays('big', k).some(e => 'נכ'.includes(e.n)))), 'and none of them is an exception to the table');
