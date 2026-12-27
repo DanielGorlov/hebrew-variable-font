@@ -56,6 +56,9 @@ svg{display:block}h2,h3,p{margin:0}
 .bd{background:var(--paper);border-radius:9px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px var(--line);position:relative}
 .bd.on{box-shadow:0 0 0 2px var(--sel)}.one .bd.on{box-shadow:none}
 .bd>svg{flex:1;width:100%;min-height:0;touch-action:none;user-select:none}
+.hl,.mk,.edge path{fill:none;vector-effect:non-scaling-stroke;stroke-width:var(--hair,1px)}.bal{stroke-dasharray:6 4}.ghost{stroke:#e8a13a}
+.edge path{stroke:var(--sel);stroke-width:calc(2*var(--hair,1px))}.mk{stroke:var(--sel);stroke-width:calc(2*var(--hair,1px))}.mk.hot{stroke:#6aa5ff}.mk.see{stroke-width:var(--hair,1px);stroke-dasharray:4 3}.mk.shp{stroke-width:var(--hair,1px)}.mk.shp.on,.mk.box{fill:var(--sel);fill-opacity:.16}
+.pt{fill:#fff;stroke:var(--sel)}.pt.on{fill:var(--sel)}.pt.hot{fill:#bcd6ff}.pt.far,.pt.ring{fill:none}#hv{pointer-events:none}
 .bd .cap{flex:none;display:flex;align-items:center;gap:3px;padding:5px 7px 6px;font-size:12.5px;min-height:31px;white-space:nowrap;overflow:hidden}
 .bd .cap b{overflow:hidden;text-overflow:ellipsis}
 .one .cap{display:none}
@@ -704,7 +707,7 @@ const onDragEnd=()=>{if(late){const s=late;late=null;arrive(s)}};
 /* ---- drawing the ink, and what can be marked on it ---- */
 let maskN=0;
 /* ink shapes with their outline. A white shape is taken out of them, and there the outline takes its share of the white */
-function ink(n,v,fill='var(--glyph)'){const ds=paths(T[n],v),w=T[n].white,o=2*S.ol;
+function ink(n,v,fill='var(--glyph)',ol=S.ol){const ds=paths(T[n],v),w=T[n].white,o=2*ol;
   let s=ds.map((d,j)=>d&&!w[j]?`<path d="${d}" fill="${fill}" fill-rule="evenodd"${o?` stroke="${fill}" stroke-width="${o}" stroke-miterlimit="3"`:''}/>`:'').join('');
   ds.forEach((d,j)=>{if(!d||!w[j])return;const id='k'+(maskN=(maskN+1)%1e6);s=`<mask id="${id}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="120" height="80"><rect x="-30" y="-30" width="120" height="80" fill="#fff"/><path d="${d}" fill="#000" fill-rule="evenodd"/>${o?`<path d="${d}" fill="none" stroke="#fff" stroke-width="${o}"/>`:''}</mask><g mask="url(#${id})">${s}</g>`});return s}
 const small=(n,o,t,b,cls='')=>{if(!M[n]){const w=FAM[n]||8;return`<svg class="${cls}" viewBox="-.45 -.45 ${w+.9} 15.9" aria-hidden="true"><rect x=".1" y=".1" width="${w-.2}" height="14.8" fill="none" stroke="#d3d3cf" stroke-width=".18" stroke-dasharray=".7 .5"/><text x="${w/2}" y="9.4" font-size="6" text-anchor="middle" fill="#a9a9a4">${n}</text></svg>`}
@@ -729,12 +732,12 @@ const middle=(st,v,i)=>{const c=cornerOf(st,v,i),a=st.arc[i];if(a){const[p,q]=re
   const r=R(st,v,i);if(!r)return c;const[d,u]=dirs(st,v,i),k=r>0?r*(1-Math.SQRT1_2):-r*Math.SQRT1_2;return[c[0]+(u[0]-d[0])*k,c[1]+(u[1]-d[1])*k]};
 /* a corner that has a curve of its own, even a closed one, is rounded by that curve */
 const canRound=(st,v,i)=>!!st.arc[i]||!st.arc[st.nx[i]]&&straight(st,v,i);
-/* what a press lands on: a point, a corner, a line, or a whole shape that is already marked */
-function hit(n,v,x,y,tol){const st=T[n],vis=edgeOf(n,v),far=(a,b)=>Math.hypot(a-x,b-y);let best=null,d=1e9;const put=(q,t,i)=>{if(q<d){d=q;best={t,i}}};
+/* what a press lands on: a point, any part of a curve, a line, or a whole shape that is already marked. Only what shows on the edge of the ink */
+function hit(n,v,x,y,tol){const st=T[n],vis=edgeOf(n,v),far=(a,b)=>Math.hypot(a-x,b-y);let best=null,d=1e9;const put=(q,t,i)=>{if(q<d){d=q;best={t,i}}},on=inkTest(n,v),shown=(a,b)=>{if(S.shp>=0)return true;let c=0;for(let q=0;q<8;q++)c+=on(a+.06*Math.cos(q*Math.PI/4+.3),b+.06*Math.sin(q*Math.PI/4+.3));return c>0&&c<8};
   if(S.tool==='round'){for(let i=0;i<st.N;i++)if(canRound(st,v,i)&&(vis.p.has(i)||vis.p.has(st.p[i])&&st.arc[i])){put(Math.min(far(...middle(st,v,i)),far(...cornerOf(st,v,i))),'c',i)}return d<Math.max(1.5,tol*2)?best:null}
   for(const i of vis.p)if(!R(st,v,i))put(far(X(v,i),Y(v,i)),'p',i);if(d<tol*.7)return best;d=1e9;best=null;
-  for(let i=0;i<st.N;i++){if(S.shp>=0&&st.of[i]!==S.shp)continue;if(st.arc[i]){if(radius(st,v,i)>.2)put(far(...middle(st,v,i)),'c',i)}else if(R(st,v,i))put(far(...middle(st,v,i)),'c',i)}
-  for(const i of vis.e){const A=st.p[i],ax=X(v,A),ay=Y(v,A),dx=X(v,i)-ax,dy=Y(v,i)-ay,f=to01(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));put(far(ax+f*dx,ay+f*dy),'e',i)}
+  for(let i=0;i<st.N;i++){if(S.shp>=0&&st.of[i]!==S.shp)continue;if(st.arc[i]){if(radius(st,v,i)>.2)for(const q of alongBend(st,v,i))if(shown(...q))put(far(...q),'c',i)}else if(R(st,v,i))put(far(...middle(st,v,i)),'c',i)}
+  for(const i of vis.e){const A=st.p[i],ax=X(v,A),ay=Y(v,A),dx=X(v,i)-ax,dy=Y(v,i)-ay,f=to01(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));if(shown(ax+f*dx,ay+f*dy))put(far(ax+f*dx,ay+f*dy),'e',i)}
   if(d<tol)return best;return S.shp>=0&&inShape(n,v,S.shp,x,y)?{t:'s',i:S.shp}:null}
 const slanted=(st,v,i)=>!st.arc[i]&&Math.abs(X(v,i)-X(v,st.p[i]))>1e-6&&Math.abs(Y(v,i)-Y(v,st.p[i]))>1e-6;
 
@@ -758,35 +761,70 @@ const VIEWS={one:'אות אחת',opts:'כל האפשרויות'};if(!VIEWS[S.vie
 /* the balances of this weight, a cube of stem apart. Where he stands is always one of them */
 const stopsB=()=>{const n=Math.round(8*Math.min(1,S.t)),l=Array.from({length:n+1},(_,i)=>snapB(S.t,n?i/n:0));return l.some(b=>Math.abs(b-S.b)<.02)?l:[...l,S.b].sort((a,b)=>a-b)};
 const list=()=>S.view==='opts'?opts().map(o=>({o,t:S.t,b:S.b})):[{o:opt(),t:S.t,b:S.b}],active=c=>c.o.i===S.o,goTo=c=>{S.o=c.o.i};
-const frameOf=()=>{const one=S.view==='one',fs=1.25,mx=one?2:1,my=one?1.3:.8,mb=S.nums&&!S.clean?1+fs*1.04:my;return{mx,my,mb,fs,H:15+my+mb}};
-function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view==='one',{mx,my,H}=frameOf(),x0=-mx,y0=-my,W=w+2*mx,plain=S.clean;let o='';
-  const k=S.sk===2&&!plain&&sketchOf(n,c.t,c.b);if(k)o+=`<image href="${esc(k.src)}" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" preserveAspectRatio="none"/><g opacity="${S.skOp}">${ink(n,v)}</g>`;else o+=ink(n,v);
+/* pixels of the screen in a cube of the large letter, a whole number. The white around it is also a whole number of them */
+let unit=0;
+const frameOf=()=>{const one=S.view==='one',q=x=>one&&unit?Math.round(x*unit)/unit:x,fs=1.25,mx=one?2:1,my=q(one?1.3:.8),mb=S.nums&&!S.clean?q(1+fs*1.04):my;return{mx,my,mb,fs,H:15+my+mb}};
+function art(c,on){const n=S.n,st=T[n],v=val(n,c.o,c.t,c.b),w=st.w,one=S.view==='one',{mx,my,H}=frameOf(),x0=-mx,y0=-my,W=w+2*mx,plain=S.clean,edit=on&&!plain&&!S.play&&editing(),inkOf=()=>edit?edgeLine(n,v)+ink(n,v,undefined,0):ink(n,v);let o='';
+  const k=S.sk===2&&!plain&&sketchOf(n,c.t,c.b);if(k)o+=`<image href="${esc(k.src)}" x="${k.x}" y="${k.y}" width="${k.w}" height="${k.h}" preserveAspectRatio="none"/><g opacity="${S.skOp}">${inkOf()}</g>`;else o+=inkOf();
   if(plain)return`<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="האות ${n}">${o}</svg>`;
   o+=lines(n,c.t,v,frameOf(),one,one||on);
-  if(S.ghost)o+=paths(st,val(n,c.o,S.ghost===1?0:1,S.ghost===1?0:c.b)).map(d=>d?`<path d="${d}" fill="none" stroke="#e8a13a" stroke-width=".1"/>`:'').join('');
+  if(S.ghost)o+=paths(st,val(n,c.o,S.ghost===1?0:1,S.ghost===1?0:c.b)).map(d=>d?`<path d="${d}" class="hl ghost"/>`:'').join('');
   // the marked thing, and the points only while the letter itself is being edited
-  if(on&&!S.play&&(editing()||S.sel||S.shp>=0)){const vis=edgeOf(n,v),s=S.sel,q=one?.17:.22,every=editing();
-    if(S.shp>=0&&paths(st,v)[S.shp])o+=`<path d="${paths(st,v)[S.shp]}" fill="var(--sel)" fill-opacity="${s?.t==='s'?.28:.1}" stroke="var(--sel)" stroke-width=".09"/>`;
-    if(s?.t==='e'&&s.i<st.N)o+=`<path d="M${X(v,st.p[s.i])} ${Y(v,st.p[s.i])}L${X(v,s.i)} ${Y(v,s.i)}" stroke="var(--sel)" stroke-width=".26" stroke-linecap="round"/>`;
-    if(s?.t==='c'&&s.i<st.N){const C=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),[p1,q1]=st.arc[s.i]?reach(st,v,s.i):[radius(st,v,s.i),radius(st,v,s.i)],r=Math.max(p1,q1),z=(a[0]*u[1]-a[1]*u[0]>0?1:0)^(st.arc[s.i]?(st.arc[s.i].w!==(a[0]*u[1]-a[1]*u[0]>0?1:0)):R(st,v,s.i)<0);o+=r?`<path d="M${C[0]-a[0]*p1} ${C[1]-a[1]*p1}A${p1||.01} ${q1||.01} 0 0 ${z?1:0} ${C[0]+u[0]*q1} ${C[1]+u[1]*q1}" fill="none" stroke="var(--sel)" stroke-width=".26"/>`:`<circle cx="${C[0]}" cy="${C[1]}" r=".42" fill="none" stroke="var(--sel)" stroke-width=".12"/>`}
-    if(!every){if(s?.t==='p'&&vis.p.has(s.i))vis.p=new Set([s.i]);else vis.p=new Set}
-    if(S.tool==='round'&&every){for(let i=0;i<st.N;i++)if(canRound(st,v,i)&&(vis.p.has(i)||st.arc[i]&&vis.p.has(st.p[i]))){const m=middle(st,v,i);o+=`<circle class="pt" cx="${m[0]}" cy="${m[1]}" r="${q*1.25}" fill="${s?.t==='c'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}}
-    else for(const i of vis.p)o+=R(st,v,i)?`<circle class="pt" cx="${X(v,i)}" cy="${Y(v,i)}" r="${q}" fill="none" stroke="var(--sel)" stroke-width=".07"/>`:`<rect class="pt" x="${X(v,i)-q}" y="${Y(v,i)-q}" width="${2*q}" height="${2*q}" fill="${s?.t==='p'&&s.i===i?'var(--sel)':'#fff'}" stroke="var(--sel)" stroke-width=".08"/>`}
+  if(on&&!S.play&&(editing()||S.sel||S.shp>=0))o+=marks(n,v);
   if(on)o+='<g id="ov"></g>';
   return`<svg viewBox="${x0} ${y0} ${W} ${H}" role="img" aria-label="האות ${n}, ${esc(c.o.n)}, משקל ${Math.round(100+800*c.t)}">${o}</svg>`}
 const LOCK={on:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>',no:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.4-1"/></svg>'};
 /* a letter that is not there yet: start it empty, or from another letter */
 const starter=()=>{const n=S.n,k=S.sk&&sketchOf(n);return`<div class="start">${k?`<img src="${esc(k.src)}" alt="הסקיצה של ${n} מהמחברת">`:''}<h2>האות ${n} עוד לא עוצבה</h2><p>אפשר להתחיל ריק ולצייר עם העט והמלבן, או להתחיל מצורה של אות קיימת.</p><div class="btns"><button class="main" data-new="">להתחיל ריק</button></div><div class="from">${[...ABC].filter(c=>M[c]).map(c=>`<button data-new="${c}" aria-label="להתחיל מהאות ${c}">${small(c,opt('font',c),.75,0)}</button>`).join('')}</div></div>`};
 function boards(){const B=$('boards');B.className='boards '+(S.view==='one'?'one':'');if(!M[S.n]){B.style.gridTemplateColumns=B.style.gridAutoRows='';B.classList.add('long');B.innerHTML=starter();return}
-  const l=list(),k=K(),one=S.view==='one',sk=S.sk===1&&!S.clean?sketchOf(S.n):null,many=l.length+(sk?1:0),W=B.clientWidth-(phone()?16:24),H=B.clientHeight-(phone()?12:14),gap=phone()?6:10,cap=one?0:31,fr=frameOf(),as=(T[S.n].w+2*fr.mx)/fr.H;let best=[0,1];
+  const l=list(),k=K(),one=S.view==='one',sk=S.sk===1&&!S.clean?sketchOf(S.n):null,many=l.length+(sk?1:0),W=B.clientWidth-(phone()?16:24),H=B.clientHeight-(phone()?12:14),gap=phone()?6:10,cap=one?0:31,as_=f=>(T[S.n].w+2*f.mx)/f.H;unit=0;let fr=frameOf(),as=as_(fr),best=[0,1];
   for(let c=1;c<=many;c++){const r=Math.ceil(many/c),h=Math.min((H-gap*(r-1))/r-cap,((W-gap*(c-1))/c)/as);if(h>best[0]+.5)best=[h,c]}
   const least=Math.min(W,phone()?108:92);if(!one&&best[0]*as<least){const c=Math.max(1,Math.floor((W+gap)/(least+gap)));best=[((W-gap*(c-1))/c)/as,c]}
-  const[h,c]=best,w=h*as;B.classList.toggle('long',!one&&Math.ceil(many/c)*(h+cap+gap)-gap>H+1);B.style.gridTemplateColumns=`repeat(${c},${Math.floor(w)}px)`;B.style.gridAutoRows=Math.floor(h+cap)+'px';
+  if(one){const z=devicePixelRatio||1,a=Math.floor(best[0]/fr.H*z);if(a>7){unit=a;fr=frameOf();as=as_(fr);best[0]=a*fr.H/z}}
+  const[h,c]=best,w=h*as;B.classList.toggle('long',!one&&Math.ceil(many/c)*(h+cap+gap)-gap>H+1);B.style.gridTemplateColumns=`repeat(${c},${one?w:Math.floor(w)}px)`;B.style.gridAutoRows=(one?h:Math.floor(h+cap))+'px';
   B.innerHTML=(sk?`<div class="bd sk"><svg viewBox="${-fr.mx} ${-fr.my} ${Math.max(T[S.n].w,sk.w)+2*fr.mx} ${fr.H}" role="img" aria-label="הסקיצה מהמחברת"><image href="${esc(sk.src)}" y="${sk.y}" width="${sk.w}" height="${sk.h}" preserveAspectRatio="none"/></svg>${one?'':'<div class="cap"><b>הסקיצה</b></div>'}</div>`:'')+l.map((x,i)=>{const on=active(x),q=Math.round(1+8*x.t),lk=!!x.o.L[q],nm=x.o.n,f=x.o.i==='font',src=f&&S.view==='opts'?(x.o.fr?.[q]??(lk?x.o.from:''))||'':'';
-    return`<div class="bd ${on?'on':''}" data-x="${i}">${art(x,on)}<div class="cap"><b><bdi>${esc(nm)}</bdi></b><button class="lk ${lk?'on':''}" ${w<112?'hidden':''} data-lock="${i}" aria-label="${lk?'משקל נעול':'משקל שמתמלא לבד'}">${lk?LOCK.on:LOCK.no}</button>${w<140?'':f?src?`<span class="tag">מתוך <bdi>${esc(src)}</bdi></span>`:'':inFont(x.o,k)?'<span class="tag">בפונט</span>':`<button class="lnk" data-take="${esc(x.o.i)}">לפונט</button>`}</div></div>`}).join('');penDraw()}
+    return`<div class="bd ${on?'on':''}" data-x="${i}">${art(x,on)}<div class="cap"><b><bdi>${esc(nm)}</bdi></b><button class="lk ${lk?'on':''}" ${w<112?'hidden':''} data-lock="${i}" aria-label="${lk?'משקל נעול':'משקל שמתמלא לבד'}">${lk?LOCK.on:LOCK.no}</button>${w<140?'':f?src?`<span class="tag">מתוך <bdi>${esc(src)}</bdi></span>`:'':inFont(x.o,k)?'<span class="tag">בפונט</span>':`<button class="lnk" data-take="${esc(x.o.i)}">לפונט</button>`}</div></div>`}).join('');onPixels();penDraw();fitMarks()}
 /* a line of text, with the letter that is being edited as it is on the screen now */
 /* S.sp is the space between two letters, in cubes. Each drawing already has .45 of a cube on both sides, and is 15.9 high */
 const words=(t,px,live)=>`<div class="row" style="font-size:${px}px;--gap:${((S.sp-.9)/15.9).toFixed(4)}em">${t.split(' ').filter(Boolean).map(w=>`<div class="w">${[...w].filter(c=>ABC.includes(c)).map(n=>`<button data-n="${n}" data-stay aria-label="${n}">${small(n,live&&n===S.n?opt():opt('font',n),S.t,S.b)}</button>`).join('')}</div>`).join('')}</div>`;
+
+/* ---- what shows while a letter is edited (spec, chapter 9): thin marks as in vector programs, of one size on the screen whatever the size of the letter ----
+   The edge of the shape is a thin line, a corner is a square, and the place where a straight line turns into a curve is a circle. What is marked is full. What the mouse is over shows before the press */
+/* the curve of a corner, just as the ink has it. The way in is sideways or upright, so each of the two reaches goes to its own radius */
+function curveOf(st,v,i){const c=cornerOf(st,v,i),[a,u]=dirs(st,v,i),A=st.arc[i],[p,q]=A?reach(st,v,i):[radius(st,v,i),radius(st,v,i)],t=a[0]*u[1]-a[1]*u[0]>0?1:0,[x,y]=a[0]?[p,q]:[q,p];
+  return Math.max(p,q)<1e-6?'':`M${c[0]-a[0]*p} ${c[1]-a[1]*p}A${x||.01} ${y||.01} 0 0 ${A?A.w:R(st,v,i)<0?1-t:t} ${c[0]+u[0]*q} ${c[1]+u[1]*q}`}
+/* places along that curve, from its start to its end */
+const alongBend=(st,v,i,m=16)=>{const c=cornerOf(st,v,i),{i:a,u}=st.arc[i],[p,q]=reach(st,v,i);return Array.from({length:m+1},(_,j)=>{const t=j/m*Math.PI/2,x=p*(1-Math.sin(t)),y=q*(1-Math.cos(t));return[c[0]-a[0]*x+u[0]*y,c[1]-a[1]*x+u[1]*y]})};
+/* does the outline run on in the same direction through a point where a curve begins or ends */
+function smooth(st,v,i){const n=around(st,v,i);if(!n||!n.q.a&&!n.s.a)return false;const way=(p,q)=>[sgn(q.x-p.x),sgn(q.y-p.y)];return String(n.q.a?st.arc[n.q.i].u:way(n.p,n.q))===String(n.s.a?st.arc[n.s.i].i:way(n.q,n.s))}
+/* a mark on a place. c: o round, on full, hot under the mouse, far a corner that stands away from its own curve. Its size and its exact place are given by fitMarks, on the screen */
+const spot=(x,y,c='')=>`<rect class="pt ${c}" data-p="${x} ${y}"/>`,thinLine=(d,c='')=>d?`<path class="mk ${c}" d="${d}"/>`:'';
+/* one thing on the letter: a line, a curve, or a point */
+function markOf(n,v,s,c=''){const st=T[n];if(!s||s.i>=st.N&&s.t!=='s')return'';if(s.t==='e')return thinLine(`M${X(v,st.p[s.i])} ${Y(v,st.p[s.i])}L${X(v,s.i)} ${Y(v,s.i)}`,c);if(s.t==='s')return thinLine(paths(st,v)[s.i],c);
+  if(s.t==='c')return thinLine(curveOf(st,v,s.i),c)||spot(...cornerOf(st,v,s.i),'o ring');return spot(X(v,s.i),Y(v,s.i),(smooth(st,v,s.i)?'o ':'')+c)}
+/* the edge goes under the ink, so only the half of it that is outside shows, and lines that the ink covers do not */
+const edgeLine=(n,v)=>`<g class="edge">${paths(T[n],v).map(d=>d&&`<path d="${d}"/>`).join('')}</g>`;
+function marks(n,v){const st=T[n],s=S.sel,every=editing();let o='';if(S.shp>=0&&paths(st,v)[S.shp])o+=`<path class="mk shp ${s?.t==='s'?'on':''}" d="${paths(st,v)[S.shp]}"/>`;if(s&&s.t!=='s')o+=s.t==='p'&&every?'':markOf(n,v,s,'on');if(!every)return o;
+  const vis=edgeOf(n,v),at=new Map,put=(x,y,c)=>{const k=num(x)+' '+num(y),a=at.get(k)||[];at.set(k,[...new Set([...a,...c])])};
+  if(S.tool==='round'){for(let i=0;i<st.N;i++)if(canRound(st,v,i)&&(vis.p.has(i)||st.arc[i]&&vis.p.has(st.p[i])))put(...middle(st,v,i),['o','big',...(s?.t==='c'&&s.i===i?['on']:[])])}
+  else{const ends=s&&(s.t==='e'||s.t==='c'&&st.arc[s.i])?[s.i,st.p[s.i]]:s?.t==='p'?[s.i]:[];for(const i of new Set([...vis.p,...ends]))put(X(v,i),Y(v,i),R(st,v,i)?['o','far']:[...(smooth(st,v,i)?['o']:[]),...(ends.includes(i)?['on']:[])])}
+  return o+[...at].map(([k,c])=>spot(...k.split(' '),c.join(' '))).join('')+'<g id="hv"></g>'}
+
+/* sizes on the screen, in pixels, with the line around them. A finger needs more */
+const SIZE={'':6.5,far:4,big:8,hot:8.5,ring:10},coarse=matchMedia('(pointer:coarse)');
+/* every mark gets whole pixels of the screen, so its sides are sharp: an even number of them, with its middle on the edge of the shape. A thin line fills the pixel beside its place, for the same reason */
+function fitMarks(){const s=$('boards').querySelector('.bd.on>svg'),z=devicePixelRatio||1,b=Math.max(1,Math.round(z));document.documentElement.style.setProperty('--hair',b/z+'px');if(!s)return;const m=s.getScreenCTM(),u=1/(m.a*z),small=m.a<10?.75:1,on=(x,o)=>(Math.round((x*m.a+o)*z-.02)/z-o)/m.a,h=b%2?u/2:0;
+  for(const e of s.querySelectorAll('.hl')){const x=e.dataset.x;e.setAttribute('transform',`translate(${x?on(+x,m.e)-x+h:h} ${h})`)}
+  for(const e of s.querySelectorAll('.pt')){const c=e.classList,[x,y]=e.dataset.p.split(' '),k=Object.keys(SIZE).find(k=>k&&c.contains(k))||'',w=2*Math.round(SIZE[k]*(coarse.matches?1.4:small)*z/2),r=(w-b)*u;
+    for(const[a,q]of[['x',on(+x,m.e)-r/2],['y',on(+y,m.f)-r/2],['width',r],['height',r],['rx',c.contains('o')?r/2:0],['stroke-width',b*u]])e.setAttribute(a,q)}}
+/* a large letter stands on the pixels of the screen: a cube is a whole number of them (see boards) and so is the place of the picture, so the straight sides of the ink are sharp */
+function onPixels(){const s=$('boards').querySelector('.one .bd.on>svg');if(!s)return;const z=devicePixelRatio||1,q=s.getBoundingClientRect(),b=s.parentElement.style;b.left=(Math.round(q.x*z)-q.x*z)/z+'px';b.top=(Math.round(q.y*z)-q.y*z)/z+'px'}
+
+/* the mouse over the letter that is being edited */
+let hov='';
+const CUR={p:'move',s:'move',c:'pointer'};
+function hover(h,v){const st=T[S.n],k=h?h.t+h.i:'',g=$('hv'),s=$('boards').querySelector('.bd.on>svg');if(s)s.style.cursor=S.tool==='pen'||S.tool==='rect'?'crosshair':!h?'default':h.t==='e'?slanted(st,v,h.i)?'default':flat(st,v,h.i)?'ns-resize':'ew-resize':CUR[h.t];
+  if(!g||hov===k&&g.children.length===(k?1:0))return;hov=k;const same=h&&S.sel?.t===h.t&&S.sel.i===h.i;g.innerHTML=!h||same||h.t==='s'?'':S.tool==='round'?spot(...middle(st,v,h.i),'o hot'):markOf(S.n,v,h,'hot');fitMarks()}
 
 /* ---- the lines and numbers that can be turned on over a letter, and the screen that compares ---- */
 /* the two stems and the space between them, where they stand and how wide they are. ח and מ know their own stems. In another letter they are measured on the ink,
@@ -808,9 +846,9 @@ const togs=(c='')=>`<div class="tgs ${c}" role="group" aria-label="קווי עז
 const spread=(l,fs)=>{const w=q=>{const t=String(+q.toFixed(1));return fs*(.56*t.replace('.','').length+(t.includes('.')?.26:0))},off=(a,b)=>Math.max(0,(w(a[1])+w(b[1]))/2+.22*fs-(b[0]-a[0])),[a,b,c]=l;return[[a[0]-off(a,b),a[1]],b,[c[0]+off(b,c),c[1]]]};
 /* the lines themselves, on one letter. f is the frame of the picture, one says that the letter stands alone and large */
 function lines(n,t,v,f,one,grid){const w=T[n].w,{mx,my,mb,fs=1.25}=f,y1=15+mb,z=S.bal||S.nums?stemsOf(n,v):null;let o='';
-  if(S.grid&&grid){let l='';for(let i=Math.ceil(-mx);i<=w+mx;i++)l+=`M${i} ${-my}V${15+my}`;for(let j=Math.ceil(-my);j<=15+my;j++)l+=`M${-mx} ${j}H${w+mx}`;o+=`<path d="${l}" stroke="#8d8d89" stroke-opacity=".34" stroke-width="${one?.035:.05}" fill="none"/>`;if(one)o+=`<path d="M0 ${-my}V${15+my}M${w} ${-my}V${15+my}M${-mx} 0H${w+mx}M${-mx} 15H${w+mx}" stroke="#8d8d89" stroke-opacity=".8" stroke-width=".05" fill="none"/>`}
-  const k=Math.round(1+8*t);if(S.guides)o+=[[4,'--up'],[openLine(k),'--mid'],[lineAt(k),'--low']].map(([y,q])=>`<path d="M${-mx} ${y}H${w+mx}" stroke="var(${q})" stroke-width="${one?.07:.12}"/>`).join('');
-  if(z){const[x,l,s,r]=z,c=x+l+s/2;if(S.bal)o+=`<path class="bal" d="M${r1(c)} ${-Math.min(my,.9)}V15.6" stroke="var(--bal)" stroke-width="${one?.09:.16}" stroke-dasharray=".5 .34" fill="none"/>`;
+  if(S.grid&&grid){let l='';for(let i=Math.ceil(-mx);i<=w+mx;i++)l+=`M${i} ${-my}V${15+my}`;for(let j=Math.ceil(-my);j<=15+my;j++)l+=`M${-mx} ${j}H${w+mx}`;o+=`<path d="${l}" class="hl" stroke="#8d8d89" stroke-opacity=".34" fill="none"/>`;if(one)o+=`<path d="M0 ${-my}V${15+my}M${w} ${-my}V${15+my}M${-mx} 0H${w+mx}M${-mx} 15H${w+mx}" class="hl" stroke="#8d8d89" stroke-opacity=".8" fill="none"/>`}
+  const k=Math.round(1+8*t);if(S.guides)o+=[[4,'--up'],[openLine(k),'--mid'],[lineAt(k),'--low']].map(([y,q])=>`<path d="M${-mx} ${y}H${w+mx}" class="hl" stroke="var(${q})"/>`).join('');
+  if(z){const[x,l,s,r]=z,c=x+l+s/2;if(S.bal)o+=`<path class="hl bal" data-x="${r1(c)}" d="M${r1(c)} ${-Math.min(my,.9)}V15.6" stroke="var(--bal)" fill="none"/>`;
     if(S.nums)o+=`<g class="nm3" font-size="${r1(fs*10)/10}" text-anchor="middle">${spread([[x+l/2,l],[c,s],[x+l+s+r/2,r]],fs).map(([a,q],i)=>`<text x="${r1(a)}" y="${(15.8+fs*.92).toFixed(2)}" fill="var(${i===1?'--bal':'--ink'})">${+q.toFixed(1)}</text>`).join('')}</g>`}
   return o}
 
@@ -1217,8 +1255,8 @@ function trim(p){const o=[];for(const q of p){if(o.length&&String(o.at(-1))===St
 function penTo(q,fine){const v=now(),p=pen.pts,a=p.at(-1),z=p[0];let end=p.length>2&&Math.hypot(q[0]-z[0],q[1]-z[1])<.6?z:null,b=end;const close=!!end;if(!end&&pen.ring){const l=nearLine(v,q,.55,fine,pen.ring);if(l&&String(l.p)!==String(z))end=b=l.p}
   b??=inside(q,fine);const o=p.slice();if(a[0]!==b[0]&&a[1]!==b[1]){const before=p.length>1?level_(p.at(-2),a):pen.ring&&linesAt(v,pen.ring,a).length===1?(flat(T[S.n],v,linesAt(v,pen.ring,a)[0])?'h':'v'):Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?'v':'h';o.push(before==='h'?[a[0],b[1]]:[b[0],a[1]])}
   o.push(b);return{pts:trim(o),end:!!end,close}}
-function penDraw(){const g=$('ov');if(!g)return;if(!pen){g.innerHTML='';return}if(pen.box){const[[a,b],[c,d]]=pen.box;g.innerHTML=`<rect x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}" fill="var(--sel)" fill-opacity=".25" stroke="var(--sel)" stroke-width=".12"/>`;return}
-  const line=(p,o)=>p.length>1?`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="var(--sel)" stroke-width=".18" opacity="${o}"/>`:'',dot=(p,f)=>`<circle cx="${p[0]}" cy="${p[1]}" r=".22" fill="${f}" stroke="var(--sel)" stroke-width=".1"/>`;g.innerHTML=(pen.see?line(pen.see,.5):'')+line(pen.pts,1)+pen.pts.map(p=>dot(p,'var(--sel)')).join('')+(pen.see?dot(pen.see.at(-1),'#fff'):'')}
+function penDraw(){const g=$('ov');if(!g)return;if(!pen){g.innerHTML='';return}if(pen.box){const[[a,b],[c,d]]=pen.box;g.innerHTML=`<rect class="mk box" x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}"/>`;return}
+  const line=(p,c)=>p.length>1?thinLine('M'+p.map(q=>q.join(' ')).join('L'),c):'';g.innerHTML=(pen.see?line(pen.see,'see'):'')+line(pen.pts,'on')+pen.pts.map(p=>spot(...p,'on')).join('')+(pen.see?spot(...pen.see.at(-1)):'');fitMarks()}
 const hint=s=>{const h=$('hint');if(h)h.textContent=s||TOOLS.find(t=>t[0]===S.tool)[3]},endPen=()=>{pen=null;hint();penDraw()};
 /* one more point. Back on the letter, or on its own start, the path is finished. True when the pen is done */
 function penAdd(q,fine){const{pts,end,close}=penTo(q,fine);if(close){const p=pts.slice(0,-1);if(p.length>2&&level_(p.at(-1),p[0])===level_(p[0],p[1]))p.shift();endPen();if(!newShape(p))toast('הקו הזה לא סוגר צורה. אפשר לנסות שוב.');return true}
@@ -1241,7 +1279,7 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   const m=(svg.isConnected?svg:B.querySelector('.bd.on>svg')).getScreenCTM().inverse(),p=at(m,e),v=now();
   if(S.tool==='rect'){const a=inside(p,fine(e));pen={box:[a,a]};S.on=true;B.setPointerCapture(e.pointerId);e.preventDefault();penDraw();return}
   if(S.tool==='pen'){S.on=true;e.preventDefault();if(!pen){const l=nearLine(v,p,touch?1.2:.6,fine(e));pen={pts:[l?l.p:inside(p,fine(e))],ring:l?ringAt(T[S.n],l.i):null}}else if(penAdd(p,fine(e)))return;pen.from=p;B.setPointerCapture(e.pointerId);penDraw();return}
-  const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,Math.max(.4,tol));if(!h){letGo();return}S.sel=h;
+  const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,tol);if(!h){letGo();return}S.sel=h;
   if(h){S.open.sel=1;D={m,p,v:base(),many:S.allW||!where().b&&kept(T[S.n],opt().L,K()).length>1,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
  B.addEventListener('pointermove',e=>{
   if(S.tool==='rect'&&pen?.box){const q=here(e);if(!q)return;pen.box[1]=inside(q,fine(e));const[a,b]=pen.box;hint(`${r1(Math.abs(b[0]-a[0]))} רוחב, ${r1(Math.abs(b[1]-a[1]))} גובה`);penDraw();return}
@@ -1252,6 +1290,8 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=to(x,x+q[k]-D.p[k]);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
   else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*k)));d=num(r-D.r)+',0';op=r}
   if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')s.t==='c'?level(st,o.L,K(),S.b,Rm(st,'',s.i),op,where()):change(st,o.L,K(),S.b,op,where());go()});
+ /* what a press would take shows before it. At rest the letter stays clean, and only the cursor tells */
+ B.addEventListener('pointermove',e=>{if(D||pen||e.buttons||e.pointerType==='touch'||S.place!=='letter'||S.play||!M[S.n])return;const s=B.querySelector('.bd.on>svg');if(!s||!s.contains(e.target)){hover(null);return}const m=s.getScreenCTM().inverse(),v=now();hover(S.tool==='pen'||S.tool==='rect'?null:hit(S.n,v,...at(m,e),9*m.a),v)});B.addEventListener('pointerleave',()=>{if(!D)hover(null)});
  const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
   if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}
   if(!D)return;const x=D;D=null;if(x.d!=='0,0'){remember('',S.n,x.j);mine(opt());save()}go();onDragEnd()};B.addEventListener('pointerup',end);B.addEventListener('pointercancel',end);

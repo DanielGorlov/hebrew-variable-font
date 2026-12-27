@@ -49,6 +49,9 @@ svg{display:block}h2,h3,p{margin:0}
 .bd{background:var(--paper);border-radius:9px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px var(--line);position:relative}
 .bd.on{box-shadow:0 0 0 2px var(--sel)}.one .bd.on{box-shadow:none}
 .bd>svg{flex:1;width:100%;min-height:0;touch-action:none;user-select:none}
+.hl,.mk,.edge path{fill:none;vector-effect:non-scaling-stroke;stroke-width:var(--hair,1px)}.bal{stroke-dasharray:6 4}.ghost{stroke:#e8a13a}
+.edge path{stroke:var(--sel);stroke-width:calc(2*var(--hair,1px))}.mk{stroke:var(--sel);stroke-width:calc(2*var(--hair,1px))}.mk.hot{stroke:#6aa5ff}.mk.see{stroke-width:var(--hair,1px);stroke-dasharray:4 3}.mk.shp{stroke-width:var(--hair,1px)}.mk.shp.on,.mk.box{fill:var(--sel);fill-opacity:.16}
+.pt{fill:#fff;stroke:var(--sel)}.pt.on{fill:var(--sel)}.pt.hot{fill:#bcd6ff}.pt.far,.pt.ring{fill:none}#hv{pointer-events:none}
 .bd .cap{flex:none;display:flex;align-items:center;gap:3px;padding:5px 7px 6px;font-size:12.5px;min-height:31px;white-space:nowrap;overflow:hidden}
 .bd .cap b{overflow:hidden;text-overflow:ellipsis}
 .one .cap{display:none}

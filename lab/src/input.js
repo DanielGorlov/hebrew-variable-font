@@ -11,8 +11,8 @@ function trim(p){const o=[];for(const q of p){if(o.length&&String(o.at(-1))===St
 function penTo(q,fine){const v=now(),p=pen.pts,a=p.at(-1),z=p[0];let end=p.length>2&&Math.hypot(q[0]-z[0],q[1]-z[1])<.6?z:null,b=end;const close=!!end;if(!end&&pen.ring){const l=nearLine(v,q,.55,fine,pen.ring);if(l&&String(l.p)!==String(z))end=b=l.p}
   b??=inside(q,fine);const o=p.slice();if(a[0]!==b[0]&&a[1]!==b[1]){const before=p.length>1?level_(p.at(-2),a):pen.ring&&linesAt(v,pen.ring,a).length===1?(flat(T[S.n],v,linesAt(v,pen.ring,a)[0])?'h':'v'):Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?'v':'h';o.push(before==='h'?[a[0],b[1]]:[b[0],a[1]])}
   o.push(b);return{pts:trim(o),end:!!end,close}}
-function penDraw(){const g=$('ov');if(!g)return;if(!pen){g.innerHTML='';return}if(pen.box){const[[a,b],[c,d]]=pen.box;g.innerHTML=`<rect x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}" fill="var(--sel)" fill-opacity=".25" stroke="var(--sel)" stroke-width=".12"/>`;return}
-  const line=(p,o)=>p.length>1?`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="var(--sel)" stroke-width=".18" opacity="${o}"/>`:'',dot=(p,f)=>`<circle cx="${p[0]}" cy="${p[1]}" r=".22" fill="${f}" stroke="var(--sel)" stroke-width=".1"/>`;g.innerHTML=(pen.see?line(pen.see,.5):'')+line(pen.pts,1)+pen.pts.map(p=>dot(p,'var(--sel)')).join('')+(pen.see?dot(pen.see.at(-1),'#fff'):'')}
+function penDraw(){const g=$('ov');if(!g)return;if(!pen){g.innerHTML='';return}if(pen.box){const[[a,b],[c,d]]=pen.box;g.innerHTML=`<rect class="mk box" x="${Math.min(a,c)}" y="${Math.min(b,d)}" width="${Math.abs(c-a)}" height="${Math.abs(d-b)}"/>`;return}
+  const line=(p,c)=>p.length>1?thinLine('M'+p.map(q=>q.join(' ')).join('L'),c):'';g.innerHTML=(pen.see?line(pen.see,'see'):'')+line(pen.pts,'on')+pen.pts.map(p=>spot(...p,'on')).join('')+(pen.see?spot(...pen.see.at(-1)):'');fitMarks()}
 const hint=s=>{const h=$('hint');if(h)h.textContent=s||TOOLS.find(t=>t[0]===S.tool)[3]},endPen=()=>{pen=null;hint();penDraw()};
 /* one more point. Back on the letter, or on its own start, the path is finished. True when the pen is done */
 function penAdd(q,fine){const{pts,end,close}=penTo(q,fine);if(close){const p=pts.slice(0,-1);if(p.length>2&&level_(p.at(-1),p[0])===level_(p[0],p[1]))p.shift();endPen();if(!newShape(p))toast('הקו הזה לא סוגר צורה. אפשר לנסות שוב.');return true}
@@ -35,7 +35,7 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   const m=(svg.isConnected?svg:B.querySelector('.bd.on>svg')).getScreenCTM().inverse(),p=at(m,e),v=now();
   if(S.tool==='rect'){const a=inside(p,fine(e));pen={box:[a,a]};S.on=true;B.setPointerCapture(e.pointerId);e.preventDefault();penDraw();return}
   if(S.tool==='pen'){S.on=true;e.preventDefault();if(!pen){const l=nearLine(v,p,touch?1.2:.6,fine(e));pen={pts:[l?l.p:inside(p,fine(e))],ring:l?ringAt(T[S.n],l.i):null}}else if(penAdd(p,fine(e)))return;pen.from=p;B.setPointerCapture(e.pointerId);penDraw();return}
-  const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,Math.max(.4,tol));if(!h){letGo();return}S.sel=h;
+  const tol=(touch?20:9)*m.a;S.on=true;const h=hit(S.n,v,...p,tol);if(!h){letGo();return}S.sel=h;
   if(h){S.open.sel=1;D={m,p,v:base(),many:S.allW||!where().b&&kept(T[S.n],opt().L,K()).length>1,L:JSON.stringify(opt().L),j:JSON.stringify(M[S.n]),d:'0,0',r:h.t==='c'?radius(T[S.n],v,h.i):0};B.setPointerCapture(e.pointerId);e.preventDefault()}go()});
  B.addEventListener('pointermove',e=>{
   if(S.tool==='rect'&&pen?.box){const q=here(e);if(!q)return;pen.box[1]=inside(q,fine(e));const[a,b]=pen.box;hint(`${r1(Math.abs(b[0]-a[0]))} רוחב, ${r1(Math.abs(b[1]-a[1]))} גובה`);penDraw();return}
@@ -46,6 +46,8 @@ document.addEventListener('pointerdown',e=>{if(e.button||pen||!S.on&&!S.sel&&S.s
   else if(s.t==='e'){if(slanted(st,v,s.i))return;const k=flat(st,v,s.i)?1:0,x=v[2*s.i+k],y=to(x,x+q[k]-D.p[k]);if(still(k))return;d=y+',0';op=u=>moveEdge(st,u,s.i,y)}
   else{const c=cornerOf(st,v,s.i),[a,u]=dirs(st,v,s.i),f=z=>Math.max(-(z[0]-c[0])*a[0]-(z[1]-c[1])*a[1],(z[0]-c[0])*u[0]+(z[1]-c[1])*u[1]),k=!D.r?1:!st.arc[s.i]&&R(st,v,s.i)<0?Math.SQRT2:2,r=Math.max(0,Math.min(roomFor(st,v,s.i),half(D.r+(f(q)-f(D.p))*k)));d=num(r-D.r)+',0';op=r}
   if(d===D.d)return;D.d=d;const o=opt();o.L=JSON.parse(D.L);if(d!=='0,0')s.t==='c'?level(st,o.L,K(),S.b,Rm(st,'',s.i),op,where()):change(st,o.L,K(),S.b,op,where());go()});
+ /* what a press would take shows before it. At rest the letter stays clean, and only the cursor tells */
+ B.addEventListener('pointermove',e=>{if(D||pen||e.buttons||e.pointerType==='touch'||S.place!=='letter'||S.play||!M[S.n])return;const s=B.querySelector('.bd.on>svg');if(!s||!s.contains(e.target)){hover(null);return}const m=s.getScreenCTM().inverse(),v=now();hover(S.tool==='pen'||S.tool==='rect'?null:hit(S.n,v,...at(m,e),9*m.a),v)});B.addEventListener('pointerleave',()=>{if(!D)hover(null)});
  const end=e=>{if(S.tool==='rect'&&pen?.box){const[a,b]=pen.box;endPen();if(e.type==='pointerup'&&a[0]!==b[0]&&a[1]!==b[1]){const x=[a[0],b[0]].sort((p,q)=>p-q),y=[a[1],b[1]].sort((p,q)=>p-q);newShape([[x[0],y[0]],[x[1],y[0]],[x[1],y[1]],[x[0],y[1]]])}else go();return}
   if(S.tool==='pen'&&pen?.from){const q=here(e),f=pen.from;pen.from=null;if(q&&e.type==='pointerup'&&Math.hypot(q[0]-f[0],q[1]-f[1])>.7&&!penAdd(q,fine(e)))penDraw();return}
   if(!D)return;const x=D;D=null;if(x.d!=='0,0'){remember('',S.n,x.j);mine(opt());save()}go();onDragEnd()};B.addEventListener('pointerup',end);B.addEventListener('pointercancel',end);
