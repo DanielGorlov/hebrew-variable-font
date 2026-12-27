@@ -5,11 +5,13 @@ const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(pa
 // the page may not build functions out of text, so the formula gets its base as an argument here
 let formula = read('../lab/src/formula.js').replace(/\/\*[\s\S]*?\*\//g, ''); const swap = (a, b) => { if (!formula.includes(a)) throw Error('not found: ' + a); formula = formula.replace(a, b); };
 swap('const FORMULA=(()=>{', 'const FORM=(FOOT=>{'); swap(/FOOT=\[[^\]]*\],/.exec(formula)[0], ''); swap('ink}})();', 'ink}});');
+// closed 27.12 15:47: the base of מ ם ס ת stops 3 cubes under the roof in every balance, and from 800 it is 2 at least in all of them, as ס needs. In the lab the limits still follow the left stem and the letter
+swap('Math.max(2,Math.ceil(4-l))', '3'); swap("n==='ס'&&s11<3", "n!=='ח'&&s11<3");
 const page = () => {
   const BASE = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], OPEN = [12, 11.5, 9, 7, 5.5, 4, 3, 2, 1], SLIT = [2, 2, 2, 2, 2, 2, 3, 2, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0], WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10, ת: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: 3 / 8, ר: 5 / 6, ד: 2 / 3 };
-  // the height has two sliders: the roof, 1 to 9 cubes, and the base, 0 one cube, 50 the usual one, 100 two cubes under the roof. One slider for both was dropped, it took options away (27.12 15:31).
+  // the height has two sliders: the roof, 1 to 9 cubes, and the base, 0 one cube, 50 the usual one, 100 three cubes under the roof. One slider for both was dropped, it took options away (27.12 15:31).
   // R the roof, m how far the base of מ ם ס ת moves (their limits stop it), s how far the opening of נ כ closes, one cube at most from 700
-  const height = (k, R, t) => { const b = BASE[Math.min(k, 9) - 1], m = t > .5 ? 13 - R - b : t < .5 ? 1 - b : 0; return { R, m, s: k < 7 ? m : Math.max(-1, Math.min(1, m)) }; };
+  const height = (k, R, t) => { const b = BASE[Math.min(k, 9) - 1], m = t > .5 ? Math.max(0, 12 - R - b) : t < .5 ? 1 - b : 0; return { R, m, s: k < 7 ? m : Math.max(-1, Math.min(1, m)) }; };
   const made = {}, of = m => made[m] = made[m] || FORM([...BASE, 5].map(b => Math.max(1, b + m))), plain = of(0);
   const thin = (k, q, p) => { const s = plain.state('ח', { k, W: 11, p: q, d: 0, R: 2 }); return 1 + p * (Math.min(s.l, s.r) - 1); }, opening = (k, g) => Math.max(1, Math.min(14 - g.R, OPEN[k - 1] - g.s)), deepOf = (t, neck) => Math.max(Math.min(1, t - 1), t - neck);
   // the measures of one drawn state, always the same names, so that two states can be mixed. At 1000 only ח מ ם ס are closed, the others stay for now as at 900
@@ -22,9 +24,9 @@ const page = () => {
   const draw = (n, z) => 'חמםס'.includes(n) ? plain.paths(z) : 'כנ'.includes(n) ? [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(z.W - z.r - z.c)}${turn(z.c, z.W - z.r, z.y - z.c)}V${N(z.R)}H${N(z.x0)}Z`]
     : n === 'ת' ? [`M${N(z.w)} 0H${N(z.W)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H${N(z.L)}V15H0V${N(z.y)}H${N(z.out - z.e)}${turn(z.e, z.out, z.y - z.e)}V${N(z.R)}H${N(z.w)}Z`] : [`M0 0H${N(z.W)}V${N(z.R)}H${N(z.end)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H0Z`];
   const mix = (a, b, t) => { const o = {}; for (const i in a) o[i] = a[i] + (b[i] - a[i]) * t; return o; }, along = (f, x, step) => { const i = Math.floor(x / step + 1e-6), t = x / step - i; return t < 1e-6 ? f(i * step) : mix(f(i * step), f((i + 1) * step), t); };
-  // the roof is drawn at 1, 2 and 9, the base at its two ends and in the middle
-  const ROOFS = [1, 2, 9], drawn = (n, k, q, W, R, t) => along(t => along(k => along(q => nums(n, k, q, W, height(k, R, t)), q, 1 / 16), k, 1), t, .5);
-  const state = (n, k, q, W, R, t) => { const i = R < 2 ? 0 : 1, part = (R - ROOFS[i]) / (ROOFS[i + 1] - ROOFS[i]), at = i => drawn(n, k, q, W, ROOFS[i], t); return part < 1e-6 ? at(i) : part > 1 - 1e-6 ? at(i + 1) : mix(at(i), at(i + 1), part); };
+  // the roof is drawn at every whole cube, the base at its two ends and in the middle
+  const  drawn = (n, k, q, W, R, t) => along(t => along(k => along(q => nums(n, k, q, W, height(k, R, t)), q, 1 / 16), k, 1), t, .5);
+  const state = (n, k, q, W, R, t) => { const i = Math.min(8, Math.floor(R + 1e-6)), part = R - i, at = i => drawn(n, k, q, W, i, t); return part < 1e-6 ? at(i) : part > 1 - 1e-6 ? at(i + 1) : mix(at(i), at(i + 1), part); };
 
   // ---- the page: like the page of the axes in the lab. A big letter with coloured lines one can pull, the ten letters, the five sliders, and a line of words
   const AXES = [['weight', 'משקל', 'Weight', '#1f6feb', 100, 1000, 700], ['width', 'רוחב', 'Width', '#7a7a76', 7, 15, 11], ['side', 'איזון', 'Balance', '#e0218a', 0, 100, 0], ['roof', 'גג', 'Roof', '#2b8a3e', 1, 9, 2], ['base', 'בסיס', 'Base', '#ff8a00', 0, 100, 50]];
@@ -93,4 +95,6 @@ const page = () => {
   for (const i of ['demo-lines', 'demo-grid']) $(i).onclick = e => { e.currentTarget.ariaPressed = String(e.currentTarget.ariaPressed !== 'true'); show(); };
   $('demo-letters').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { n = b.dataset.n; show(); } }; $('demo-usual').onclick = () => { stop(); Object.assign(at, USUAL); hot = []; show(); };
   $('demo-text').oninput = show; addEventListener('resize', show); show(); window.demoState = state; window.demoDraw = draw; window.demoAt = at; window.demoLines = () => lines(n, make(n)); };
-const file = process.argv[2]; if (file) { const s = fs.readFileSync(file, 'utf8'), a = s.indexOf('<!--demo-->'), b = s.indexOf('<!--/demo-->'); if (a < 0 || b < a) throw Error('the page has no marks for the demo'); const code = `<script>(()=>{${formula.trim()}\n(${page})()})()</script>`; fs.writeFileSync(file, s.slice(0, a + 11) + code + s.slice(b)); console.log('demo', code.length); }
+const file = require.main === module && process.argv[2]; if (file) { const s = fs.readFileSync(file, 'utf8'), a = s.indexOf('<!--demo-->'), b = s.indexOf('<!--/demo-->'); if (a < 0 || b < a) throw Error('the page has no marks for the demo'); const code = `<script>(()=>{${formula.trim()}\n(${page})()})()</script>`; fs.writeFileSync(file, s.slice(0, a + 11) + code + s.slice(b)); console.log('demo', code.length); }
+// the calculation alone, without the page, for the tests
+module.exports = { pure: formula.trim() + String(page).split('// ---- the page')[0].replace(/^\(\) => \{/, '') + ';return { state, draw, nums };' };
