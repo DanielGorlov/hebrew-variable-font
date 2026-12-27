@@ -15,8 +15,9 @@ const roof = o => 2 + (o.up || 0) + (o.roof || 0);
 const upper = (k, o) => k > 6 ? opening(k, o) : SLIT[k - 1];
 
 // the base goes into the formula itself with the shift in it, or a shift of half a cube would be the way between two whole ones and leave rounds under a cube
-const made = {}, moved = o => o.up ? made[o.up] = made[o.up] || make([...BASE, 5].map(b => Math.max(1, b - o.up))) : F;
-function stems(n, k, q, W, o) { const d = (n === 'מ' && k === 9 ? 3 : 0) + (o.line || 0), s = moved(o).shape(n, { k, W, p: q, d, R: roof(o) }), [body, ...cut] = F.paths(s); return { W, body, cut: cut.filter(Boolean), s, stems: [s.l, W - s.x], turns: [s.up, s.lr, s.ll] }; }
+const made = {}, moved = o => { const m = (o.line || 0) - (o.up || 0); return m ? made[m] = made[m] || make([...BASE, 5].map(b => Math.max(1, b + m))) : F; };
+// the foot of מ at 900 is 3 higher than the base (closed 27.12 12:55). A line that rises by the axis goes over it only when it is higher
+function stems(n, k, q, W, o) { const d = n === 'מ' && k === 9 ? 3 - Math.min(3, Math.max(0, o.line || 0)) : 0, s = moved(o).shape(n, { k, W, p: q, d, R: roof(o) }), [body, ...cut] = F.paths(s); return { W, body, cut: cut.filter(Boolean), s, stems: [s.l, W - s.x], turns: [s.up, s.lr, s.ll] }; }
 function open(n, k, q, w, o) { const W = 1 + (WIDE[n] - 1) * w, r = 1 + (thin(n, k, q) - 1) * w, h = opening(k, o), R = roof(o), x0 = n === 'נ' ? W - 1 - 3 * w : 0, y = R + h, c = Math.max(0, Math.min(LOW[k - 1], h - 1, W - r - 1));
   return { W, stems: [r], base: 15 - R - h, h, turns: [c], body: `M${N(x0)} 0H${N(W)}V12A3 3 0 0 1 ${N(W - 3)} 15H0V${N(y)}H${N(W - r - c)}${turn(c, W - r, y - c)}V${N(R)}H${N(x0)}Z`, cut: [] }; }
 // how thick the stem of ו ר ד is. From 200 it is 2 at least, room for a slit and a neck of a whole cube each (closed 27.12 14:55)

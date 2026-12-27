@@ -1,0 +1,33 @@
+// A live sketch of how the font looks in a design application: four sliders over a line of letters (27.12 15:20, his question on Illustrator). It is a sketch on a copy, neither the lab nor a font file.
+// The states between the drawn ones are the way from one to the other, as in a real variable font: the weights are drawn at every hundred, the side balance at every sixteenth, the height balance at its two ends and in the middle.
+// Usage, from the root of the repository: node tools/axes_demo.js page.html      writes the script between the two marks <!--demo--> and <!--/demo-->
+const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+// the page may not build functions out of text, so the formula gets its base as an argument here
+let formula = read('../lab/src/formula.js').replace(/\/\*[\s\S]*?\*\//g, ''); const swap = (a, b) => { if (!formula.includes(a)) throw Error('not found: ' + a); formula = formula.replace(a, b); };
+swap('const FORMULA=(()=>{', 'const FORM=(FOOT=>{'); swap(/FOOT=\[[^\]]*\],/.exec(formula)[0], ''); swap('ink}})();', 'ink}});');
+const page = () => {
+  const BASE = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], OPEN = [12, 11.5, 9, 7, 5.5, 4, 3, 2, 1], SLIT = [2, 2, 2, 2, 2, 2, 3, 2, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0], WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10, ת: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: 3 / 8, ר: 5 / 6, ד: 2 / 3 };
+  // what the height balance does at its ends. 0: the base as high as the weight and the roof one cube. 1: the base one cube and the roof gains what it lost
+  const UP = [0, .5, 1, 1.5, 2, 2.5, 3, 2.5, 3], DOWN = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 3], sides = [0, .5, 1].map(v => FORM([...BASE.map((b, i) => v > .5 ? b - UP[i] : v < .5 ? b + DOWN[i] : b), 5])), of = v => sides[Math.round(v * 2)], roof = (k, v) => v > .5 ? 2 + UP[k - 1] : v < .5 ? 1 : 2;
+  const thin = (k, q, p) => { const s = sides[1].state('ח', { k, W: 11, p: q, d: 0, R: 2 }); return 1 + p * (Math.min(s.l, s.r) - 1); }, opening = (k, v) => Math.max(1, OPEN[k - 1] - (v < .5 ? k < 7 ? DOWN[k - 1] : 1 : 0)), deepOf = (t, neck) => Math.max(Math.min(1, t - 1), t - neck);
+  // the measures of one drawn state, always the same names, so that two states can be mixed
+  const nums = (n, k, q, W, v) => { const w = (W - 3) / 8, R = roof(k, v), X = x => 1 + (x - 1) * w, up = k > 6 ? opening(k, v) : SLIT[k - 1];
+    if ('חמםס'.includes(n)) return of(v).shape(n, { k, W, p: q, d: n === 'מ' && k === 9 ? v < .5 ? 0 : 3 : 0, R });
+    if ('כנ'.includes(n)) { const w1 = X(WIDE[n]), r = X(thin(k, q, PACE[n])), h = opening(k, v); return { W: w1, R, r, y: R + h, x0: n === 'נ' ? w1 - 1 - 3 * w : 0, c: Math.max(0, Math.min(LOW[k - 1], h - 1, w1 - r - 1)) }; }
+    if (n === 'ת') { const w1 = X(12), out = 2 * w, l = X(thin(k, q, .75)), L = out + l, foot = of(v).state('ם', { k, W: 11, p: 0, d: 0, R }).f, a = Math.min(L + Math.max(1, X(9 - k)), w1 - (k > 1 ? X(2) : 1)), t = w1 - a, d = deepOf(t, l), h = d > .001 ? up : 0; let e = Math.min(TURN[k - 1], foot + l - 2, out); if (e < 1) e = 0; return { W: w1, R, a, d, h, c: Math.min(TURN[k - 1], d, h), L, out, y: 15 - foot, e, w }; }
+    const over = n === 'ד' ? 1 + w : 0, w1 = X(WIDE[n]), t = X(k < 2 ? 1 : Math.max(2, 1 + LEG[n] * (k - 1))), d = deepOf(t, X(thin(k, q, PACE[n === 'ו' ? 'נ' : 'כ']))), h = d > .001 ? up : 0; return { W: w1, R, end: w1 - over, a: w1 - over - t, d, h, c: Math.min(TURN[k - 1], d, h) }; };
+  const N = x => +x.toFixed(3), turn = (r, x, y) => r > .001 ? `A${N(r)} ${N(r)} 0 0 0 ${N(x)} ${N(y)}` : '', slit = z => z.d > .001 ? `V${N(z.R + z.h)}H${N(z.a + z.d - z.c)}${turn(z.c, z.a + z.d, z.R + z.h - z.c)}` : '';
+  const draw = (n, z) => 'חמםס'.includes(n) ? sides[1].paths(z) : 'כנ'.includes(n) ? [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(z.W - z.r - z.c)}${turn(z.c, z.W - z.r, z.y - z.c)}V${N(z.R)}H${N(z.x0)}Z`]
+    : n === 'ת' ? [`M${N(z.w)} 0H${N(z.W)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H${N(z.L)}V15H0V${N(z.y)}H${N(z.out - z.e)}${turn(z.e, z.out, z.y - z.e)}V${N(z.R)}H${N(z.w)}Z`] : [`M0 0H${N(z.W)}V${N(z.R)}H${N(z.end)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H0Z`];
+  const mix = (a, b, t) => { const o = {}; for (const i in a) o[i] = a[i] + (b[i] - a[i]) * t; return o; }, along = (f, x, step) => { const i = Math.floor(x / step + 1e-6), t = x / step - i; return t < 1e-6 ? f(i * step) : mix(f(i * step), f((i + 1) * step), t); };
+  const state = (n, k, q, W, v) => along(v => along(k => along(q => nums(n, k, q, W, v), q, 1 / 16), k, 1), v, .5);
+  const $ = i => document.getElementById(i), at = { weight: 700, width: 11, side: 0, high: 50 }, STYLES = [['Light', 300, 50], ['Regular', 400, 50], ['Bold', 700, 50], ['Black', 900, 50], ['Bold, bottom heavy', 700, 0], ['Bold, top heavy', 700, 100]];
+  const show = () => { const T = [...$('demo-text').value].filter(c => c === ' ' || c in WIDE || 'חמםס'.includes(c)); let x = 0; const all = [];
+    for (const c of T) { if (c === ' ') { x -= 4.5; continue; } const z = state(c, at.weight / 100, at.side / 100, at.width, at.high / 100); x -= z.W; all.push(`<g transform="translate(${N(x)} 0)">${draw(c, z).map((d, i) => d ? `<path d="${d}" fill="${i ? '#fff' : '#161616'}"/>` : '').join('')}</g>`); x -= 1; }
+    $('demo-line').setAttribute('viewBox', `${N(x)} -.2 ${N(Math.max(1, -x))} 15.4`); $('demo-line').innerHTML = all.join('');
+    for (const i in at) { $('demo-' + i).value = at[i]; $('demo-' + i + '-n').textContent = i === 'weight' ? Math.round(at[i]) : i === 'width' ? Math.round(at[i] / 11 * 100) : Math.round(at[i]); }
+    const s = STYLES.findIndex(([, k, v]) => k === at.weight && v === at.high && at.side === 0 && at.width === 11); $('demo-style').value = s; };
+  $('demo-style').innerHTML = STYLES.map(([t], i) => `<option value="${i}">${t}</option>`).join('') + '<option value="-1">Custom</option>';
+  $('demo-style').onchange = e => { const s = STYLES[e.target.value]; if (s) Object.assign(at, { weight: s[1], high: s[2], side: 0, width: 11 }); show(); };
+  for (const i in at) $('demo-' + i).oninput = e => { at[i] = +e.target.value; show(); }; $('demo-text').oninput = show; show(); window.demoState = state; window.demoDraw = draw; };
+const file = process.argv[2]; if (file) { const s = fs.readFileSync(file, 'utf8'), a = s.indexOf('<!--demo-->'), b = s.indexOf('<!--/demo-->'); if (a < 0 || b < a) throw Error('the page has no marks for the demo'); const code = `<script>(()=>{${formula.trim()}\n(${page})()})()</script>`; fs.writeFileSync(file, s.slice(0, a + 11) + code + s.slice(b)); console.log('demo', code.length); }
