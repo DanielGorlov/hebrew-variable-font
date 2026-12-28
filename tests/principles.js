@@ -7,7 +7,7 @@ const of = (n, k, q, W, h) => { const z = A.nums(n, k, q, W, h); if (n === 'ת')
 // each principle: its place in the spec, its words, and what is wrong with a letter in a state (or nothing)
 const RULES = [
   ['4', 'הגג באותו עובי בכל האותיות', (n, m, all) => Math.abs(m.roof - all['ח'].roof) > E && `גג ${m.roof} ליד ${all['ח'].roof}`],
-  ['4', 'כל הבסיסים על קו אחד (חוץ מהרגל של מ ב-900, בחירה שלו מ-28.12 19:07)', (n, m, all, s) => m.base !== undefined && !(n === 'מ' && s.k >= 9) && Math.abs(m.base - all['ם'].base) > E && `בסיס ${m.base} ליד ${all['ם'].base}`],
+  ['4', 'כל הבסיסים על קו אחד (חוץ מהרגל של מ ב-900, בחירה שלו מ-28.12 19:13)', (n, m, all, s) => m.base !== undefined && !(n === 'מ' && s.k >= 9) && Math.abs(m.base - all['ם'].base) > E && `בסיס ${m.base} ליד ${all['ם'].base}`],
   ['4', 'אף קו לא דק מקובייה, וגם לא הלבן', (n, m) => m.z.full ? '' : Object.entries(m).filter(([i, v]) => ['roof', 'base', 'thick', 'thin', 'white', 'slit', 'foot', 'opening'].includes(i) && v < 1 - E).map(([i, v]) => `${i} ${v.toFixed(2)}`).join()],
   ['4', 'ב-Balance 100 כל הגזעים שווים', (n, m, all, s) => s.q === .5 && s.k < 10 && s.h === .5 && Math.abs(m.thick - all['ח'].thick) > .5 + E && `גזע ${m.thick.toFixed(1)} ליד ${all['ח'].thick.toFixed(1)}`],
   ['5', 'הגזע העבה ממשיך להתעבות עד 900', (n, m, all, s) => s.k > 1 && s.k < 10 && s.h === .5 && s.q === 0 && m.thick < of(n, s.k - 1, s.q, s.W, s.h).thick + .1 && `גזע ${m.thick.toFixed(1)}, כמו משקל אחד לפני`],
