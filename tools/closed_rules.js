@@ -35,7 +35,9 @@ const core = FORM => {
   const nums = (n, k, q, W = 13, h = .5) => { const two = 'חמםס'.includes(n); if (k > 9 && !two) k = 9; if (k < 10) q = .5 + (q - .5) * black(k) / 10; const g = heights(Math.min(k, 9), h), R = g.R, w = (W - 3) / 10, X = x => 1 + (x - 1) * w;
     // מ at 900 (his idea, 28.12 13:12, chosen 13:17): its foot is the foot of ם there too. Over it lies a white of one cube, two cubes wide, and the slit goes down from its left end, so the slit turns to the right at its top, as in ת, and one sees the foot of the right stem
     if (n === 'מ' && k === 9) { const y = 15 - g.foot, l = 1 + (1 - q) * (W - 4); return { ...of(g.foot).shape(n, { k, W, p: q, d: 0, R }), l, x: l + 2, top: y - 1, end: y, up: 0, lr: 0, ll: 0, sl: l, sr: l + 1, sy: y }; }
-    if (two) return of(g.foot).shape(n, { k, W, p: q, d: 0, R });
+    if (two) { const z = of(g.foot).shape(n, { k, W, p: q, d: 0, R }), r = W - z.x; if (n !== 'מ' || k > 8) return z;
+      // the inner corner at the foot of מ goes by the weight and the right stem, as he saw it on 25.12, and not by the height of the foot, which is half as high since 27.12. What bounds it is what bounds that of ס: three cubes, the stem and the foot together, and the white less one cube (28.12 13:37)
+      return { ...z, lr: whole(Math.max(z.lr, Math.min(3, r + k - 2, r + g.foot, (k + 3) / 2, z.x - z.l - 1, 14 - g.foot - R))) }; }
     const width = widthOf(n, W);
     if ('כנ'.includes(n)) { const r = X(thin(n, k, q)); return { W: width, R, r, y: R + g.open, x0: n === 'נ' ? width - 1 - 5 * w : 0, c: whole(Math.max(0, Math.min(LOW[k - 1], g.open - 1, width - r - 1))) }; }
     // the round of the slit is a whole quarter of a circle, as high as the slit, or as wide as it is deep where the neck leaves it less. At 900 it is sharp, as every other white there (28.12 07:44)
