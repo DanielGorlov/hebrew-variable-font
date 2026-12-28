@@ -5,11 +5,11 @@ const fs = require('fs'), path = require('path');
 let formula = fs.readFileSync(path.join(__dirname, '../lab/src/formula.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); const swap = (a, b) => { if (!formula.includes(a)) throw Error('not found: ' + a); formula = formula.replace(a, b); };
 swap('const FORMULA=(()=>{', 'const FORM=(FOOT=>{'); swap(/FOOT=\[[^\]]*\],/.exec(formula)[0], ''); swap('ink}})();', 'ink}});');
 const core = FORM => {
-  const OPEN = [13, 11.2, 9.4, 7.6, 5.8, 4, 3, 2, 1], SLIT = [2, 2, 2, 2, 2, 2.5, 3, 2, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
+  const OPEN = [13, 11.2, 9.4, 7.6, 5.8, 4, 3, 2, 1], SLIT = [1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
   const WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: 3 / 8, ר: 5 / 6, ד: 2 / 3 };
   // The heights of one state, the same in every letter and every balance to the sides. k the weight in hundreds, h the balance of the height, 0 to 1. Closed by him, 27.12 17:33:
   // the roof R and the base (foot, of מ ם ס ת) behave as the two stems do. Together they are a cube more than the weight. At 50 they are equal, at 0 the roof is one cube and the base has the rest, at 100 the other way round.
-  // open: the opening of כ נ, by the weight alone. It hangs under the roof. From 600 it is as high as the white of ס is wide, and from 100 to there it closes by equal steps (27.12 22:10, for now, he will look at it more). slit: the upper slit of ו ר ד ת, from 700 on the line of כ נ. strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, 3 rows at least, for the round of the shoulder
+  // open: the opening of כ נ, by the weight alone. It hangs under the roof. From 600 it is as high as the white of ס is wide, and from 100 to there it closes by equal steps (27.12 22:10, for now, he will look at it more). slit: the upper slit of ו ר ד ת, one cube in the light and in the heavy weights and 1½ from 400 to 700 (28.12 07:47). strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, 3 rows at least, for the round of the shoulder
   const heights = (k, h) => { const R = 1 + h * (k - 1); return { R, foot: k + 1 - R, open: OPEN[k - 1], slit: SLIT[k - 1], strip: R + Math.max(3, 5 * (15 - R) / 13) }; };
   const made = {}, of = f => made[f] = made[f] || FORM(Array(10).fill(f)), plain = of(1), whole = r => r < 1 - 1e-6 ? 0 : r;
   // how thick the stem of כ נ is, and with it the neck of the letters that take it: it grows with the thinner stem of ח, at the pace of the width of the letter
@@ -26,7 +26,8 @@ const core = FORM => {
     if (two) return of(n === 'מ' && k === 9 ? 15 - g.strip : g.foot).shape(n, { k, W, p: q, d: 0, R });
     const width = widthOf(n, W);
     if ('כנ'.includes(n)) { const r = X(thin(n, k, q)); return { W: width, R, r, y: R + g.open, x0: n === 'נ' ? width - 1 - 3 * w : 0, c: whole(Math.max(0, Math.min(LOW[k - 1], g.open - 1, width - r - 1))) }; }
-    const cut = (d, more) => { const h = d > .001 ? g.slit : 0; return { W: width, R, d, h, c: whole(Math.min(TURN[k - 1], d, h)), ...more }; };
+    // the round of the slit is a whole quarter of a circle, as high as the slit, or as wide as it is deep where the neck leaves it less. At 900 it is sharp, as every other white there (28.12 07:44)
+    const cut = (d, more) => { const h = d > .001 ? g.slit : 0; return { W: width, R, d, h, c: k > 8 ? 0 : whole(Math.min(d, h)), ...more }; };
     // ת has the white of ח and its two stems together, and the heavy one always stands on the right. The foot makes the left side look thicker, so the white stands half a cube to the left: at 50 it is in the middle
     // of the whole letter, the left stem is as thick as the neck, and with its foot as wide as the right stem (27.12 16:46 and 16:54)
     if (n === 'ת') { const h = plain.shape('ח', { k, W, p: q, d: 0, R: 2 }), both = h.l + W - h.x, left = 1 + (Math.min(h.l, W - h.x) - 1) * Math.max(0, 1 - 1 / (w * (k - 1) || 1)), right = both - left, out = 1, L = out + left; return cut(deepOf(right, left), { a: width - right, L, out, y: 15 - g.foot, e: whole(Math.min(TURN[k - 1], g.foot + left - 2, out)) }); }

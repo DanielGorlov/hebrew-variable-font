@@ -8,13 +8,15 @@ for (const k of K) for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) f
   if (!(c === 'מ' && k === 9)) ok(near(z.z.R, R), `${at}: a roof of ${z.z.R}`); // ס at 800 and 900 stops at a base of 2: with one cube its round corners would tear from the thin stem. It goes there evenly from the 50, so its slider never stands still
   const low = c === 'ס' && k > 7 && h > .5 ? foot + 2 * h - 1 : foot; if ('םס'.includes(c) || c === 'מ' && k < 9) ok(near(z.z.f, low), `${at}: a base of ${z.z.f}`); if (c === 'ת') ok(near(z.base, foot), `${at}: a foot of ${z.base}`);
   // the opening of כ נ goes by the weight alone, and its bottom is on the line of ס or 2 cubes from it at least (10:21)
-  if ('כנ'.includes(c)) { ok(near(z.h, OPEN[k - 1]), `${at}: an opening of ${z.h}`); const up = z.base - foot; ok(near(up, [0, .8, 1.6, 2.4, 3.2, 4, 4, 4, 4][k - 1]), `${at}: the base is ${up} from the line of ס`); } if (k > 6 && 'ורדת'.includes(c)) ok(near(z.h, OPEN[k - 1]), `${at}: the upper slit is not on the line of כ`);
+  if ('כנ'.includes(c)) { ok(near(z.h, OPEN[k - 1]), `${at}: an opening of ${z.h}`); const up = z.base - foot; ok(near(up, [0, .8, 1.6, 2.4, 3.2, 4, 4, 4, 4][k - 1]), `${at}: the base is ${up} from the line of ס`); }
+  // the round of the upper slit is a whole quarter of a circle, as high as the slit or as wide as it is deep, and at 900 it is sharp (28.12 07:44)
+  if (k > 1 && 'ורדת'.includes(c) && Number.isInteger(q * (2 * k - 2))) ok(near(z.turns[0], k > 8 ? 0 : Math.min(z.h, z.deep)), `${at}: the round of the slit is ${z.turns[0]}`);
   // the balance to the sides fills the whole slider in every weight (17:33)
   if (TWO.includes(c) && !(c === 'מ' && k === 9)) ok(near(z.stems[0], 1 + (1 - q) * (k - 1)) && near(z.stems[1], 1 + q * (k - 1)), `${at}: stems ${z.stems}`);
   // the strip of מ at 900: after 5 of every 13 rows under the roof, 3 rows at least
   if (c === 'מ' && k === 9) ok(near(z.z.top, h < .5 ? [83 / 13, 115 / 13].reduce((a, b) => a + (b - a) * 2 * h) : 115 / 13 + (12 - 115 / 13) * (2 * h - 1)) && z.z.sr - z.z.sl > .99, `${at}: the strip begins in row ${z.z.top}`); if (c === 'ת') ok(z.body.startsWith('M0 0H12V'), `${at}: the roof is not of the whole width`); }
-// how high the upper slit is: 2 up to 500, and from 700 on the line of כ נ. At 600 it is on its way, 2½ (closed 27.12 21:17), so ו ר ד ת do not stop getting darker before 700
-for (const k of K) for (const c of 'ורדת') if (k > 1) for (const h of [0, .5, 1]) ok(near(letter(c, k, 0, 11, h).h, [0, 2, 2, 2, 2, 2.5, 3, 2, 1][k - 1]), `${c} ${k}00: an upper slit of ${letter(c, k, 0, 11, h).h}`);
+// how high the upper slit is: one cube at 200 and 300, 1½ from 400 to 700, one cube at 800 and 900 (closed 28.12 07:47)
+for (const k of K) for (const c of 'ורדת') if (k > 1) for (const h of [0, .5, 1]) ok(near(letter(c, k, 0, 11, h).h, [0, 1, 1, 1.5, 1.5, 1.5, 1.5, 1, 1][k - 1]), `${c} ${k}00: an upper slit of ${letter(c, k, 0, 11, h).h}`);
 // 27.12 14:55 and 17:33: the stem of ו ר ד is 1 at 100, 2 at 200, and from there goes in equal steps to its 900. From 200 there is always an upper slit
 for (const [c, end] of [['ו', 4], ['ר', 23 / 3], ['ד', 19 / 3]]) for (const k of K) for (const q of [0, .5, 1]) ok(near(leg(c, k), k < 2 ? 1 : 2 + (end - 2) * (k - 2) / 7) && near(letter(c, k, q).stems[0], leg(c, k)), `the stem of ${c} at ${k}00`);
 for (const k of K) for (let i = 0; i <= 16; i++) for (const c of 'ורדת') { const z = letter(c, k, i / 16); ok(k < 2 ? !z.deep : z.deep > 1 - 1e-6 && z.h > .9, `${c} ${k}00: the upper slit`); if (k > 1) ok(z.stems[z.stems.length - 1] > 2 - 1e-6, `${c} ${k}00: a stem under 2`); }
