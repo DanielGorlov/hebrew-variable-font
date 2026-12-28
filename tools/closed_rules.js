@@ -54,8 +54,9 @@ const core = FORM => {
   // the law across, for the live sliders: span is the most that black can be, at 900
   const across = { span: 10, black };
   // the gap between two letters that stand side by side, right and then left, in cubes (28.12 12:59). It goes with the white inside the letters: a fifth of the white of ח, on half cubes, and from 500 one cube. ת has a white over its foot, so half a cube less. Beside an open side, the opening of כ נ and the white under the roof of ו ר ד, it is one cube
-  const GAP = WHITE.map(w => Math.max(1, Math.round(w / 2.5) / 2)), wide = k => { const i = Math.max(0, Math.min(8, Math.floor(k + 1e-6) - 1)), j = Math.min(8, i + 1); return GAP[i] + (GAP[j] - GAP[i]) * Math.max(0, Math.min(1, k - i - 1)); };
-  const gap = (right, left, k) => left === 'ד' || !'חסםמת'.includes(right) ? 1 : Math.max(1, wide(k) - (right === 'ת' ? .5 : 0)), space = k => 2 * wide(k) + 3;
+  // In a letter wider than the usual one the gap goes with the white of ח in that width (28.12 13:32): it is drawn at the widest too, and between them it grows by even steps. In the narrow widths it stays as at the usual width
+  const fifth = w => Math.max(1, Math.round(w / 2.5) / 2), GAP = [WHITE.map(fifth), WHITE.map(w => fifth(1 + (w - 1) * 1.4))], wide = (k, W) => { const i = Math.max(0, Math.min(8, Math.floor(k + 1e-6) - 1)), j = Math.min(8, i + 1), at = G => G[i] + (G[j] - G[i]) * Math.max(0, Math.min(1, k - i - 1)); return at(GAP[0]) + (at(GAP[1]) - at(GAP[0])) * Math.max(0, W - 13) / 4; };
+  const gap = (right, left, k, W = 13) => left === 'ד' || !'חסםמת'.includes(right) ? 1 : Math.max(1, wide(k, W) - (right === 'ת' ? .5 : 0)), space = (k, W = 13) => 2 * wide(k, W) + 3;
   return { OPEN, SLIT, gap, space, stops, across, widthOf, heights, thin, leg, nums, draw }; };
 // The way between the drawn states, as in a variable font: the height is drawn at 0, 50 and 100, the weights at every hundred, the widths at 9, 13 and 17,
 // and the balance to the sides at every half cube that a stem can give, so in a light weight there are fewer states, and they still fill the whole slider
