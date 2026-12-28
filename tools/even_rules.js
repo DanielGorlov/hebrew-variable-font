@@ -6,28 +6,20 @@
 // 3 Gravity has places too (28.12 15:54, "great"). 50: all even. 25: the base thick, the stems thin, the roof still regular, and with Balance at 100 כ נ come out exactly as in the closed law. 0: the roof thin too. The same upwards, 75 and 100, with a thick roof. full is as thick as a line can be beside a regular one, with the opening that כ נ have in the closed law. A letter without a base has at 0 a thin roof over its stems
 // 4 both together, in a corner: roof and base as today
 const { core, rules, ALL } = require('./closed_rules'), move = require('./move_lines');
-const FIT = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 9], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 8], ו: [1, 2, 3, 3.5, 4, 4.5, 5, 5, 5] }, BASE = [1, 2, 4, 5, 7, 8, 10, 11, 13], ROOF = [1, 2, 3.5, 5, 6, 7, 8.5, 9.5, 11];
-const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a) * t;
-  const nums = (n, k, q, W = 13, h = .5) => { if (k > 9) { const z = nums(n, 9, q, W, h); if (!'מםס'.includes(n)) return z;
+const FIT = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 9], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 8], ו: [1, 2, 3, 3.5, 4, 4.5, 5, 5, 5] };
+const law = (C, move, FIT) => { const mix = (a, b, t) => a + (b - a) * t;
+  const nums = (n, k, q, W = 13, h = .5, con = 0) => { if (k > 9) { const z = nums(n, 9, q, W, h, con); if (!'מםס'.includes(n)) return z;
       // 1000 is the outer line of 900 (25.12 12:10): the white closes where it stands, and of מ the lower right corner gets round
-      const m = (z.l + z.x) / 2; return { ...z, l: m, x: m, sl: m, sr: m, up: 0, lr: 0, ll: 0, rx: 0, ry: 0, full: 1, br: n === 'ם' ? 0 : 3 }; } if (n === 'מ' && k === 9) { const z = nums('ם', 9, q, W, h), z0 = nums('ם', 9, q, W, 0), drop = Math.max(0, z0.end - z0.R - 1) * Math.max(0, 1 - 2 * h), more = Math.max(0, 2 - (z.x - z.l)), one = Math.min(more, Math.max(0, (W - z.x - 1) / (W - z.x - 1 + z.l - 1 || 1) * more)), l = z.l - more + one; return turn(n, { ...z, l, x: z.x + one, sl: l, sr: l + 1, drop, end: z.R + drop + 1, sy: z.R + drop + 1, br: 0, lr: 0, ll: 0 }, k); }
-    const i = k - 1, z = C.nums(n, k, .5, W, .5), w = (W - 3) / 10, wide = x => 1 + (x - 1) * w, m = C.nums('ח', k, .5, W, .5), t = m.l, thick = 2 * t - 1, r = z.R, side = Math.min(q, 1 - q), b = Math.min(1, 2 - 4 * side), flat = Math.max(0, 1 - 4 * side), g = Math.abs(2 * h - 1), up = h > .5;
-    // the value of one line in the four ends: the middle, the end of Balance, the end of Gravity, and the corner of both
-    const first = Math.min(1, 2 * g), then = Math.max(0, 2 * g - 1), full = 15 - r - C.OPEN[i], at = (mid, side, high, both) => mix(mix(mid, side, b), mix(high, both, b), first), lies = (mid, side, high, both, place = mid) => mix(mix(mix(mid, place, first), high, then), mix(side, both, g), flat), c = C.nums('ם', k, q < .5 ? 0 : 1, W, up ? 1 : 0), low = 15 - c.end;
-    const single = FIT[n] && Math.min(wide(FIT[n][i]), z.W - 1), kn = 'כנ'.includes(n), two = 'חמםס'.includes(n), foot = two && n !== 'ח';
-    const roof = globalThis.CON !== undefined ? r : lies(r, 1, up ? ROOF[i] : 1, c.R, up ? full : r), base = kn ? lies(r, 1, up ? 1 : BASE[i], low, up ? r : full) : lies(r, 1, up ? 1 : foot ? BASE[i] : r, n === 'ת' ? 1 : low, up || !foot ? r : full), d = { roof: roof - r, foot: 0, base: 0, left: 0, right: 0, stem: 0 }, thin = up || foot || kn ? 1 : t;
-    // PROPOSAL, waits for his word (28.12 19:11, "maybe a further separation of the axes"): every slider does one thing. Contrast (CON, 0 to 1) says how thick what lies is beside what stands, Balance moves the weight between the stems only, Gravity between roof and base only
-    // Without CON the law is the one of now. CON is a global only as long as this is a sketch
-    if (globalThis.CON !== undefined) { const c = CON, B = 2 * q, late = Math.max(0, 2 * c - 1), soon = Math.min(1, 2 * c), e = mix(t, 1, late), half = (15 - C.OPEN[i]) / 2, f = c < .5 ? mix(1, r, soon) : mix(r, Math.max(r, half), late), end = c < .5 ? 2 * r - 1 : mix(2 * r - 1, Math.max(2 * r - 1, Math.min(11, 2 * half - 1)), late), heavy = mix(f, end, g), light = mix(f, 1, g), R2 = up ? heavy : light, B2 = up ? light : heavy;
-      d.roof = R2 - r; if (two) { d.foot = foot ? B2 - (15 - z.end) : 0; const most = n === 'מ' && k === 9 ? W - 3 : thick; d.left = mix(most, e, B) - z.l; d.right = mix(1, e, B) - (z.W - z.x); }
-      else if (kn) { d.base = B2 - (15 - z.y); const one = Math.min(wide(FIT[n === 'כ' ? 'ר' : 'ו'][i]), z.W - 1); d.stem = mix(one, n === 'נ' ? Math.min(e, wide(5)) : e, B) - z.r; }
-      else if (n === 'ת') { d.foot = B2 - (15 - z.y); d.left = mix(1, e, B) - (z.L - z.out); d.right = mix(thick, e, B) - (z.W - z.a); }
-      else d.right = mix(single, Math.min(e, z.end), B) - (z.end - z.a); }
-    else if (two) { const L = q < .5; d.foot = foot ? base - (15 - z.end) : 0; const most = n === 'מ' && k === 9 ? W - 3 : thick; d.left = at(z.l, L ? most : 1, thin, L ? most : 1) - z.l; d.right = at(t, L ? 1 : thick, thin, L ? 1 : thick) - (z.W - z.x); }
-    else if (kn) { d.base = base - (15 - z.y); const full = Math.min(wide(FIT[n === 'כ' ? 'ר' : 'ו'][i]), z.W - 1); d.stem = at(n === 'נ' ? Math.min(t, wide(5)) : t, full, 1, full) - z.r; }
-    else if (n === 'ת') { d.foot = base - (15 - z.y); d.left = at(t, 1, thin, 1) - (z.L - z.out); d.right = at(t, thick, thin, thick) - (z.W - z.a); }
-    else d.right = at(Math.min(t, z.end), single, up ? 1 : single, single) - (z.end - z.a);
-    const o = move(n, k, z, d); return turn(n, n === 'ס' ? { ...o, bl: Math.min(o.bl, Math.max(0, 12 - o.R)) } : o, k, 'םמס'.includes(n) ? nums('ח', k, q, W, h).up : 0); };
+      const m = (z.l + z.x) / 2; return { ...z, l: m, x: m, sl: m, sr: m, up: 0, lr: 0, ll: 0, rx: 0, ry: 0, full: 1, br: n === 'ם' ? 0 : 3 }; } if (n === 'מ' && k === 9) { const z = nums('ם', 9, q, W, h, con), z0 = nums('ם', 9, q, W, 0, con), drop = Math.max(0, z0.end - z0.R - 1) * Math.max(0, 1 - 2 * h), more = Math.max(0, 2 - (z.x - z.l)), one = Math.min(more, Math.max(0, (W - z.x - 1) / (W - z.x - 1 + z.l - 1 || 1) * more)), l = z.l - more + one; return turn(n, { ...z, l, x: z.x + one, sl: l, sr: l + 1, drop, end: z.R + drop + 1, sy: z.R + drop + 1, br: 0, lr: 0, ll: 0 }, k); }
+    const i = k - 1, z = C.nums(n, k, .5, W, .5), w = (W - 3) / 10, wide = x => 1 + (x - 1) * w, t = C.nums('ח', k, .5, W, .5).l, thick = 2 * t - 1, r = z.R, g = Math.abs(2 * h - 1), up = h > .5, right = q > .5, away = Math.abs(2 * q - 1);
+    // Contrast: until the middle only what lies grows, and from it on what lies grows and what stands gets thin. even is one of two equal stems, flat is roof and base where Gravity is even, far the thick one of them at the end of Gravity. Together roof and base are the same in every place of Gravity
+    const soon = Math.min(1, 2 * con), late = Math.max(0, 2 * con - 1), even = mix(t, 1, late), half = Math.max(r, (15 - C.OPEN[i]) / 2), flat = mix(mix(1, r, soon), half, late), far = mix(2 * r - 1, Math.max(2 * r - 1, Math.min(11, 2 * half - 1)), late), heavy = mix(flat, far, g), light = mix(flat, 1, g), roof = up ? heavy : light, base = up ? light : heavy;
+    // Balance: the two stems, or the one stem that a letter has
+    const d = { roof: roof - r, foot: 0, base: 0, left: 0, right: 0, stem: 0 };
+    if ('חמםס'.includes(n)) { if (n !== 'ח') d.foot = base - (15 - z.end); d.left = mix(even, right ? 1 : thick, away) - z.l; d.right = mix(even, right ? thick : 1, away) - (z.W - z.x); }
+    else if ('כנ'.includes(n)) { d.base = base - (15 - z.y); d.stem = mix(n === 'נ' ? Math.min(even, wide(5)) : even, Math.min(wide(FIT[n === 'כ' ? 'ר' : 'ו'][i]), z.W - 1), away) - z.r; }
+    else d.right = mix(Math.min(even, z.end), Math.min(wide(FIT[n][i]), z.W - 1), away) - (z.end - z.a);
+    const o = move(n, k, z, d); return turn(n, n === 'ס' ? { ...o, bl: Math.min(o.bl, Math.max(0, 12 - o.R)) } : o, k, 'םמס'.includes(n) ? nums('ח', k, q, W, h, con).up : 0); };
   // One law for the corners (28.12 17:14, his idea, and his comments of 17:37): the white follows the black line, and the line keeps its thickness in the corner too
   // Below, in ס כ נ, the line goes on round the corner. So the round inside is the one outside less the line: 3 outside, a line of one cube, 2 inside. Beside a thicker line the rounds that were there stay, they were better by his eye
   // The shoulder: up belongs to it, so only the left stem counts there, and the white has the round of the stem, one cube to the right. A white that is too small does not make a round smaller, it is cut by it (see draw), so a stem never comes off its roof
@@ -52,7 +44,7 @@ const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a)
     if (c > h) p.push(`H${N(x - c + root(c, c - h))}`); else p.push(`H${N(x)}V${N(e - c)}`);
     if (c > w) p.push(arc(c, l, e - c + root(c, c - w), 1)); else { p.push(arc(c, x - c, e, 1)); if (mem) { const r = Math.max(0, Math.min(z.turn, x - sr - c)); p.push(`H${N(sr + r)}`, arc(r, sr, e + r), `V15.2H${N(l)}`); } else if (!low) p.push(`H${N(l + b)}`, arc(b, l, e - b, 1)); }
     return [C.draw(n, z)[0], p.join('') + 'Z']; };
-  return { ...C, nums, draw, step: .25, rise: k => 4 * Math.ceil((k - 1) / 2), stops: k => 4 * Math.ceil(C.stops(k) / 4) }; };
+  return { ...C, nums, draw, step: .25, places: .25, rise: k => 4 * Math.ceil((k - 1) / 2), stops: k => 4 * Math.ceil(C.stops(k) / 4) }; };
 // 5 ת is ח with a foot (his idea, 28.12 15:54 and 16:27: "almost the same as ח, simply with the foot, with the shoulder of the stem too"). ח itself stands one cube to the right, with both its rounds, its stems, white and roof, and the roof goes over the foot. The foot, one cube out, is the base of ם ס מ in every state, so both sliders move it with them (16:16, "the foot does not fit the lawfulness and the sliders": it had gone by the weight only)
 // Seen and dropped the same day: a straight shoulder with the round of the white on the right (16:27 "does not look good") or on the left ("reasonable, not excellent")
 // flip marks it for the sketches: L the inner edge of the left stem, a that of the right one, y the top of the foot, c the round of the white. The live page of the guide lines takes the text of footed too
@@ -62,8 +54,8 @@ const footed = () => { const f = x => +x.toFixed(3);
     // where the foot reaches the round shoulder it cuts it, so no hole opens behind the foot
     draw: z => { const { R, L, a, c, y } = z, under = Math.max(0, R + 3 - y); return [`M0 0H${f(z.W)}V15H0V${f(y)}H${f(4 - Math.sqrt(9 - under * under))}V${f(Math.min(y, R + 3))}A3 3 0 0 1 4 ${f(R)}H0Z`, c > .001 ? `M${f(L)} ${f(R + c)}A${f(c)} ${f(c)} 0 0 1 ${f(L + c)} ${f(R)}H${f(a)}V15.2H${f(L)}Z` : `M${f(L)} ${f(R)}H${f(a)}V15.2H${f(L)}Z`]; } }; };
 const tav = (P, T) => {
-  const nums = (n, k, q, W = 13, h = .5) => { if (n !== 'ת') return P.nums(n, k, q, W, h); k = Math.min(k, 9); return T.of(P.nums('ח', k, q, W, h), P.nums('ם', k, q, W, h).end); };
+  const nums = (n, k, q, W = 13, h = .5, con = 0) => { if (n !== 'ת') return P.nums(n, k, q, W, h, con); k = Math.min(k, 9); return T.of(P.nums('ח', k, q, W, h, con), P.nums('ם', k, q, W, h, con).end); };
   // its left side is closed, so the gap after it is that of ח
   return { ...P, nums, draw: (n, z) => n !== 'ת' ? P.draw(n, z) : T.draw(z), gap: (right, left, k, W) => P.gap(right === 'ת' ? 'ח' : right, left, k, W) }; };
-const source = `FORM=>(${tav})((${law})((${core})(FORM),(()=>{const move=${move};return move})(),${JSON.stringify(FIT)},${JSON.stringify(BASE)},${JSON.stringify(ROOF)}),(${footed})())`;
+const source = `FORM=>(${tav})((${law})((${core})(FORM),(()=>{const move=${move};return move})(),${JSON.stringify(FIT)}),(${footed})())`;
 module.exports = { ...rules(new Function('return ' + source)()), source, ALL, footed, about: 'Balance 100 עם Gravity 50: הכול שווה. Balance מעבה גזע אחד, Gravity מעבה את הבסיס או את הגג. בדרך החוצה קודם קו אחד נעשה עבה, ורק אחר כך השאר נעשים דקים.' };

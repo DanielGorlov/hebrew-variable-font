@@ -65,11 +65,12 @@ const core = FORM => {
 // The way between the drawn states, as in a variable font: the height is drawn at 0, 50 and 100 (or at every step of a law that has more places), the weights at every hundred, the widths at 9, 13 and 17,
 // and the balance to the sides at every half cube that a stem can give, so in a light weight there are fewer states, and they still fill the whole slider
 const between = C => { const mix = (a, b, t) => { const o = {}; for (const i in a) o[i] = a[i] + (b[i] - a[i]) * t; return o; }, along = (f, x, step) => { const i = Math.floor(x / step + 1e-6), t = x / step - i; return t < 1e-6 ? f(i * step) : mix(f(i * step), f((i + 1) * step), t); };
-  return (n, k, q, W, h) => along(h => along(k => along(q => along(x => C.nums(n, k, q, x + 9, h), W - 9, 4), q, 1 / Math.max(1, C.stops(k))), k, 1), h, C.step || .5); };
+  // con is the place of Contrast, for a law that has it (places: the step between its drawn states)
+  const at = (n, k, q, W, h, con) => along(h => along(k => along(q => along(x => C.nums(n, k, q, x + 9, h, con), W - 9, 4), q, 1 / Math.max(1, C.stops(k))), k, 1), h, C.step || .5); return (n, k, q, W, h, con = 0) => C.places ? along(c => at(n, k, q, W, h, c), con, C.places) : at(n, k, q, W, h); };
 const make = new Function(formula + ';return FORM')();
 // The rules of one core as letters for a picture or a test: the outline, and the measures one asks for
 const rules = core => { const C = core(make), state = between(C);
-  const letter = (n, k, q = 0, W = 13, h = .5) => { const z = state(n, k, q, W, h), [body, ...cut] = C.draw(n, z), o = { W: z.W, body, cut: cut.filter(Boolean), z };
+  const letter = (n, k, q = 0, W = 13, h = .5, con = 0) => { const z = state(n, k, q, W, h, con), [body, ...cut] = C.draw(n, z), o = { W: z.W, body, cut: cut.filter(Boolean), z };
     if ('חמםס'.includes(n)) return { ...o, stems: [z.l, z.W - z.x], turns: [z.up, z.lr, z.ll] }; if ('כנ'.includes(n)) return { ...o, stems: [z.r], h: z.y - z.R, base: 15 - z.y, turns: [z.c] };
     const t = (n === 'ת' ? z.W : z.end) - z.a, slit = { neck: t - z.d, deep: z.d, h: z.h }; return n === 'ת' ? { ...o, ...slit, stems: [z.L - z.out, t], base: 15 - z.y, gap: z.a - z.L, turns: [z.c, z.e] } : { ...o, ...slit, stems: [t], turns: [z.c] }; };
   return { ...C, state, letter }; };
