@@ -29,8 +29,8 @@ const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a)
     inside = (old, side, base, o = 3) => o < 1 || Math.hypot(Math.max(0, o - side), Math.max(0, o - base)) <= o - 1 + 1e-6 ? old : Math.max(old, 1, o - Math.max(side, base)), turn = (n, z) => { const b = 15 - (z.y ?? z.end);
     if ('כנ'.includes(n)) return { ...z, c: Math.min(inside(z.c, z.r, b), z.r + b) };
     if (!'חמםס'.includes(n) || z.full) return z; const w = z.x - z.l, o = { ...z, up: Math.max(z.up, z.l < 4 - 1e-6 ? Math.max(1, Math.min(3, 4 - z.l)) : 0) };
-    // the slit of מ: 3 less what its two stems have above one cube, as he chose on 25.12, now in every place of the sliders and not by the weight alone. The foot keeps a cube, and its round fits it
-    if (n === 'מ') { o.sr = z.l + Math.max(1, Math.min(w - 1, 5 - z.l - (z.W - z.x))); o.lr = whole(Math.min(z.lr, z.x - o.sr)); }
+    // where the white of מ is low, it is one band that goes round with the left stem: the foot gets the round of the shoulder, less the width of the band (his comment, 28.12 17:33 and 17:56). The slit itself stays by the weight
+    if (n === 'מ') { const t = whole(Math.min(o.up - Math.max(z.sr - z.sl, z.end - z.R), z.x - z.sr - z.lr)); return { ...o, turn: Math.max(0, t) }; }
     if (n !== 'ס') return o;
     const right = Math.min(inside(z.lr, z.W - z.x, b), z.W - z.x + b), left = Math.min(inside(z.ll, z.l, b, z.bl), Math.max(0, z.end - z.R - o.up)), fit = left ? Math.min(1, w / (left + right)) : 1; return { ...o, lr: right * fit, ll: left * fit }; };
   const N = x => +x.toFixed(4), arc = (r, x, y, way = 0) => r > .001 ? `A${N(r)} ${N(r)} 0 0 ${way} ${N(x)} ${N(y)}` : '', root = (r, x) => Math.sqrt(Math.max(0, r * r - x * x));
@@ -41,7 +41,7 @@ const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a)
     const p = [low ? `M${N(X)} ${N(e)}` : `M${N(l)} ${N(t + a)}`, low ? `A${N(l + a - X)} ${N(h)} 0 0 1 ${N(l + a)} ${N(t)}` : arc(a, l + a, t, 1)];
     // a low white: it still ends upright on the base, a cube beside the round of the stem, so there is no point (his comment, 17:33)
     if (c > h) p.push(`H${N(x - c + root(c, c - h))}`); else p.push(`H${N(x)}V${N(e - c)}`);
-    if (c > w) p.push(arc(c, l, e - c + root(c, c - w), 1)); else { p.push(arc(c, x - c, e, 1)); if (mem) p.push(`H${N(sr)}V15.2H${N(l)}`); else if (!low) p.push(`H${N(l + b)}`, arc(b, l, e - b, 1)); }
+    if (c > w) p.push(arc(c, l, e - c + root(c, c - w), 1)); else { p.push(arc(c, x - c, e, 1)); if (mem) { const r = Math.max(0, Math.min(z.turn, x - sr - c)); p.push(`H${N(sr + r)}`, arc(r, sr, e + r), `V15.2H${N(l)}`); } else if (!low) p.push(`H${N(l + b)}`, arc(b, l, e - b, 1)); }
     return [C.draw(n, z)[0], p.join('') + 'Z']; };
   return { ...C, nums, draw, step: .25, rise: k => 4 * Math.ceil((k - 1) / 2), stops: k => 4 * Math.ceil(C.stops(k) / 4) }; };
 // 5 ת is ח with a foot (his idea, 28.12 15:54 and 16:27: "almost the same as ח, simply with the foot, with the shoulder of the stem too"). ח itself stands one cube to the right, with both its rounds, its stems, white and roof, and the roof goes over the foot. The foot, one cube out, is the base of ם ס מ in every state, so both sliders move it with them (16:16, "the foot does not fit the lawfulness and the sliders": it had gone by the weight only)

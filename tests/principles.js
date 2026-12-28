@@ -13,7 +13,6 @@ const RULES = [
   ['5', 'הגזע העבה ממשיך להתעבות עד 900', (n, m, all, s) => s.k > 1 && s.k < 10 && s.h === .5 && s.q === 0 && m.thick < of(n, s.k - 1, s.q, s.W, s.h).thick + .1 && `גזע ${m.thick.toFixed(1)}, כמו משקל אחד לפני`],
   ['5', 'הלבן מתעגל לפי הצורה החיצונית, ופינה לא נקרעת', (n, m, all, s) => !m.z.full && corner(A, n, m.z)],
   ['5', 'בחוץ חד, בפנים חד (חוץ מהרגל של מ, חריג שלו מ-28.12 13:37)', (n, m) => 'חתם'.includes(n) && !m.z.full && m.z.lr > E && `עיגול ${m.z.lr.toFixed(1)} מול פינה חדה`],
-  ['5', 'החריץ התחתון לפי עובי הגזעים', (n, m) => n === 'מ' && !m.z.full && Math.abs(m.slit - Math.max(1, Math.min(m.white - 1, 5 - m.thick - m.thin))) > .5 + E && `חריץ ${m.slit.toFixed(1)}, הגזעים ${m.thick.toFixed(1)} ו-${m.thin.toFixed(1)}`],
   ['4', 'גזע יחיד לפחות 2 קוביות מ-200 (בצר מ-300, בחירה שלו מ-28.12 17:37), ובכל גזע כזה יש חריץ', (n, m, all, s) => 'ורד'.includes(n) && s.k > 1 && (s.q === 0 && s.h <= .5 && !(s.W === 9 && s.k === 2) && m.thick < 2 - E ? `גזע ${m.thick.toFixed(1)}` : m.thick >= 2 - E && m.deep < E && 'אין חריץ')],
   ['4', 'החלל של מ כמו של שאר האותיות', (n, m) => n === 'מ' && !m.z.full && m.z.top !== undefined && m.z.top > m.z.R + E && 'פס קצר במקום חלל'],
 ];

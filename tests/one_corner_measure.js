@@ -15,4 +15,4 @@ const corner = (A, c, z) => { if ('ורד'.includes(c)) return ''; const d = A.d
     // between two drawn states a twentieth of a cube may be missing
     if (x < 3.95 && x < l + .95) return `הגזע השמאלי לא מחובר לגג`; if (P.some(([X, Y]) => X - o < 3 && Y < z.R + 3 && Math.hypot(X - o - 3, Y - z.R - 3) > 3)) return 'הלבן חוצה את הכתף'; }
   return ''; };
-module.exports = { corner };
+module.exports = { corner, walk };
