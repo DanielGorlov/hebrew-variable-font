@@ -7,7 +7,7 @@ const even = fs.existsSync(path.join(__dirname, 'even_rules.js')) ? require('./e
 const page = (laws, ways, draws, about) => { const widthOf = (c, W) => Math.max(...Object.values(laws).map(l => l.widthOf(c, W))), N = x => +x.toFixed(3);
 
   // ---- the page: like the page of the axes in the lab. A big letter with coloured lines one can pull, the ten letters, the four sliders, and a line of words
-  const AXES = [['weight', 'משקל', 'Weight', '#1f6feb', 100, 1000, 700], ['width', 'רוחב', 'Width', '#7a7a76', 9, 17, 13], ['side', 'איזון לרוחב', 'Balance', '#e0218a', 0, 100, 0], ['high', 'איזון לגובה', 'Height', '#0b7285', 0, 100, 50]];
+  const AXES = [['weight', 'משקל', 'Weight', '#1f6feb', 100, 1000, 700], ['width', 'רוחב', 'Width', '#7a7a76', 9, 17, 13], ['side', 'איזון לרוחב', 'Balance', '#e0218a', 0, 100, 0], ['high', 'איזון לגובה', 'Gravity', '#0b7285', 0, 100, 50]];
   const ALL = 'חתסםמכנורד', BLUE = '#00a3d9', colour = { ...Object.fromEntries(AXES.map(a => [a[0], a[3]])), roof: '#2b8a3e', base: '#ff8a00' }, USUAL = Object.fromEntries(AXES.map(a => [a[0], a[6]])), at = { ...USUAL }, $ = i => document.getElementById(i);
   // two ways to compare: the proposal, of tools/even_rules.js, and the closed rules
   let way = ways.same ? 'same' : 'now'; const make = (n, a = at) => ways[way](n, a.weight / 100, a.side / 100, a.width, a.high / 100), draw = (n, z, w = way) => draws[w](n, z), ink = (n, z) => draw(n, z).map((d, i) => d ? `<path d="${d}" fill="${i ? '#fff' : '#161616'}"/>` : '').join('');
