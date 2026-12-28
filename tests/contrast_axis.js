@@ -1,0 +1,7 @@
+// PROPOSAL, the slider Contrast: in every state the roofs and bases of all ten letters are on one line, no line is thinner than a cube, and the corners keep the corner law
+// node tests/contrast_axis.js
+const A=require('../tools/even_rules.js'),{corner}=require('./one_corner_measure.js'),B={};let n=0;const bad=(t,s)=>((B[t]??=[]).push(s));
+for(let k=1;k<=9;k++)for(const q of [0,.125,.25,.375,.5])for(const h of [0,.25,.5,.75,1])for(const W of [9,13,17]){for(const con of [0,.25,.5,.75,1]){globalThis.CON=con;const z=Object.fromEntries([...'חתסםמכנורד'].map(c=>[c,A.nums(c,k,q,W,h)]));for(const c in z){n++;const x=z[c],at=`${c} ${k*100} W${W} con${con*100} B${q*200} G${h*100}`;if(/NaN|null/.test(JSON.stringify(A.draw(c,x))))bad('nan',at);if(Math.abs(x.R-z.ח.R)>.02)bad('roof',at+` ${x.R} ${z.ח.R}`);const base='סםמ'.includes(c)?x.end:'כנת'.includes(c)?x.y:null;if(base!==null&&Math.abs(base-z.ם.end)>.02&&!(c==='מ'&&k===9))bad('base',at+` ${base} ${z.ם.end}`);
+const lines='חסםמ'.includes(c)?[x.R,x.l,x.W-x.x,x.x-x.l,...c==='ח'?[]:[x.end-x.R]]:'כנ'.includes(c)?[x.R,x.r,x.y-x.R]:'ורד'.includes(c)?[x.R,x.end-x.a]:[x.R,x.L-x.out,x.W-x.a,x.a-x.L];if(Math.min(...lines)<.98)bad('thin',at+' '+lines.map(v=>v.toFixed(2)));if('סםמכנחת'.includes(c)){const w=corner(A,c,A.state(c,k,q,W,h));if(w)bad('corner',at+' '+w)}}delete globalThis.CON}}
+console.log(n);for(const t in B)console.log(t,B[t].length,B[t].slice(0,4))
+process.exitCode=Object.keys(B).length?1:0;
