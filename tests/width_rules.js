@@ -1,10 +1,10 @@
-// The proposal of tools/even_rules.js: one law for the axis of the width. Run: node tests/even_rules.js
-const E = require('../tools/even_rules'), C = require('../tools/closed_rules'), bad = [], near = (a, b, e = .01) => Math.abs(a - b) < e, flat = d => d.replace(/-?\d+(\.\d+)?/g, x => (+x).toFixed(2)); let n = 0; const ok = (c, t) => { n++; if (!c) bad.push(t); }, on = (x, u) => near(x * u, Math.round(x * u));
+// One law for the whole axis of the width (28.12 13:40, spec chapter 4): what one sees at the usual width one sees in every width, and all the letters go in step. Run: node tests/width_rules.js
+const E = require('../tools/closed_rules'), WHITE = { 9: [7, 6, 5.5, 5, 4, 3.5, 2.5, 2, 1], 13: [11, 10, 8.5, 7.5, 6, 5, 3.5, 2.5, 1], 17: [15, 13.5, 11.5, 10, 8, 6.5, 4.5, 3, 1] }, bad = [], near = (a, b, e = .01) => Math.abs(a - b) < e; let n = 0; const ok = (c, t) => { n++; if (!c) bad.push(t); }, on = (x, u) => near(x * u, Math.round(x * u));
 const WIDE = { ח: [9, 13, 17], ת: [10, 14, 18], ס: [9, 13, 17], ם: [9, 13, 17], מ: [9, 13, 17], כ: [7, 11, 15], נ: [6, 9, 12], ו: [4, 6, 8], ר: [7, 11, 15], ד: [8, 12, 16] };
-for (const c of E.ALL) for (let k = 1; k <= 9; k++) for (let W = 9; W <= 17; W += .5) for (const h of [0, .5, 1]) for (const q of [0, .25, .5, 1]) { const z = E.letter(c, k, q, W, h), old = C.letter(c, k, q, W, h), at = `${c} ${k}00 side ${q * 100} width ${W} height ${h * 100}`, two = 'חמםס'.includes(c);
+for (const c of E.ALL) for (let k = 1; k <= 9; k++) for (let W = 9; W <= 17; W += .5) for (const h of [0, .5, 1]) for (const q of [0, .25, .5, 1]) { const z = E.letter(c, k, q, W, h), old = E.letter(c, k, q, 13, h), at = `${c} ${k}00 side ${q * 100} width ${W} height ${h * 100}`, two = 'חמםס'.includes(c);
   ok(!/NaN|undefined|Infinity/.test([z.body, ...z.cut].join()), `${at}: a broken outline`); ok(z.stems.every(t => t > 1 - 1e-6), `${at}: a stem of ${z.stems}`);
-  // the usual width is as it is closed, and no width moves a height
-  if (W === 13) ok(flat([z.body, ...z.cut].join()) === flat([old.body, ...old.cut].join()), `${at}: changed`); ok(near(z.z.R, old.z.R) && near(z.base ?? 0, old.base ?? 0) && near(two ? z.z.f : 0, two ? old.z.f : 0), `${at}: another height`);
+  // no width moves a height
+  ok(near(z.z.R, old.z.R) && near(z.base ?? 0, old.base ?? 0) && near(two ? z.z.f : 0, two ? old.z.f : 0), `${at}: another height`);
   // all the letters go in step
   const [a, , b] = WIDE[c]; ok(near(z.W, a + (b - a) * (W - 9) / 8), `${at}: ${z.W} wide`);
   // what one sees at the usual width one sees in every width: the slit is a whole cube, also between the drawn widths, and beside it stays a cube. The corner at 800 is a cube at least
@@ -13,7 +13,10 @@ for (const c of E.ALL) for (let k = 1; k <= 9; k++) for (let W = 9; W <= 17; W +
   if (k > 4 && c === 'ד' && q === 0) ok(near(z.z.a, E.letter('ר', k, q, W, h).z.a), `${at}: under the roof ${z.z.a}, not as in ר`); if ('רד'.includes(c)) ok(z.z.a > 1.5 - 1e-6, `${at}: ${z.z.a} under the roof`); }
 // the numbers of the drawn widths at balance 0, and each stem grows with the weight and with the width
 for (const [i, W] of [[0, 9], [1, 13], [2, 17]]) for (const c of E.ALL) for (let k = 1; k <= 9; k++) { const z = E.letter(c, k, 0, W), t = Math.max(...z.stems), at = `${c} ${k}00 width ${W}`; ok('ורד'.includes(c) ? on(t, 4) : 'כנ'.includes(c) || on(t, 2), `${at}: a stem of ${t}`); if ('כנ'.includes(c)) continue; if (k > 1) { const less = Math.max(...E.letter(c, k - 1, 0, W).stems); ok(c === 'מ' && k === 9 ? t > less - 1e-6 : t > less + .2, `${at}: the stem does not grow with the weight`); } /* מ at 900 has a white of 2 cubes over its foot (28.12 13:17), in the narrowest as wide as at 800. There only the height of the white closes */ if (i && k > 1) ok(t >= Math.max(...E.letter(c, k, 0, W - 4).stems) - 1e-6, `${at}: the stem shrinks in a wider letter`);
-  if ('חת'.includes(c)) for (const q of [0, .5, 1]) { const y = E.letter(c, k, q, W); ok(near(c === 'ח' ? W - y.stems[0] - y.stems[1] : y.gap, E.WHITE[W][k - 1]), `${at}: a white of another width`); } }
+  if ('חת'.includes(c)) for (const q of [0, .5, 1]) { const y = E.letter(c, k, q, W); ok(near(c === 'ח' ? W - y.stems[0] - y.stems[1] : y.gap, WHITE[W][k - 1]), `${at}: a white of another width`); } }
+// the stems of the table in the spec, at balance 0 and at 50
+const STEMS = { ר: { 9: [1, 2, 2.5, 3, 4, 4.5, 5, 5.25, 5.5], 17: [1, 2.5, 4.5, 6, 8, 9.5, 10.25, 11, 11.75] }, ד: { 9: [1, 2, 2.5, 2.75, 3, 3.5, 4, 4.25, 4.5], 17: [1, 2.5, 4, 5.5, 7, 8.5, 9.25, 10, 10.75] }, ו: { 9: [1, 2, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4], 17: [1, 2.5, 3.5, 4.25, 5, 5.75, 6.5, 7.25, 8] } }, MID = { ר: { 9: [1, 2, 2.5, 3, 3.5, 3.75, 4, 4.25, 4.5], 17: [1, 2.5, 4, 5.25, 6.5, 7.25, 8, 8.75, 9.5] }, ד: STEMS.ו, ו: STEMS.ו };
+for (const c of 'רדו') for (const W of [9, 17]) for (let k = 1; k <= 9; k++) for (const q of [0, .5, 1]) ok(near(E.letter(c, k, q, W).stems[0], (q === .5 ? MID : STEMS)[c][W][k - 1]), `${c} ${k}00 side ${q * 100} width ${W}: a stem of ${E.letter(c, k, q, W).stems[0]}`);
 // ת at 50 has its white in the middle of the whole letter, in every drawn width
 for (const W of [9, 13, 17]) for (let k = 2; k <= 9; k++) { const z = E.letter('ת', k, .5, W); ok(near(1 + z.stems[0] + z.gap / 2, z.W / 2), `ת ${k}00 width ${W}: the white is not in the middle`); }
-console.log(bad.length ? [...new Set(bad)].slice(0, 25).join('\n') + `\n${bad.length} broken of ${n}` : `the proposal holds, ${n} checks`); process.exit(bad.length ? 1 : 0);
+console.log(bad.length ? [...new Set(bad)].slice(0, 25).join('\n') + `\n${bad.length} broken of ${n}` : `the width holds, ${n} checks`); process.exit(bad.length ? 1 : 0);
