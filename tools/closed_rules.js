@@ -13,7 +13,7 @@ const core = FORM => {
   // the white between the stems of ח at the usual width, 100 to 900 (28.12 11:16)
   const WHITES = plain.WHITES, WHITE = WHITES[13];
   const OPEN = [13, 11, 9, 7, 5, 4, 3, 2, 1], SLIT = [1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
-  const WIDE = { כ: 11, נ: 9, ו: 6, ר: 11, ד: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: k => k < 3 ? k : 3 + (k - 3) / 2, ר: k => k < 5 ? k : 5 + (k - 5) / 2, ד: k => k < 3 ? k : 3 + (k - 3) / 2 }, SIDE = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 8.5], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 7.5] };
+  const WIDE = { כ: 12, נ: 10, ו: 6, ר: 11, ד: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: k => k < 3 ? k : 3 + (k - 3) / 2, ר: k => k < 5 ? k : 5 + (k - 5) / 2, ד: k => k < 3 ? k : 3 + (k - 3) / 2 }, SIDE = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 8.5], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 7.5] };
   // The same stems in the narrowest and in the widest letter (28.12 13:40), at balance 50 and then, for ר ד, at 0 and 100. From 200 a stem is 2 cubes at least in every width, one for the slit and one for the neck, and from 500 the white under the roof is the same in ר and ד
   const THIN = { 9: [1, 2, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4], 17: [1, 2.5, 3.5, 4.25, 5, 5.75, 6.5, 7.25, 8] }, MIDS = { ו: THIN, ד: THIN, ר: { 9: [1, 2, 2.5, 3, 3.5, 3.75, 4, 4.25, 4.5], 17: [1, 2.5, 4, 5.25, 6.5, 7.25, 8, 8.75, 9.5] } }, SIDES = { ר: { 9: [1, 2, 2.5, 3, 4, 4.5, 5, 5.25, 5.5], 17: [1, 2.5, 4.5, 6, 8, 9.5, 10.25, 11, 11.75] }, ד: { 9: [1, 2, 2.5, 2.75, 3, 3.5, 4, 4.25, 4.5], 17: [1, 2.5, 4, 5.5, 7, 8.5, 9.25, 10, 10.75] } };
   // The heights of one state, the same in every letter and every balance to the sides. k the weight in hundreds, h the balance of the height, 0 to 1. Closed by him, 27.12 17:33:
@@ -41,7 +41,7 @@ const core = FORM => {
       // the inner corner at the foot of מ goes by the weight and the right stem, as he saw it on 25.12, and not by the height of the foot, which is half as high since 27.12. What bounds it is what bounds that of ס: three cubes, the stem and the foot together, and the white less one cube (28.12 13:37)
       return { ...z, lr: whole(Math.max(z.lr, Math.min(3, r + k - 2, r + g.foot, (k + 3) / 2, z.x - z.l - 1, 14 - g.foot - R))) }; }
     const width = widthOf(n, W);
-    if ('כנ'.includes(n)) { const r = X(thin(n, k, q)); return { W: width, R, r, y: R + g.open, x0: n === 'נ' ? width - widthOf('ו', W) : 0, c: whole(Math.max(0, Math.min(LOW[k - 1], g.open - 1, width - r - 1))) }; }
+    if ('כנ'.includes(n)) { const r = X(thin(n, k, q)); return { W: width, R, r, y: R + g.open, x0: n === 'נ' ? width - widthOf('ו', W) - 2 * (W - 3) / 10 : 0, c: whole(Math.max(0, Math.min(LOW[k - 1], g.open - 1, width - r - 1))) }; }
     // the round of the slit is a whole quarter of a circle, as high as the slit, or as wide as it is deep where the neck leaves it less. At 900 it is sharp, as every other white there (28.12 07:44)
     const cut = (d, more) => { const h = d > .001 ? g.slit : 0; return { W: width, R, d, h, c: k > 8 ? 0 : whole(Math.min(d, h)), ...more }; };
     // ת has the white of ח and its two stems together, and the heavy one always stands on the right. The foot makes the left side look thicker, so the white stands half a cube to the left: at 50 it is in the middle
