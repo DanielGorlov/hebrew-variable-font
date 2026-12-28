@@ -10,7 +10,7 @@ const FIT = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 9], ד: [1, 2, 3, 4, 5, 6, 6.5,
 const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a) * t;
   const nums = (n, k, q, W = 13, h = .5) => { if (k > 9) { const z = nums(n, 9, q, W, h); if (!'מםס'.includes(n)) return z;
       // 1000 is the outer line of 900 (25.12 12:10): the white closes where it stands, and of מ the lower right corner gets round
-      const m = (z.l + z.x) / 2; return { ...z, l: m, x: m, sl: m, sr: m, up: 0, lr: 0, ll: 0, rx: 0, ry: 0, full: 1, br: n === 'ם' ? 0 : 3 }; } if (n === 'מ' && k === 9) { const z = nums('ם', 9, q, W, h), more = Math.max(0, 2 - (z.x - z.l)), one = Math.min(more, Math.max(0, (W - z.x - 1) / (W - z.x - 1 + z.l - 1 || 1) * more)), l = z.l - more + one; return turn(n, { ...z, l, x: z.x + one, sl: l, sr: l + 1, end: z.R + 1, sy: z.R + 1, br: 0, lr: 0, ll: 0 }, k); }
+      const m = (z.l + z.x) / 2; return { ...z, l: m, x: m, sl: m, sr: m, up: 0, lr: 0, ll: 0, rx: 0, ry: 0, full: 1, br: n === 'ם' ? 0 : 3 }; } if (n === 'מ' && k === 9) { const z = nums('ם', 9, q, W, h), z0 = nums('ם', 9, q, W, 0), drop = Math.max(0, z0.end - z0.R - 1) * Math.max(0, 1 - 2 * h), more = Math.max(0, 2 - (z.x - z.l)), one = Math.min(more, Math.max(0, (W - z.x - 1) / (W - z.x - 1 + z.l - 1 || 1) * more)), l = z.l - more + one; return turn(n, { ...z, l, x: z.x + one, sl: l, sr: l + 1, drop, end: z.R + drop + 1, sy: z.R + drop + 1, br: 0, lr: 0, ll: 0 }, k); }
     const i = k - 1, z = C.nums(n, k, .5, W, .5), w = (W - 3) / 10, wide = x => 1 + (x - 1) * w, m = C.nums('ח', k, .5, W, .5), t = m.l, thick = 2 * t - 1, r = z.R, side = Math.min(q, 1 - q), b = Math.min(1, 2 - 4 * side), flat = Math.max(0, 1 - 4 * side), g = Math.abs(2 * h - 1), up = h > .5;
     // the value of one line in the four ends: the middle, the end of Balance, the end of Gravity, and the corner of both
     const first = Math.min(1, 2 * g), then = Math.max(0, 2 * g - 1), full = 15 - r - C.OPEN[i], at = (mid, side, high, both) => mix(mix(mid, side, b), mix(high, both, b), first), lies = (mid, side, high, both, place = mid) => mix(mix(mix(mid, place, first), high, then), mix(side, both, g), flat), c = C.nums('ם', k, q < .5 ? 0 : 1, W, up ? 1 : 0), low = 15 - c.end;
@@ -32,14 +32,14 @@ const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a)
     if (!'חמםס'.includes(n) || z.full) return z; const w = z.x - z.l, o = { ...z, up: Math.max(z.up, n === 'ח' || n === 'מ' && k === 9 ? 0 : whole(Math.min(het, z.l + z.R, w - 1)), z.l < 4 - 1e-6 ? Math.max(1, Math.min(3, 4 - z.l)) : 0) };
     // het is the shoulder of ח in the same place of the sliders: ם מ ס have it also where their white is low, and are sharp where it is sharp
     // where the white of מ is low, it is one band that goes round with the left stem: the foot gets the round of the shoulder, less the width of the band (his comment, 28.12 17:33 and 17:56). The slit itself stays by the weight
-    if (n === 'מ') { const t = whole(Math.min(o.up - Math.max(z.sr - z.sl, z.end - z.R), z.x - z.sr - z.lr)); return { ...o, turn: Math.max(0, t) }; }
+    if (n === 'מ') { const t = whole(Math.min(o.up - Math.max(z.sr - z.sl, z.end - z.R - (z.drop || 0)), z.x - z.sr - z.lr)); return { ...o, drop: z.drop || 0, turn: Math.max(0, t) }; }
     if (n !== 'ס') return o;
     const right = Math.min(inside(z.lr, z.W - z.x, b), z.W - z.x + b), left = Math.min(inside(z.ll, z.l, b, z.bl), Math.max(0, z.end - z.R - o.up)), fit = left ? Math.min(1, w / (left + right)) : 1; return { ...o, lr: right * fit, ll: left * fit }; };
   const N = x => +x.toFixed(4), arc = (r, x, y, way = 0) => r > .001 ? `A${N(r)} ${N(r)} 0 0 ${way} ${N(x)} ${N(y)}` : '', root = (r, x) => Math.sqrt(Math.max(0, r * r - x * x));
   const draw = (n, z) => {
     if ('כנ'.includes(n)) { const x = z.W - z.r, c = z.c, h = z.y - z.R; return [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(x - c)}${c > h ? arc(c, x - c + root(c, c - h), z.R) : arc(c, x, z.y - c)}V${N(z.R)}H${N(z.x0)}Z`]; }
     if (!'מםס'.includes(n) || z.x - z.l < .001) return C.draw(n, z);
-    const { l, x, R: t, end: e, up: a, lr: c, ll: b, sr } = z, h = e - t, w = x - l, mem = n === 'מ', low = !mem && a > h, X = Math.max(l, 4 - root(3, 3 - h));
+    const { l, x, end: e, up: a, lr: c, ll: b, sr } = z, t = z.R + (z.drop || 0), h = e - t, w = x - l, mem = n === 'מ', low = !mem && a > h, X = Math.max(l, 4 - root(3, 3 - h));
     const p = [low ? `M${N(X)} ${N(e)}` : `M${N(l)} ${N(t + a)}`, low ? `A${N(l + a - X)} ${N(h)} 0 0 1 ${N(l + a)} ${N(t)}` : arc(a, l + a, t, 1)];
     // a low white: it still ends upright on the base, a cube beside the round of the stem, so there is no point (his comment, 17:33)
     if (c > h) p.push(`H${N(x - c + root(c, c - h))}`); else p.push(`H${N(x)}V${N(e - c)}`);
