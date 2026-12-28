@@ -16,7 +16,7 @@ const path = require('path'), fs = require('fs'), { chromium } = require('playwr
   const places = l => l.map(([name, q, o]) => `<section><h2>${name}</h2>${[3, 5, 7, 9].map((k, j) => row(k + '00', line(ALL, k, q, 12.6, o), 80, j ? 26 : 8)).join('')}</section>`).join('');
   await page('done-contrast', places([['Contrast 50', 0, { con: .5 }], ['Contrast 100', 0, { con: 1 }]]));
   await page('done-balance', places([['Balance 100, Contrast 0', .5, {}], ['Balance 100, Contrast 50', .5, { con: .5 }]]));
-  await page('done-height', places([0, 100].map(h => [`Gravity ${h}, Balance 100, Contrast 50`, .5, { h: h / 100, con: .5 }])));
+  await page('done-height', places([0, 100].map(h => [`Gravity ${h}, Balance 100, Contrast 50`, .5, { h: 1 - h / 100, con: .5 }])));
   await page('done-words', NINE.map((k, j) => row(k + '00', say('מתנות כתר סתם חתונות', k, 0, 6.9), 80, j ? 24 : 0)).join(''));
   await page('done-small', [40, 26, 16].map((h, i) => `<section style="margin-top:${i ? 34 : 0}px"><div class="q">גובה ${h} פיקסלים</div>${[3, 5, 7, 9].map(k => `<div style="display:flex;align-items:center;margin-top:14px"><div style="width:90px;color:#555;font-size:22px">${k}00</div>${say('מתנות סתם כתר חתונות דומות סודות נוחות מכרתם', k, 0, h / 15)}</div>`).join('')}</section>`).join(''));
   await page('done-width', [9, 13, 17].map((W, i) => `<section style="margin-top:${i ? 44 : 0}px"><h2>רוחב ${W}${W === 13 ? ', הרגיל' : ''}</h2>${[4, 7].map((k, j) => row(k + '00', line(ALL, k, 0, 9.4, {}, W), 80, j ? 20 : 6)).join('')}</section>`).join(''));

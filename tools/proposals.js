@@ -3,7 +3,7 @@
 const { source } = require('./even_rules'), { rules, ALL } = require('./closed_rules');
 const change = l => { let s = source; for (const [a, b] of l) { if (s.split(a).length !== 2) throw Error('the law has changed here: ' + a); s = s.replace(a, () => b); } return { ...rules(new Function('return ' + s)()), source: s, ALL }; };
 module.exports = {
-  // Found 28.12 in the check of all the letters. At Contrast 0 Gravity does not only move thickness, it adds it: roof and base are one cube each at 50, and at 0 the base alone is 9 at 900. The letters without a base stay as they are, so they fall behind by 11 points of ink at 700. And the first half of Contrast does nothing at Gravity 0 and 100
+  // Found 28.12 in the check of all the letters. At Contrast 0 Gravity does not only move thickness, it adds it: roof and base are one cube each at 50, and at 100 the base alone is 9 at 900. The letters without a base stay as they are, so they fall behind by 11 points of ink at 700. And the first half of Contrast does nothing at Gravity 0 and 100
   // The change: at Contrast 0 the heavy one of roof and base is only the regular thickness, and it gets to all of it at Contrast 50. No look is lost, it is at Contrast 50
   gravity: change([['far = mix(2 * r - 1, Math', 'far = mix(mix(r, 2 * r - 1, soon), Math']]),
   // The stem of נ stops at 5 cubes from 700, since its roof is 6 wide and one cube of it stays open. So at 800 and 900 the roof goes on with the stem, half a cube in each weight. The price: there it is wider than the roof of ו, which he made the same on 28.12 at 10:59. ו itself is nearly full and stays
