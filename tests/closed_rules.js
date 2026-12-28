@@ -5,16 +5,16 @@ for (const k of K) for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) f
   // the drawn states have no round under a cube. Between them a round may grow from nothing
   if (j % 8 === 0 && Number.isInteger(q * stops(k))) z.turns.forEach(r => ok(r < .001 || r > 1 - 1e-6, `${at}: a round of ${r.toFixed(2)}`));
   // 27.12 17:33: the roof and the base are together a cube more than the weight. At 0 the roof is one cube, at 50 they are equal, at 100 the base is one cube. The balance to the sides never moves a height (15:47)
-  if (!(c === 'מ' && k === 9)) ok(near(z.z.R, R), `${at}: a roof of ${z.z.R}`); // ס at 800 and 900 stops at a base of 2: with one cube its round corners would tear from the thin stem. It goes there evenly from the 50, so its slider never stands still
-  const low = c === 'ס' && k > 7 && h > .5 ? foot + 2 * h - 1 : foot; if ('םס'.includes(c) || c === 'מ' && k < 9) ok(near(z.z.f, low), `${at}: a base of ${z.z.f}`); if (c === 'ת') ok(near(z.base, foot), `${at}: a foot of ${z.base}`);
+  ok(near(z.z.R, R), `${at}: a roof of ${z.z.R}`); // ס at 800 and 900 stops at a base of 2: with one cube its round corners would tear from the thin stem. It goes there evenly from the 50, so its slider never stands still
+  const low = c === 'ס' && k > 7 && h > .5 ? foot + 2 * h - 1 : foot; if ('םסמ'.includes(c)) ok(near(z.z.f, low), `${at}: a base of ${z.z.f}`); if (c === 'ת') ok(near(z.base, foot), `${at}: a foot of ${z.base}`);
   // the opening of כ נ goes by the weight alone, and its bottom is on the line of ס or 2 cubes from it at least (10:21)
   if ('כנ'.includes(c)) { ok(near(z.h, OPEN[k - 1]), `${at}: an opening of ${z.h}`); const up = z.base - foot; ok(near(up, Math.min(k - 1, 4)), `${at}: the base is ${up} from the line of ס`); }
   // the round of the upper slit is a whole quarter of a circle, as high as the slit or as wide as it is deep, and at 900 it is sharp (28.12 07:44)
   if (k > 1 && 'ורדת'.includes(c) && Number.isInteger(q * stops(k))) ok(near(z.turns[0], k > 8 ? 0 : Math.min(z.h, z.deep)), `${at}: the round of the slit is ${z.turns[0]}`);
   // the balance to the sides fills the whole slider in every weight (17:33)
   if (TWO.includes(c) && !(c === 'מ' && k === 9)) ok(near(z.stems[0], 1 + (1 - q) * black(k)) && near(z.stems[1], 1 + q * black(k)), `${at}: stems ${z.stems}`);
-  // the strip of מ at 900: after 5 of every 13 rows under the roof, on a half cube, 3 rows at least
-  if (c === 'מ' && k === 9) ok(near(z.z.top, h < .5 ? 6.5 + 5 * h : 9 + 6 * (h - .5)) && z.z.sr - z.z.sl > .99, `${at}: the strip begins in row ${z.z.top}`); if (c === 'ת') ok(z.body.startsWith('M0 0H14V'), `${at}: the roof is not of the whole width`); }
+  // מ at 900 (his idea, 28.12 13:12, chosen 13:17): the slit turns to the right at its top. Over the foot, which is as high as that of ם, lies a white one cube high and two wide, and the slit, one cube, goes down from its left end. So the foot of the right stem goes a cube out of it, and the white goes from side to side with the balance
+  if (c === 'מ' && k === 9) ok(near(z.z.top, R + 4) && near(z.z.end, R + 5) && near(z.z.sy, R + 5) && near(z.stems[0], 1 + 9 * (1 - q)) && near(z.stems[1], 1 + 9 * q) && near(z.z.sl, z.z.l) && near(z.z.sr, z.z.l + 1), `${at}: the turn of the slit ${JSON.stringify(z.z)}`); if (c === 'ת') ok(z.body.startsWith('M0 0H14V'), `${at}: the roof is not of the whole width`); }
 // how high the upper slit is: one cube at 200 and 300, 1½ from 400 to 700, one cube at 800 and 900 (closed 28.12 07:47)
 for (const k of K) for (const c of 'ורדת') if (k > 1) for (const h of [0, .5, 1]) ok(near(letter(c, k, 0, 13, h).h, [0, 1, 1, 1.5, 1.5, 1.5, 1.5, 1, 1][k - 1]), `${c} ${k}00: an upper slit of ${letter(c, k, 0, 13, h).h}`);
 // 28.12 08:23: the stem of ו ר ד is 1 at 100 and 2 at 200. ר grows a cube a weight till 500 and ד till 300, and then half a cube. ו has the very stem of ד (28.12 11:16). From 200 there is always an upper slit

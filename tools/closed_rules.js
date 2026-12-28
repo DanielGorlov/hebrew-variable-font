@@ -15,8 +15,8 @@ const core = FORM => {
   const WIDE = { כ: 11, נ: 9, ו: 6, ר: 11, ד: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: k => k < 3 ? k : 3 + (k - 3) / 2, ר: k => k < 5 ? k : 5 + (k - 5) / 2, ד: k => k < 3 ? k : 3 + (k - 3) / 2 }, SIDE = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 8.5], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 7.5] };
   // The heights of one state, the same in every letter and every balance to the sides. k the weight in hundreds, h the balance of the height, 0 to 1. Closed by him, 27.12 17:33:
   // the roof R and the base (foot, of מ ם ס ת) behave as the two stems do. Together they are a cube more than the weight. At 50 they are equal, at 0 the roof is one cube and the base has the rest, at 100 the other way round.
-  // open: the opening of כ נ, by the weight alone. It hangs under the roof. It closes 2 cubes a weight till 500 and then 1, and from 500 it is as high as the white of ס is wide (28.12 08:23). slit: the upper slit of ו ר ד ת, one cube in the light and in the heavy weights and 1½ from 400 to 700 (28.12 07:47). strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, on a half cube (28.12 08:23), 3 rows at least, for the round of the shoulder
-  const heights = (k, h) => { const R = 1 + h * (k - 1); return { R, foot: k + 1 - R, open: OPEN[k - 1], slit: SLIT[k - 1], strip: R + Math.max(3, Math.round(10 * (15 - R) / 13) / 2) }; };
+  // open: the opening of כ נ, by the weight alone. It hangs under the roof. It closes 2 cubes a weight till 500 and then 1, and from 500 it is as high as the white of ס is wide (28.12 08:23). slit: the upper slit of ו ר ד ת, one cube in the light and in the heavy weights and 1½ from 400 to 700 (28.12 07:47)
+  const heights = (k, h) => { const R = 1 + h * (k - 1); return { R, foot: k + 1 - R, open: OPEN[k - 1], slit: SLIT[k - 1] }; };
   const made = {}, of = f => made[f] = made[f] || FORM(Array(10).fill(f)), plain = of(1), whole = r => r < 1 - 1e-6 ? 0 : r;
   // how thick the stem of כ נ is, and with it the neck of the letters that take it: it grows with the thinner stem of ח, at the pace of the width of the letter
   // black: what the two stems of ח have together over one cube each, 0 to 10
@@ -33,7 +33,9 @@ const core = FORM => {
   // The measures of one drawn state, always under the same names, so that two states can be mixed. n the letter, q the balance to the sides, 0 to 1, which fills the whole slider in every weight (closed 27.12 17:33), W the width of ח (13 is the usual one, the axis of the width is still open), h the balance of the height, 0 to 1.
   // At 1000 only ח מ ם ס are closed, the others stay for now as at 900
   const nums = (n, k, q, W = 13, h = .5) => { const two = 'חמםס'.includes(n); if (k > 9 && !two) k = 9; if (k < 10) q = .5 + (q - .5) * black(k) / 10; const g = heights(Math.min(k, 9), h), R = g.R, w = (W - 3) / 10, X = x => 1 + (x - 1) * w;
-    if (two) return of(n === 'מ' && k === 9 ? 15 - g.strip : g.foot).shape(n, { k, W, p: q, d: 0, R });
+    // מ at 900 (his idea, 28.12 13:12, chosen 13:17): its foot is the foot of ם there too. Over it lies a white of one cube, two cubes wide, and the slit goes down from its left end, so the slit turns to the right at its top, as in ת, and one sees the foot of the right stem
+    if (n === 'מ' && k === 9) { const y = 15 - g.foot, l = 1 + (1 - q) * (W - 4); return { ...of(g.foot).shape(n, { k, W, p: q, d: 0, R }), l, x: l + 2, top: y - 1, end: y, up: 0, lr: 0, ll: 0, sl: l, sr: l + 1, sy: y }; }
+    if (two) return of(g.foot).shape(n, { k, W, p: q, d: 0, R });
     const width = widthOf(n, W);
     if ('כנ'.includes(n)) { const r = X(thin(n, k, q)); return { W: width, R, r, y: R + g.open, x0: n === 'נ' ? width - 1 - 5 * w : 0, c: whole(Math.max(0, Math.min(LOW[k - 1], g.open - 1, width - r - 1))) }; }
     // the round of the slit is a whole quarter of a circle, as high as the slit, or as wide as it is deep where the neck leaves it less. At 900 it is sharp, as every other white there (28.12 07:44)
