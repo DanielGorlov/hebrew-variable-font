@@ -2,7 +2,7 @@
 // Six lines in every weight, free of the weight and of each other: the roof of all the letters; the base of ם מ ס ת; the base of כ נ; the right stem; the left stem; the stem of כ נ. Balance and gravity stand at 50. A line starts where the chosen state has it, and moves by half cubes. Every letter keeps its own difference from the line, so ר stays thicker than ו
 // It changes nothing in the law. The numbers can be copied, and what he chooses goes to the spec first
 // Usage, from the root of the repository: node tools/guide_lines_demo.js page.html      writes the script between the marks <!--lines--> and <!--/lines-->. The page has a <div id="lines"></div>
-const fs = require('fs'), { core, formula, ALL } = require('./closed_rules'), C = require('./closed_rules'), P = require('./light_base'), move = require('./move_lines');
+const fs = require('fs'), { core, formula, ALL } = require('./closed_rules'), C = require('./closed_rules'), P = require('./even_rules'), move = require('./move_lines');
 const KS = [1, 2, 3, 4, 5, 6, 7, 8, 9], pick = f => KS.map(k => Object.fromEntries([...ALL].map(n => [n, f(n, k).z]))), START = { plan: pick((n, k) => P.letter(n, k, .5)), now: pick((n, k) => C.letter(n, k, .5)) };
 const app = (C, START, move) => {
   const N = x => +x.toFixed(3), half = x => Math.round(2 * x) / 2;

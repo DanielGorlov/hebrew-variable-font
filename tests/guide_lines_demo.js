@@ -1,6 +1,6 @@
 // The page with the guide lines (tools/guide_lines_demo.js): untouched it draws the very letters of the law; every line moves its letters; a line can be dragged; no line passes another
 // Usage: node tests/guide_lines_demo.js page.html
-const path = require('path'), { chromium } = require('playwright'), C = require('../tools/closed_rules'), P = require('../tools/light_base'), bad = []; let n = 0; const ok = (x, s) => { n++; if (!x) bad.push(s); };
+const path = require('path'), { chromium } = require('playwright'), C = require('../tools/closed_rules'), P = require('../tools/even_rules'), bad = []; let n = 0; const ok = (x, s) => { n++; if (!x) bad.push(s); };
 (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 900 } }); p.on('pageerror', e => bad.push('error: ' + e.message)); await p.goto('file://' + path.resolve(process.argv[2]));
   const words = () => p.$$eval('#lines .words g', g => g.map(x => [...x.children].map(c => c.getAttribute('d')))), val = i => p.$eval(`#lines [data-out="${i}"]`, x => +x.textContent), press = s => p.$eval('#lines ' + s, x => x.click()), LETTERS = 'סתםחתונותמכונתנכד', IDS = ['roof', 'foot', 'base', 'right', 'left', 'stem'];
   for (const [from, f] of [['plan', (n, k) => P.letter(n, k, .5)], ['now', (n, k) => C.letter(n, k, .5)]]) { await press(`[data-from="${from}"]`);

@@ -1,14 +1,15 @@
-// The pictures of the proposal for the light base of כ נ (tools/light_base.js), today beside the proposal, balance 0 unless it is written
-// Usage, from the root of the repository: node tools/light_base_pictures.js, draws light-why.png, light-price.png, light-words.png, light-all.png and light-axes.png in build/pictures
-const C = require('./closed_rules'), P = require('./light_base'), { chromium } = require('playwright'), N = x => +x.toFixed(3);
-const WAYS = [['היום', (n, k, q = 0, h = .5) => C.letter(n, k, q, 13, h)], ['ההצעה', (n, k, q = 0, h = .5) => P.letter(n, k, q, h)]];
+// The pictures of the proposal for the light base of כ נ (tools/even_rules.js), today beside the proposal, balance 0 unless it is written
+// Usage, from the root of the repository: node tools/light_base_pictures.js, draws light-why.png, light-price.png, light-words.png, light-all.png, light-gravity.png and light-axes.png in build/pictures
+const C = require('./closed_rules'), P = require('./even_rules'), { chromium } = require('playwright'), N = x => +x.toFixed(3);
+const WAYS = [['היום', (n, k, q = 0, h = .5) => C.letter(n, k, q, 13, h)], ['ההצעה', (n, k, q = 0, h = .5) => P.letter(n, k, q, 13, h)]];
 const svg = (z, u) => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${15 * u}px"><path d="${z.body}" fill="#161616"/>${z.cut.map(d => `<path d="${d}" fill="#fff"/>`).join('')}</svg>`;
 const row = (name, html) => `<div class="l"><div class="q">${name}</div><div class="r">${html}</div></div>`, two = fill => `<div class="p">${WAYS.map(([h, f]) => `<div class="c"><h2>${h}</h2>${fill(f)}</div>`).join('')}</div>`;
 const letters = (f, t, k, u, ...r) => `<div class="w">${[...t].map(n => svg(f(n, k, ...r), u)).join('<i style="width:' + 2 * u + 'px"></i>')}</div>`;
 const line = (f, t, k, u) => `<div class="w" style="gap:${N(C.space(k) * u)}px">${t.split(' ').map(x => `<div class="w">${[...x].map((n, i) => svg(f(n, k), u) + (i < x.length - 1 ? `<i style="width:${N(C.gap(n, x[i + 1], k) * u)}px"></i>` : '')).join('')}</div>`).join('')}</div>`, blur = (html, b) => `<div style="filter:blur(${b}px);margin:4px 0">${html}</div>`;
 // the two lines where the white of ם begins and ends, across the row
-const lined = (f, t, k, u) => { const z = f('ם', k).z; return `<div style="position:relative">${letters(f, t, k, u)}${[z.top, z.end].map(y => `<b style="top:${N(y * u - 1.5)}px"></b>`).join('')}</div>`; };
+const lined = (f, t, k, u, ...r) => { const z = f('ם', k, ...r).z; return `<div style="position:relative">${letters(f, t, k, u, ...r)}${[z.top, z.end].map(y => `<b style="top:${N(y * u - 1.5)}px"></b>`).join('')}</div>`; };
 const T = 'סתם חתונות נכד', PAGES = { 'light-why': two(f => [200, 300, 400, 500].map(k => row(k, lined(f, 'םכנר', k / 100, 11))).join('')),
+  'light-gravity': two(f => [0, 50, 100].map(h => row('Gravity ' + h, lined(f, 'םכנר', 4, 11, 0, h / 100))).join('')),
   'light-price': two(f => ['כ', 'נ'].map(n => row('', `<div>${[[1, 2, 3, 4, 5], [6, 7, 8, 9]].map(ks => `<div class="w" style="margin-bottom:26px">${ks.map(k => `<div><div class="n">${k * 100}</div>${svg(f(n, k), n === 'כ' ? 8.6 : 8.6)}</div>`).join('<i style="width:22px"></i>')}</div>`).join('')}</div>`)).join('')),
   'light-words': two(f => [2, 3, 4, 5, 6].map(k => row(k * 100, line(f, T, k, 3.9)) + row('', blur(line(f, T, k, 3.9), 7))).join('') + [2, 3, 4, 5].map(k => row(k * 100, line(f, T, k, 1.6))).join('')),
   'light-all': two(f => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => row(k * 100, letters(f, C.ALL, k, 4.4))).join('')),
