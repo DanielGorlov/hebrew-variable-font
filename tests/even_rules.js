@@ -1,13 +1,15 @@
-// The proposal of tools/even_rules.js (28.12 08:25 to 08:28): ו and the roof of נ are a cube wider. The stem of ו grows by half a cube in every weight, and a slit begins where the stem has room for it. Run: node tests/even_rules.js
-const E = require('../tools/even_rules'), C = require('../tools/closed_rules'), bad = [], near = (a, b, e = .01) => Math.abs(a - b) < e; let n = 0; const ok = (c, t) => { n++; if (!c) bad.push(t); };
-for (let k = 1; k <= 9; k++) for (const h of [0, .5, 1]) for (let i = 0; i <= 2 * k - 2; i++) { const q = k > 1 ? i / (2 * k - 2) : 0, z = E.letter('ו', k, q, 11, h), at = `ו ${k}00 side ${q * 100} height ${h * 100}`;
-  ok(near(z.W, 5), `${at}: ${z.W} wide`); ok(near(z.stems[0], (k + 1) / 2), `${at}: a stem of ${z.stems[0]}`); ok(z.neck > 1 - 1e-6, `${at}: a neck of ${z.neck}`);
-  ok(k < 3 ? !z.deep && !z.h : z.deep > 1 - 1e-6 && near(z.h, [1, 1.5, 1.5, 1.5, 1.5, 1, 1][k - 3]), `${at}: a slit ${z.deep} deep and ${z.h} high`); ok(near(z.turns[0], k > 8 ? 0 : Math.min(z.deep, z.h)), `${at}: a round of ${z.turns[0]}`); }
-// from 300 the stem of ו is a cube thinner than that of ד in every weight. The roof of נ is as wide as ו in every width
-for (let k = 3; k <= 9; k++) ok(near(E.letter('ד', k).stems[0] - E.letter('ו', k).stems[0], 1), `ו ${k}00: the stem is not a cube thinner than that of ד`);
-for (const W of [7, 11, 15]) for (let k = 1; k <= 9; k++) { const u = E.letter('נ', k, 0, W); ok(near(u.W - u.z.x0, E.letter('ו', k, 0, W).W), `נ ${k}00 width ${W}: the roof is not as wide as ו`); if (W === 11) ok(near(u.W, 7), `נ ${k}00: ${u.W} wide`); }
-// in the usual width no other letter changes
-for (const c of E.ALL) if (!'ונ'.includes(c)) for (let k = 1; k <= 9; k += .5) for (const q of [0, .3, .5, 1]) for (const h of [0, .5, 1]) { const a = E.letter(c, k, q, 11, h), b = C.letter(c, k, q, 11, h); ok(a.body === b.body && a.cut.join() === b.cut.join(), `${c} ${k} ${q} ${h}: another letter changed`); }
-// in every width the slit is a whole cube, or is not there, in the drawn states
-for (const W of [7, 11, 15]) for (let k = 1; k <= 9; k++) for (const c of 'ורדת') { const z = E.letter(c, k, 0, W); ok(z.deep < .001 || z.deep > 1 - 1e-6, `${c} ${k}00 width ${W}: a slit ${z.deep} deep`); }
+// The proposal of tools/even_rules.js (28.12 10:58 and 10:59): every letter two cubes wider, ו 6, and the roof of נ as ו. Run: node tests/even_rules.js
+const E = require('../tools/even_rules'), C = require('../tools/closed_rules'), bad = [], near = (a, b, e = .01) => Math.abs(a - b) < e; let n = 0; const ok = (c, t) => { n++; if (!c) bad.push(t); }, half = x => near(2 * x, Math.round(2 * x));
+const WIDE = { ח: 13, ת: 14, ס: 13, ם: 13, מ: 13, כ: 11, נ: 9, ו: 6, ר: 11, ד: 12 }, WHITE = [11, 10, 8.5, 7.5, 6, 5, 3.5, 2.5, 1];
+for (const c of E.ALL) for (let k = 1; k <= 9; k++) { const m = Math.max(1, E.stops(k)); for (const h of [0, .5, 1]) for (let i = 0; i <= m; i++) { const q = i / m, z = E.letter(c, k, q, 11, h), at = `${c} ${k}00 side ${(q * 100).toFixed(0)} height ${h * 100}`, two = 'חמםס'.includes(c);
+  ok(near(z.W, WIDE[c]), `${at}: ${z.W} wide`); ok(!/NaN|undefined|Infinity/.test([z.body, ...z.cut].join()), `${at}: a broken outline`);
+  if (two && !(c === 'ס' && k > 7)) { ok(near(z.W - z.stems[0] - z.stems[1], WHITE[k - 1]), `${at}: a white of ${z.W - z.stems[0] - z.stems[1]}`); ok(Math.min(...z.stems) > 1 - 1e-6, `${at}: stems of ${z.stems}`); }
+  if (c === 'ת') ok(near(z.stems[0] + z.stems[1], 13 - WHITE[k - 1]), `${at}: two stems of ${z.stems}`);
+  // what is closed stays: every height, and in the letters with one stem the stem, the neck and the slit
+  const old = C.letter(c, k, k > 1 && q === .5 ? .5 : q > .5 ? 1 : 0, 11, h); ok(near(z.z.R, old.z.R), `${at}: a roof of ${z.z.R}`); if (!two) ok(near(z.base ?? 0, old.base ?? 0) && near(z.h, old.h), `${at}: another base or another height of the white`); else ok(near(z.z.f, old.z.f), `${at}: a base of ${z.z.f}`);
+  if ([0, .5, 1].includes(q)) { if ('כנרד'.includes(c)) ok(near(z.stems[0], old.stems[0]), `${at}: a stem of ${z.stems[0]}, closed ${old.stems[0]}`); if ('רד'.includes(c)) ok(near(z.neck, old.neck), `${at}: a neck of ${z.neck}`); if (!q) ok([...z.stems, z.W].every(half), `${at}: not on half cubes: ${z.stems}`); }
+  if (c === 'ו') { const d = E.letter('ד', k, q, 11, h); ok(near(z.stems[0], d.stems[0]), `${at}: the stem is not that of ד`); ok(k < 2 ? !z.deep : z.deep > 1 - 1e-6 && z.neck > 1 - 1e-6, `${at}: a slit ${z.deep} deep, a neck of ${z.neck}`); } } }
+// in every width: the roof of נ is as wide as ו, the slit is a whole cube or is not there, and nothing is thinner than a cube
+for (const W of [7, 11, 15]) for (let k = 1; k <= 9; k++) for (const q of [0, .5, 1]) { const u = E.letter('נ', k, q, W), v = E.letter('ו', k, q, W); ok(near(u.W - u.z.x0, v.W), `נ ${k}00 width ${W}: the roof is not as wide as ו`); ok(near(E.letter('ח', k, q, W).W, W + 2), `ח ${k}00 width ${W}`);
+  for (const c of E.ALL) { const z = E.letter(c, k, q, W); ok(z.stems.every(s => s > 1 - 1e-6), `${c} ${k}00 width ${W}: a stem of ${z.stems}`); if ('ורדת'.includes(c)) ok(z.deep < .001 || z.deep > 1 - 1e-6, `${c} ${k}00 width ${W}: a slit ${z.deep} deep`); } }
 console.log(bad.length ? [...new Set(bad)].slice(0, 20).join('\n') + `\n${bad.length} broken of ${n}` : `the proposal holds, ${n} checks`); process.exit(bad.length ? 1 : 0);

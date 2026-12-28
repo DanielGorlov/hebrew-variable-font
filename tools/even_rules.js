@@ -1,11 +1,17 @@
-// A proposal on a copy of tools/closed_rules.js, waits for Danny's word: ו a cube wider. 28.12 08:25 he asked: "and if we make the letter ו wider by a cube? does it help?", at 08:27: "check it in more letters, if it helps", and at 08:28: "why is ו not like the stem of ד, actually?"
-// ו is 5 cubes wide and not 4. From the thin stem to the full one there are 4 cubes for 8 steps of weight, half a cube in every one, as he wanted in every measure (28.12 07:44), and ו is about as dark as ח in every weight.
-// So its stem goes with the stem of ד: from 300 to 900 it is one cube thinner in every weight. To be the same as that of ד at 900, ו has to be 6 wide, more than in nearly all Hebrew fonts, and in the light weights it looks like a short ר
-// נ stays 7, and its roof is 5 and not 4, still as wide as ו. Its open side is the reason that it is one of the lightest letters at 900
-// Checked, and no help: כ and ת a cube wider or narrower, a wider נ. ר and ד a cube wider get lighter, and they are light already
-// The price: at 200 the stem of ו is 1½, too little for a slit and a neck of a cube each. So the slit begins where the stem has 2 cubes, in ו at 300. In the closed rule (27.12 14:55) every stem jumps to 2 at 200
-const { core, rules, ALL } = require('./closed_rules');
-let source = core.toString(); const put = (a, b) => { if (source.split(a).length !== 2) throw Error('not found: ' + a); source = source.replace(a, b); };
-put('ו: 4,', 'ו: 5,'); put('width - 1 - 3 * w', 'width - 1 - 4 * w'); put('ו: k => k < 2 ? 1 : 2 + 2 * (k - 2) / 7', 'ו: k => (k + 1) / 2');
-put('const deepOf = (t, neck) => ', 'const deepOf = (t, neck) => t < 2 - 1e-6 ? 0 : ');
-module.exports = { ...rules(new Function('return ' + source)()), source, ALL, about: 'ו ברוחב 5, וגם הגג של נ.' };
+// A proposal on a copy of tools/closed_rules.js, waits for Danny's word: every letter two cubes wider. 28.12 10:58 he asked: "maybe ו 6 wide, and then widen all the rest too?", and at 10:59: "in נ widen the roof too, to match ו, it is more logical"
+// ח מ ם ס 13, ת 14, ד 12, ר כ 11, נ 9, ו 6. The roof of נ is 6, exactly as ו. The heights, the slits and the opening of כ נ stay as they are closed
+// The stems of ר and ד stay as they are closed, and ו takes the very stem of ד, in every weight (his question of 08:28). So ו has its slit from 200 again, as closed 27.12 14:55
+// In ח מ ם ס ת the white is 11 at 100 and still one cube at 900. So the two stems together get a cube, and then a cube and a half, in turns: every measure is on half cubes
+// The width axis goes two cubes with it: where the slider was 7, 11, 15 it is 9, 13, 17. Every measure x across becomes 1 + (x - 1)(W - 3)/10. So ו is 4, 6, 8 and ר כ are 7, 11, 15
+const { core, rules, formula, ALL } = require('./closed_rules'), WHITE = [11, 10, 8.5, 7.5, 6, 5, 3.5, 2.5, 1];
+const change = (text, list) => list.reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw Error('not found, or twice: ' + a); return t.replace(a, b); }, text);
+const form = change(formula, [['DRAWN=[7,11,15]', 'DRAWN=[9,13,17]'], ['W:[7,15]', 'W:[9,17]'], ['W<11?0:1', 'W<13?0:1'], ['1+(x-1)*(W-3)/8', '1+(x-1)*(W-3)/10'], ['1+(x-1)*8/(W-3)', '1+(x-1)*10/(W-3)'], ['wideAt(W,10-Math.min(k,9))', `wideAt(W,[${WHITE}][Math.min(k,9)-1])`], ['s11=spaceAt(11,k),c=9.5-a.p*8', 's11=spaceAt(13,k),c=11.5-a.p*10'], ['Math.round(2*x+1e-6)/2', 'Math.round(4*x+1e-6)/4']]);
+const made = change(core.toString(), [['כ: 9, נ: 7, ו: 4, ר: 9, ד: 10', 'כ: 11, נ: 9, ו: 6, ר: 11, ד: 12'], ['ו: k => k < 2 ? 1 : 2 + 2 * (k - 2) / 7', 'ו: k => k < 3 ? k : 3 + (k - 3) / 2'], ['W: 11, p: q', 'W: 13, p: q'], ['return 1 + PACE[n] * (Math.min(s.l, s.r) - 1)', 'return 1 + PACE[n] * (Math.min(s.l, s.r) - 1) * (Math.min(k, 9) - 1) / (11 - WHITE[Math.min(k, 9) - 1] || 1)'],
+  // the width of a letter by the slider, and the measures inside by the width itself
+  ["'חמםס'.includes(n) ? W : n === 'ת' ? W + 1 : 1 + (WIDE[n] - 1) * (W - 3) / 8", "'חמםס'.includes(n) ? W + 2 : n === 'ת' ? W + 3 : 1 + (WIDE[n] - 1) * (W - 1) / 10"], ['if (k > 9 && !two) k = 9;', 'const width = widthOf(n, W), black = 11 - WHITE[Math.min(k, 9) - 1]; W += 2; if (k > 9 && !two) k = 9;'], ['const width = widthOf(n, W);\n', '\n'], ['w = (W - 3) / 8', 'w = (W - 3) / 10'],
+  // black: how much the two stems of ח have together over one cube each, 0 to 10. It takes the place of the weight wherever that was a measure across
+  ['(q - .5) * (k - 1) / 8', '(q - .5) * black / 10'], ['1 / (w * (k - 1) || 1)', '1 / (w * black || 1)'], ['* 8 / (k - 1 || 1)', '* 10 / (black || 1)'], ['width - 1 - 3 * w', 'width - 1 - 5 * w'], ['Math.max(Math.min(1, t - 1), t - neck)', 't < 2 - 1e-6 ? 0 : Math.max(Math.min(1, t - 1), t - neck)'],
+  // the stops of the balance to the sides: half a cube, and a quarter where the black is not whole, so that 50 is always one of them
+  ['const stops = k => 2 * Math.min(k, 9) - 2;', 'const stops = k => { const b = 11 - WHITE[Math.min(k, 9) - 1]; return b % 1 ? 4 * b : 2 * b; };'], ['{ add: 0, span: 8, black: k => Math.min(k, 9) - 1 }', '{ add: 2, span: 10, black: k => { const i = Math.min(8, Math.floor(k) - 1), j = Math.min(8, i + 1); return 11 - WHITE[i] - (WHITE[j] - WHITE[i]) * (k - i - 1); } }']]);
+const source = `() => {${form};const WHITE = [${WHITE}];return (${made})(FORM)}`;
+module.exports = { ...rules(new Function('return ' + source)()), source, WHITE, ALL, about: 'כל האותיות רחבות יותר בשתי קוביות. ו ברוחב 6, והגג של נ כמוה.' };

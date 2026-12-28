@@ -38,11 +38,15 @@ const core = FORM => {
   // the outline: the first path is ink, the others are cut out of it
   const draw = (n, z) => 'חמםס'.includes(n) ? plain.paths(z) : 'כנ'.includes(n) ? [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(z.W - z.r - z.c)}${turn(z.c, z.W - z.r, z.y - z.c)}V${N(z.R)}H${N(z.x0)}Z`]
     : n === 'ת' ? [`M0 0H${N(z.W)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H${N(z.L)}V15H0V${N(z.y)}H${N(z.out - z.e)}${turn(z.e, z.out, z.y - z.e)}V${N(z.R)}H0Z`] : [`M0 0H${N(z.W)}V${N(z.R)}H${N(z.end)}V15H${N(z.a)}${slit(z)}V${N(z.R)}H0Z`];
-  return { OPEN, SLIT, widthOf, heights, thin, leg, nums, draw }; };
+  // how many stops the balance to the sides has: one for every half cube that goes from side to side
+  const stops = k => 2 * Math.min(k, 9) - 2;
+  // the law across, for the live sliders: black is what the two stems of ח have together over one cube each, span is the most of it, at 900, and add is how much wider ח is than the slider says
+  const across = { add: 0, span: 8, black: k => Math.min(k, 9) - 1 };
+  return { OPEN, SLIT, stops, across, widthOf, heights, thin, leg, nums, draw }; };
 // The way between the drawn states, as in a variable font: the height is drawn at 0, 50 and 100, the weights at every hundred, the widths at 7, 11 and 15,
 // and the balance to the sides at every half cube that a stem can give, so in a light weight there are fewer states, and they still fill the whole slider
 const between = C => { const mix = (a, b, t) => { const o = {}; for (const i in a) o[i] = a[i] + (b[i] - a[i]) * t; return o; }, along = (f, x, step) => { const i = Math.floor(x / step + 1e-6), t = x / step - i; return t < 1e-6 ? f(i * step) : mix(f(i * step), f((i + 1) * step), t); };
-  return (n, k, q, W, h) => along(h => along(k => along(q => along(x => C.nums(n, k, q, x + 7, h), W - 7, 4), q, 1 / Math.max(1, 2 * Math.min(k, 9) - 2)), k, 1), h, .5); };
+  return (n, k, q, W, h) => along(h => along(k => along(q => along(x => C.nums(n, k, q, x + 7, h), W - 7, 4), q, 1 / Math.max(1, C.stops(k))), k, 1), h, .5); };
 const make = new Function(formula + ';return FORM')();
 // The rules of one core as letters for a picture or a test: the outline, and the measures one asks for
 const rules = core => { const C = core(make), state = between(C);
