@@ -5,17 +5,18 @@ const fs = require('fs'), path = require('path');
 let formula = fs.readFileSync(path.join(__dirname, '../lab/src/formula.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); const swap = (a, b) => { if (!formula.includes(a)) throw Error('not found: ' + a); formula = formula.replace(a, b); };
 swap('const FORMULA=(()=>{', 'const FORM=(FOOT=>{'); swap(/FOOT=\[[^\]]*\],/.exec(formula)[0], ''); swap('ink}})();', 'ink}});');
 const core = FORM => {
-  const OPEN = [13, 11.2, 9.4, 7.6, 5.8, 4, 3, 2, 1], SLIT = [1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
-  const WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: 3 / 8, ר: 5 / 6, ד: 2 / 3 };
+  const OPEN = [13, 11, 9, 7, 5, 4, 3, 2, 1], SLIT = [1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
+  const WIDE = { כ: 9, נ: 7, ו: 4, ר: 9, ד: 10 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: k => k < 2 ? 1 : 2 + 2 * (k - 2) / 7, ר: k => k < 5 ? k : 5 + (k - 5) / 2, ד: k => k < 3 ? k : 3 + (k - 3) / 2 };
   // The heights of one state, the same in every letter and every balance to the sides. k the weight in hundreds, h the balance of the height, 0 to 1. Closed by him, 27.12 17:33:
   // the roof R and the base (foot, of מ ם ס ת) behave as the two stems do. Together they are a cube more than the weight. At 50 they are equal, at 0 the roof is one cube and the base has the rest, at 100 the other way round.
-  // open: the opening of כ נ, by the weight alone. It hangs under the roof. From 600 it is as high as the white of ס is wide, and from 100 to there it closes by equal steps (27.12 22:10, for now, he will look at it more). slit: the upper slit of ו ר ד ת, one cube in the light and in the heavy weights and 1½ from 400 to 700 (28.12 07:47). strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, 3 rows at least, for the round of the shoulder
-  const heights = (k, h) => { const R = 1 + h * (k - 1); return { R, foot: k + 1 - R, open: OPEN[k - 1], slit: SLIT[k - 1], strip: R + Math.max(3, 5 * (15 - R) / 13) }; };
+  // open: the opening of כ נ, by the weight alone. It hangs under the roof. It closes 2 cubes a weight till 500 and then 1, and from 500 it is as high as the white of ס is wide (28.12 08:23). slit: the upper slit of ו ר ד ת, one cube in the light and in the heavy weights and 1½ from 400 to 700 (28.12 07:47). strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, on a half cube (28.12 08:23), 3 rows at least, for the round of the shoulder
+  const heights = (k, h) => { const R = 1 + h * (k - 1); return { R, foot: k + 1 - R, open: OPEN[k - 1], slit: SLIT[k - 1], strip: R + Math.max(3, Math.round(10 * (15 - R) / 13) / 2) }; };
   const made = {}, of = f => made[f] = made[f] || FORM(Array(10).fill(f)), plain = of(1), whole = r => r < 1 - 1e-6 ? 0 : r;
   // how thick the stem of כ נ is, and with it the neck of the letters that take it: it grows with the thinner stem of ח, at the pace of the width of the letter
   const thin = (n, k, q) => { const s = plain.state('ח', { k, W: 11, p: q, d: 0, R: 2 }); return 1 + PACE[n] * (Math.min(s.l, s.r) - 1); };
-  // how thick the stem of ו ר ד is. One cube at 100, and 2 at 200, room for a slit and a neck of a whole cube each (closed 27.12 14:55). From there equal steps to its 900 (closed 27.12 17:33)
-  const leg = (n, k) => k < 2 ? 1 : 2 + (8 * LEG[n] - 1) * (k - 2) / 7;
+  // how thick the stem of ו ר ד is. One cube at 100, and 2 at 200, room for a slit and a neck of a whole cube each (closed 27.12 14:55). ר grows a cube a weight till 500 and ד till 300, and from there half a cube (closed 28.12 08:23).
+  // ו goes from 200 to its 4 at 900 by equal steps, because half a cube is an eighth of the whole letter
+  const leg = (n, k) => LEG[n](k);
   // the upper slit: beside it stays a neck as thick as the thin stem of its model, and it is a cube deep at least, as long as the neck keeps a cube
   const deepOf = (t, neck) => Math.max(Math.min(1, t - 1), t - neck);
   // how wide a letter is when ח is W wide. ת is ח and a foot of one cube (27.12 16:45), in every width

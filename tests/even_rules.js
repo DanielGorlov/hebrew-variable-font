@@ -1,13 +1,10 @@
-// The proposal of tools/even_rules.js (28.12 07:44): every measure of a weight on half cubes, by a step that changes once. Run: node tests/even_rules.js
-const E = require('../tools/even_rules'), C = require('../tools/closed_rules'), { letter, ALL } = E, bad = [], near = (a, b, e = .01) => Math.abs(a - b) < e, half = x => near(2 * x, Math.round(2 * x)), K = [1, 2, 3, 4, 5, 6, 7, 8, 9]; let n = 0; const ok = (t, w) => { n++; if (!t) bad.push(w); };
-for (const k of K) for (const c of ALL) for (let i = 0; i <= 2 * (k - 1); i++) for (const h of [0, .5, 1]) for (const W of [7, 11, 15]) { const q = i / Math.max(1, 2 * (k - 1)), z = letter(c, k, q, W, h), now = C.letter(c, k, q, W, h), at = `${c} ${k}00 side ${q * 100} height ${h * 100} width ${W}`;
-  if ('חתסםו'.includes(c) || c === 'מ' && k < 9 || k < 2) ok(JSON.stringify([z.body, z.cut]) === JSON.stringify([now.body, now.cut]), `${at}: not as in the closed rules`);
-  // at the usual width and balance 0 every measure stands on half a cube
-  if (c !== 'ו' && W === 11 && !i) for (const x of [...z.stems, z.h, z.base, z.neck, z.deep, ...z.turns, z.z.R, z.z.top]) if (x !== undefined) ok(half(x), `${at}: a measure of ${x}`);
-  // the white of כ נ rises over the line of ס by a cube a weight, to 4, and from 500 it is as high as the white of ס is wide
-  if ('כנ'.includes(c)) { ok(near(z.base - (k + 1 - (1 + h * (k - 1))), Math.min(4, k - 1)), `${at}: a base of ${z.base}`); if (k > 4) ok(near(z.h, 10 - k), `${at}: an opening of ${z.h}`); ok(near(z.stems[0], now.stems[0]), `${at}: the thin stem changed`); }
-  if ('רד'.includes(c) && k > 1) ok(z.neck === undefined || z.neck > 1 - 1e-6 && z.deep > .99 * (W < 11 ? 0 : 1), `${at}: a slit ${z.deep} deep`); if (W > 10) ok(z.turns.every(r => r < .001 || r > 1 - 1e-6), `${at}: a tiny round`); }
-// the step of every measure changes once along the weight, from 200 on
-const once = a => a.slice(1).map((x, i) => x - a[i]).filter((x, i, s) => i && !near(x, s[i - 1])).length; for (const [c, a] of [['כ', E.OPEN], ['ר', E.LEGS.ר], ['ד', E.LEGS.ד]]) ok(a.length === 9 && once(a) === 1, `${c}: the step changes ${once(a)} times`);
-for (const c of ALL) for (let k = 1; k <= 10; k += .5) for (const q of [0, .2, .5, 1]) for (const W of [7, 9, 11, 15]) for (const h of [0, .2, .5, .7, 1]) { const z = letter(c, k, q, W, h); ok(![z.body, ...z.cut].some(d => /NaN|undefined|Infinity/.test(d)), `${c} ${k} ${q} ${W} ${h} is not a drawing`); }
-console.log(bad.length ? [...new Set(bad)].slice(0, 14).join('\n') + `\n${bad.length} broken of ${n}` : `the proposal holds, ${n} checks`); process.exit(bad.length ? 1 : 0);
+// The proposal of tools/even_rules.js (28.12 08:25): ו is 5 cubes wide, its stem grows by half a cube in every weight, and its slit begins where the stem has room for it. Run: node tests/even_rules.js
+const E = require('../tools/even_rules'), C = require('../tools/closed_rules'), bad = [], near = (a, b, e = .01) => Math.abs(a - b) < e; let n = 0; const ok = (c, t) => { n++; if (!c) bad.push(t); };
+for (let k = 1; k <= 9; k++) for (const h of [0, .5, 1]) for (let i = 0; i <= 2 * k - 2; i++) { const q = k > 1 ? i / (2 * k - 2) : 0, z = E.letter('ו', k, q, 11, h), at = `ו ${k}00 side ${q * 100} height ${h * 100}`;
+  ok(near(z.W, 5), `${at}: ${z.W} wide`); ok(near(z.stems[0], (k + 1) / 2), `${at}: a stem of ${z.stems[0]}`); ok(z.neck > 1 - 1e-6, `${at}: a neck of ${z.neck}`);
+  ok(k < 3 ? !z.deep && !z.h : z.deep > 1 - 1e-6 && near(z.h, [1, 1.5, 1.5, 1.5, 1.5, 1, 1][k - 3]), `${at}: a slit ${z.deep} deep and ${z.h} high`); ok(near(z.turns[0], k > 8 ? 0 : Math.min(z.deep, z.h)), `${at}: a round of ${z.turns[0]}`); }
+// in the usual width no other letter changes
+for (const c of E.ALL) if (c !== 'ו') for (let k = 1; k <= 9; k += .5) for (const q of [0, .3, .5, 1]) for (const h of [0, .5, 1]) { const a = E.letter(c, k, q, 11, h), b = C.letter(c, k, q, 11, h); ok(a.body === b.body && a.cut.join() === b.cut.join(), `${c} ${k} ${q} ${h}: another letter changed`); }
+// in every width the slit is a whole cube, or is not there, in the drawn states
+for (const W of [7, 11, 15]) for (let k = 1; k <= 9; k++) for (const c of 'ורדת') { const z = E.letter(c, k, 0, W); ok(z.deep < .001 || z.deep > 1 - 1e-6, `${c} ${k}00 width ${W}: a slit ${z.deep} deep`); }
+console.log(bad.length ? [...new Set(bad)].slice(0, 20).join('\n') + `\n${bad.length} broken of ${n}` : `the proposal holds, ${n} checks`); process.exit(bad.length ? 1 : 0);
