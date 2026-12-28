@@ -10,7 +10,8 @@ const FIT = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 9], ד: [1, 2, 3, 4, 5, 6, 6.5,
 const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a) * t;
   const nums = (n, k, q, W = 13, h = .5) => { if (k > 9) { const z = nums(n, 9, q, W, h); if (!'מםס'.includes(n)) return z;
       // 1000 is the outer line of 900 (25.12 12:10): the white closes where it stands, and of מ the lower right corner gets round
-      const m = (z.l + z.x) / 2; return { ...z, l: m, x: m, sl: m, sr: m, up: 0, lr: 0, ll: 0, rx: 0, ry: 0, full: 1, br: n === 'ם' ? 0 : 3 }; } const i = k - 1, z = C.nums(n, k, .5, W, .5), w = (W - 3) / 10, wide = x => 1 + (x - 1) * w, m = C.nums('ח', k, .5, W, .5), t = m.l, thick = 2 * t - 1, r = z.R, side = Math.min(q, 1 - q), b = Math.min(1, 2 - 4 * side), flat = Math.max(0, 1 - 4 * side), g = Math.abs(2 * h - 1), up = h > .5;
+      const m = (z.l + z.x) / 2; return { ...z, l: m, x: m, sl: m, sr: m, up: 0, lr: 0, ll: 0, rx: 0, ry: 0, full: 1, br: n === 'ם' ? 0 : 3 }; } if (n === 'מ' && k === 9) { const z = nums('ם', 9, q, W, h), z0 = nums('ם', 9, q, W, 0), drop = Math.max(0, z0.end - z0.R) * Math.max(0, 1 - 2 * h), more = Math.max(0, 2 - (z.x - z.l)), one = Math.min(more, Math.max(0, (W - z.x - 1) / (W - z.x - 1 + z.l - 1 || 1) * more)), l = z.l - more + one; return turn(n, { ...z, l, x: z.x + one, sl: l, sr: l + 1, drop, end: z.R + drop + 1, sy: z.R + drop + 1, br: 0, lr: 0, ll: 0 }, k); }
+    const i = k - 1, z = C.nums(n, k, .5, W, .5), w = (W - 3) / 10, wide = x => 1 + (x - 1) * w, m = C.nums('ח', k, .5, W, .5), t = m.l, thick = 2 * t - 1, r = z.R, side = Math.min(q, 1 - q), b = Math.min(1, 2 - 4 * side), flat = Math.max(0, 1 - 4 * side), g = Math.abs(2 * h - 1), up = h > .5;
     // the value of one line in the four ends: the middle, the end of Balance, the end of Gravity, and the corner of both
     const first = Math.min(1, 2 * g), then = Math.max(0, 2 * g - 1), full = 15 - r - C.OPEN[i], at = (mid, side, high, both) => mix(mix(mid, side, b), mix(high, both, b), first), lies = (mid, side, high, both, place = mid) => mix(mix(mix(mid, place, first), high, then), mix(side, both, g), flat), c = C.nums('ם', k, q < .5 ? 0 : 1, W, up ? 1 : 0), low = 15 - c.end;
     const single = FIT[n] && Math.min(wide(FIT[n][i]), z.W - 1), kn = 'כנ'.includes(n), two = 'חמםס'.includes(n), foot = two && n !== 'ח';
@@ -19,8 +20,32 @@ const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a)
     else if (kn) { d.base = base - (15 - z.y); const full = Math.min(wide(FIT[n === 'כ' ? 'ר' : 'ו'][i]), z.W - 1); d.stem = at(n === 'נ' ? Math.min(t, wide(5)) : t, full, 1, full) - z.r; }
     else if (n === 'ת') { d.foot = base - (15 - z.y); d.left = at(t, 1, thin, 1) - (z.L - z.out); d.right = at(t, thick, thin, thick) - (z.W - z.a); }
     else d.right = at(Math.min(t, z.end), single, up ? 1 : single, single) - (z.end - z.a);
-    const o = move(n, k, z, d); return n === 'ס' ? { ...o, bl: Math.min(o.bl, Math.max(0, 12 - o.R)) } : o; };
-  return { ...C, nums, step: .25, rise: k => 4 * Math.ceil((k - 1) / 2), stops: k => 4 * Math.ceil(C.stops(k) / 4) }; };
+    const o = move(n, k, z, d); return turn(n, n === 'ס' ? { ...o, bl: Math.min(o.bl, Math.max(0, 12 - o.R)) } : o, k, 'םמס'.includes(n) ? nums('ח', k, q, W, h).up : 0); };
+  // One law for the corners (28.12 17:14, his idea, and his comments of 17:37): the white follows the black line, and the line keeps its thickness in the corner too
+  // Below, in ס כ נ, the line goes on round the corner. So the round inside is the one outside less the line: 3 outside, a line of one cube, 2 inside. Beside a thicker line the rounds that were there stay, they were better by his eye
+  // The shoulder: up belongs to it, so only the left stem counts there, and the white has the round of the stem, one cube to the right. A white that is too small does not make a round smaller, it is cut by it (see draw), so a stem never comes off its roof
+  const whole = x => x < 1 - 1e-6 ? 0 : x, 
+    // o the round outside. The corner may be sharp as long as a cube of black is left in it
+    inside = (old, side, base, o = 3) => o < 1 || Math.hypot(Math.max(0, o - side), Math.max(0, o - base)) <= o - 1 + 1e-6 ? old : Math.max(old, 1, o - Math.max(side, base)), turn = (n, z, k, het = 0) => { const b = 15 - (z.y ?? z.end);
+    // a stem of one cube in כ נ is the right stem of ס, so it has the same corner. A thick one keeps the rounds by the weight
+    if ('כנ'.includes(n)) { const c = Math.min(inside(z.c, z.r, b), z.r + b); const same = Math.max(c, whole(Math.min(3, z.r + b, (k + 3) / 2, z.y - z.R - 1))); return { ...z, c: mix(c, same, Math.max(0, Math.min(1, 2 - z.r))) }; }
+    if (!'חמםס'.includes(n) || z.full) return z; const w = z.x - z.l, o = { ...z, up: Math.max(z.up, n === 'ח' || n === 'מ' && k === 9 ? 0 : whole(Math.min(het, z.l + z.R, w - 1)), z.l < 4 - 1e-6 ? Math.max(1, Math.min(3, 4 - z.l)) : 0) };
+    // het is the shoulder of ח in the same place of the sliders: ם מ ס have it also where their white is low, and are sharp where it is sharp
+    // where the white of מ is low, it is one band that goes round with the left stem: the foot gets the round of the shoulder, less the width of the band (his comment, 28.12 17:33 and 17:56). The slit itself stays by the weight
+    if (n === 'מ') { const t = whole(Math.min(o.up - Math.max(z.sr - z.sl, z.end - z.R - (z.drop || 0)), z.x - z.sr - z.lr)); return { ...o, drop: z.drop || 0, turn: Math.max(0, t) }; }
+    if (n !== 'ס') return o;
+    const right = Math.min(inside(z.lr, z.W - z.x, b), z.W - z.x + b), left = Math.min(inside(z.ll, z.l, b, z.bl), Math.max(0, z.end - z.R - o.up)), fit = left ? Math.min(1, w / (left + right)) : 1; return { ...o, lr: right * fit, ll: left * fit }; };
+  const N = x => +x.toFixed(4), arc = (r, x, y, way = 0) => r > .001 ? `A${N(r)} ${N(r)} 0 0 ${way} ${N(x)} ${N(y)}` : '', root = (r, x) => Math.sqrt(Math.max(0, r * r - x * x));
+  const draw = (n, z) => {
+    if ('כנ'.includes(n)) { const x = z.W - z.r, c = z.c, h = z.y - z.R; return [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(x - c)}${c > h ? arc(c, x - c + root(c, c - h), z.R) : arc(c, x, z.y - c)}V${N(z.R)}H${N(z.x0)}Z`]; }
+    if (!'מםס'.includes(n) || z.x - z.l < .001) return C.draw(n, z);
+    const { l, x, end: e, up: a, lr: c, ll: b, sr } = z, t = z.R + (z.drop || 0), h = e - t, w = x - l, mem = n === 'מ', low = !mem && a > h, X = Math.max(l, 4 - root(3, 3 - h));
+    const p = [low ? `M${N(X)} ${N(e)}` : `M${N(l)} ${N(t + a)}`, low ? `A${N(l + a - X)} ${N(h)} 0 0 1 ${N(l + a)} ${N(t)}` : arc(a, l + a, t, 1)];
+    // a low white: it still ends upright on the base, a cube beside the round of the stem, so there is no point (his comment, 17:33)
+    if (c > h) p.push(`H${N(x - c + root(c, c - h))}`); else p.push(`H${N(x)}V${N(e - c)}`);
+    if (c > w) p.push(arc(c, l, e - c + root(c, c - w), 1)); else { p.push(arc(c, x - c, e, 1)); if (mem) { const r = Math.max(0, Math.min(z.turn, x - sr - c)); p.push(`H${N(sr + r)}`, arc(r, sr, e + r), `V15.2H${N(l)}`); } else if (!low) p.push(`H${N(l + b)}`, arc(b, l, e - b, 1)); }
+    return [C.draw(n, z)[0], p.join('') + 'Z']; };
+  return { ...C, nums, draw, step: .25, rise: k => 4 * Math.ceil((k - 1) / 2), stops: k => 4 * Math.ceil(C.stops(k) / 4) }; };
 // 5 ת is ח with a foot (his idea, 28.12 15:54 and 16:27: "almost the same as ח, simply with the foot, with the shoulder of the stem too"). ח itself stands one cube to the right, with both its rounds, its stems, white and roof, and the roof goes over the foot. The foot, one cube out, is the base of ם ס מ in every state, so both sliders move it with them (16:16, "the foot does not fit the lawfulness and the sliders": it had gone by the weight only)
 // Seen and dropped the same day: a straight shoulder with the round of the white on the right (16:27 "does not look good") or on the left ("reasonable, not excellent")
 // flip marks it for the sketches: L the inner edge of the left stem, a that of the right one, y the top of the foot, c the round of the white. The live page of the guide lines takes the text of footed too
