@@ -1,12 +1,10 @@
-// For the page of pictures: all-widths, the narrow and the wide of all ten letters, and tav-roof and tav-roof-words, what waits for his word (tools/proposals.js)
+// For the page of pictures: all-widths, the narrow and the wide of all ten letters
 // Usage, from the root of the repository: node tools/status_pictures.js outdir
-const L = { now: require('./even_rules'), ...require('./proposals') }, { chromium } = require('playwright'), path = require('path'), N = x => +x.toFixed(3), ALL = L.now.ALL;
+const L = { now: require('./even_rules') }, { chromium } = require('playwright'), path = require('path'), N = x => +x.toFixed(3), ALL = L.now.ALL;
 const svg = (z, u) => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${N(15 * u)}px"><path d="${z.body}" fill="#161616"/>${z.cut.filter(Boolean).map(d => `<path d="${d}" fill="#fff"/>`).join('')}</svg>`;
 const line = (law, t, k, u, { q = 0, h = .5, con = 0, W = 13 } = {}) => `<div class="g">${[...t].map((n, i) => n === ' ' ? `<i style="width:${N(law.space(k) * u)}px"></i>` : svg(law.letter(n, k, q, W, h, con), u) + (t[i + 1] && t[i + 1] !== ' ' ? `<i style="width:${N(law.gap(n, t[i + 1], k) * u)}px"></i>` : '')).join('')}</div>`;
-const row = (name, body) => `<div class="l"><b>${name}</b>${body}</div>`, both = (what, t, k, u, o) => row('עכשיו', line(L.now, t, k, u, o)) + row('הצעה', line(L[what], t, k, u, o));
+const row = (name, body) => `<div class="l"><b>${name}</b>${body}</div>`;
 const PAGES = {
-  'tav-roof': [[1, {}], [3, {}], [5, {}], [7, {}], [9, {}], [7, { con: .5 }], [7, { q: .5, con: .5 }]].map(([k, o]) => `<h2>Weight ${k}00${o.con ? ', Contrast 50' : ''}${o.q ? ', Balance 100' : ''}</h2>${both('tav', ALL, k, 7.6, o)}`).join(''),
-  'tav-roof-words': [3, 7, 9].map(k => `<h2>Weight ${k}00</h2>${both('tav', 'מתנות חתונות', k, 6)}`).join(''),
   'all-widths': [['Width 69, הכי צר', 9], ['Width 131, הכי רחב', 17]].map(([t, W]) => `<h2>${t}</h2>${[1, 2, 3, 5, 7, 9].map(k => row(k + '00', line(L.now, ALL, k, W === 9 ? 7.6 : 5.9, { W }))).join('')}`).join('') };
 const css = `*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:24px/1.25 Heebo,'Noto Sans Hebrew',sans-serif;padding:24px}svg{display:block;flex:none;overflow:visible}.l{display:flex;gap:26px;align-items:center;margin:16px 0}.l b{width:150px;flex:none;font-weight:600}.g{display:flex}h2{font-size:29px;margin:34px 0 8px}h2:first-of-type{margin-top:0}`;
 (async () => { const b = await chromium.launch(); await Promise.all(Object.entries(PAGES).map(async ([name, html]) => { const p = await b.newPage({ viewport: { width: 1310, height: 100 }, deviceScaleFactor: 2 }); await p.setContent(`<style>${css}</style>${html}`); if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) console.log(name, 'is too wide'); await p.screenshot({ path: path.join(process.argv[2], name + '.png'), fullPage: true }); })); await b.close(); })();

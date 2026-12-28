@@ -1,0 +1,6 @@
+// The roof of ת, his choice of 28.12 21:41 (spec chapter 7): it ends half a cube before the end of its foot, in every state, half way between the stem and the end of the foot. The gap after ת is a quarter of a cube less than after ח, never less than one (2.5). Run: node tests/tav.js
+const E = require('../tools/even_rules'), bad = [], near = (a, b, e = 1e-6) => Math.abs(a - b) < e; let n = 0; const ok = (c, t) => { n++; if (!c) bad.push(t); };
+for (const W of [9, 11, 13, 17]) for (let k = 1; k <= 10; k += .5) {
+  for (const q of [0, .2, .5]) for (const h of [0, .3, .5, 1]) for (const con of [0, .5, 1]) { const z = E.letter('ת', k, q, W, h, con), at = `ת ${k * 100} width ${W} balance ${q * 200} height ${h} contrast ${con * 100}`; ok(z.body.startsWith('M0.5 0H') && z.body.endsWith('H0.5Z'), `${at}: a roof of ${z.body}`); ok(near(z.W, W + 1), `${at}: ${z.W} wide`); }
+  for (const b of E.ALL) ok(near(E.gap('ת', b, k, W), b === 'ד' ? 1 : Math.max(1, E.gap('ח', b, k, W) - .25)), `ת${b} ${k * 100} width ${W}: ${E.gap('ת', b, k, W)} between them`); }
+console.log(bad.length ? bad.slice(0, 6).join('\n') + `\n${bad.length} broken of ${n}` : `the roof of ת holds, ${n} checks`); process.exit(bad.length ? 1 : 0);

@@ -44,17 +44,17 @@ const law = (C, move, FIT) => { const mix = (a, b, t) => a + (b - a) * t;
     if (c > w) p.push(arc(c, l, e - c + root(c, c - w), 1)); else { p.push(arc(c, x - c, e, 1)); if (mem) { const r = Math.max(0, Math.min(z.turn, x - sr - c)); p.push(`H${N(sr + r)}`, arc(r, sr, e + r), `V15.2H${N(l)}`); } else if (!low) p.push(`H${N(l + b)}`, arc(b, l, e - b, 1)); }
     return [C.draw(n, z)[0], p.join('') + 'Z']; };
   return { ...C, nums, draw, step: .25, places: .25, rise: k => 4 * Math.ceil((k - 1) / 2), stops: k => 4 * Math.ceil(C.stops(k) / 4) }; };
-// 5 ת is ח with a foot (his idea, 28.12 15:54 and 16:27: "almost the same as ח, simply with the foot, with the shoulder of the stem too"). ח itself stands one cube to the right, with both its rounds, its stems, white and roof, and the roof goes over the foot. The foot, one cube out, is the base of ם ס מ in every state, so both sliders move it with them (16:16, "the foot does not fit the lawfulness and the sliders": it had gone by the weight only)
+// 5 ת is ח with a foot (his idea, 28.12 15:54 and 16:27: "almost the same as ח, simply with the foot, with the shoulder of the stem too"). ח itself stands one cube to the right, with both its rounds, its stems, white and roof. The roof goes half a cube to the left of the stem, half way to the end of the foot (28.12 21:38 and 21:41, "more right to the eye"; before that it went over the whole foot). The foot, one cube out, is the base of ם ס מ in every state, so both sliders move it with them (16:16, "the foot does not fit the lawfulness and the sliders": it had gone by the weight only)
 // Seen and dropped the same day: a straight shoulder with the round of the white on the right (16:27 "does not look good") or on the left ("reasonable, not excellent")
 // flip marks it for the sketches: L the inner edge of the left stem, a that of the right one, y the top of the foot, c the round of the white. The live page of the guide lines takes the text of footed too
 const footed = () => { const f = x => +x.toFixed(3);
   // z the measures of ח, y the top of the foot
   return { of: (z, y) => ({ W: z.W + 1, end: z.W + 1, R: z.R, out: 1, L: z.l + 1, a: z.x + 1, y, c: z.up, d: 0, h: 0, e: 0, flip: 1 }),
     // where the foot reaches the round shoulder it cuts it, so no hole opens behind the foot
-    draw: z => { const { R, L, a, c, y } = z, under = Math.max(0, R + 3 - y); return [`M0 0H${f(z.W)}V15H0V${f(y)}H${f(4 - Math.sqrt(9 - under * under))}V${f(Math.min(y, R + 3))}A3 3 0 0 1 4 ${f(R)}H0Z`, c > .001 ? `M${f(L)} ${f(R + c)}A${f(c)} ${f(c)} 0 0 1 ${f(L + c)} ${f(R)}H${f(a)}V15.2H${f(L)}Z` : `M${f(L)} ${f(R)}H${f(a)}V15.2H${f(L)}Z`]; } }; };
+    draw: z => { const { R, L, a, c, y } = z, under = Math.max(0, R + 3 - y); return [`M0.5 0H${f(z.W)}V15H0V${f(y)}H${f(4 - Math.sqrt(9 - under * under))}V${f(Math.min(y, R + 3))}A3 3 0 0 1 4 ${f(R)}H0.5Z`, c > .001 ? `M${f(L)} ${f(R + c)}A${f(c)} ${f(c)} 0 0 1 ${f(L + c)} ${f(R)}H${f(a)}V15.2H${f(L)}Z` : `M${f(L)} ${f(R)}H${f(a)}V15.2H${f(L)}Z`]; } }; };
 const tav = (P, T) => {
   const nums = (n, k, q, W = 13, h = .5, con = 0) => { if (n !== 'ת') return P.nums(n, k, q, W, h, con); k = Math.min(k, 9); return T.of(P.nums('ח', k, q, W, h, con), P.nums('ם', k, q, W, h, con).end); };
-  // its left side is closed, so the gap after it is that of ח
-  return { ...P, nums, draw: (n, z) => n !== 'ת' ? P.draw(n, z) : T.draw(z), gap: (right, left, k, W) => P.gap(right === 'ת' ? 'ח' : right, left, k, W) }; };
+  // its roof ends half a cube before its foot, so the gap after it is a quarter of a cube less than after ח, and never less than one
+  return { ...P, nums, draw: (n, z) => n !== 'ת' ? P.draw(n, z) : T.draw(z), gap: (right, left, k, W) => right === 'ת' ? Math.max(1, P.gap('ח', left, k, W) - .25) : P.gap(right, left, k, W) }; };
 const source = `FORM=>(${tav})((${law})((${core})(FORM),(()=>{const move=${move};return move})(),${JSON.stringify(FIT)}),(${footed})())`;
 module.exports = { ...rules(new Function('return ' + source)()), source, ALL, footed, about: 'Contrast קובע כמה עבים הגג והבסיס, Balance על איזה גזע נמצא המשקל, ו-Gravity מה כבד יותר, הגג או הבסיס. כל סליידר עושה דבר אחד.' };
