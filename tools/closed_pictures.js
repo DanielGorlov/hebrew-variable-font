@@ -6,17 +6,17 @@ const path = require('path'), fs = require('fs'), { chromium } = require('playwr
   // א ג are at 700 only, as he drew them, so they come from the lab
   const lab = await b.newPage(); await lab.goto('file://' + path.join(__dirname, '../lab/index.html')); await lab.waitForFunction(() => typeof M !== 'undefined' && Object.keys(M).length > 0);
   const DRAWN = await lab.evaluate(([D, INK]) => { S.ol = 0; return Object.fromEntries(['א', 'ג'].map(n => { M[n] = sound(D[n]); tie(n); return [n, { W: M[n].w, body: '', cut: [], raw: ink(n, shape(T[n], opt('font', n).L, .75, 0), '#8a8a8a') }]; })); }, [JSON.parse(fs.readFileSync(path.join(__dirname, '../lab/data/letters.json'), 'utf8')), INK]); await lab.close();
-  const line = (t, k, q, u, o = {}, W = 11, f = letter) => `<div style="display:flex;gap:${N((o.gap ?? 1) * u)}px">${[...t].map(n => svg(f(n, k, q, W, o.h), u)).join('')}</div>`;
+  const line = (t, k, q, u, o = {}, W = 13, f = letter) => `<div style="display:flex;gap:${N((o.gap ?? 1) * u)}px">${[...t].map(n => svg(f(n, k, q, W, o.h), u)).join('')}</div>`;
   const say = (t, k, q, u, o) => `<div style="display:flex;gap:${N(5 * u)}px">${t.split(' ').map(x => line(x, k, q, u, o)).join('')}</div>`;
   const row = (label, body, w = 70, top = 22) => `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:${top}px"><div class="q" style="width:${w}px">${label}</div>${body}</div>`;
   const page = async (name, body) => { if (only && only !== name) return; await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:28px/1.3 Heebo,'Noto Sans Hebrew',sans-serif}main{width:1700px;padding:16px 20px 22px}svg{display:block;overflow:visible}h2{font-size:32px;margin-bottom:6px}section+section{margin-top:54px}.q{color:#555;font-size:26px}</style><main>${body}</main>`); await p.locator('main').screenshot({ path: path.join(out, name + '.png') }); };
   const NINE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  await page('done-all', NINE.map((k, j) => row(k + '00', line(ALL, k, 0, 14.8), 80, j ? 26 : 0)).join(''));
-  await page('done-balance', [.5, 1].map(q => `<section><h2>איזון ${q * 100}</h2>${[3, 5, 7, 9].map((k, j) => row(k + '00', line(ALL, k, q, 14.8), 80, j ? 26 : 8)).join('')}</section>`).join(''));
-  await page('done-height', [0, 1].map(h => `<section><h2>גובה ${h * 100}</h2>${[3, 5, 7, 9].map((k, j) => row(k + '00', line(ALL, k, 0, 14.8, { h }), 80, j ? 26 : 8)).join('')}</section>`).join(''));
-  await page('done-words', NINE.map((k, j) => row(k + '00', say('מתנות כתר סתם חתונות', k, 0, 8.2), 80, j ? 24 : 0)).join(''));
+  await page('done-all', NINE.map((k, j) => row(k + '00', line(ALL, k, 0, 12.6), 80, j ? 26 : 0)).join(''));
+  await page('done-balance', [.5, 1].map(q => `<section><h2>איזון ${q * 100}</h2>${[3, 5, 7, 9].map((k, j) => row(k + '00', line(ALL, k, q, 12.6), 80, j ? 26 : 8)).join('')}</section>`).join(''));
+  await page('done-height', [0, 1].map(h => `<section><h2>גובה ${h * 100}</h2>${[3, 5, 7, 9].map((k, j) => row(k + '00', line(ALL, k, 0, 12.6, { h }), 80, j ? 26 : 8)).join('')}</section>`).join(''));
+  await page('done-words', NINE.map((k, j) => row(k + '00', say('מתנות כתר סתם חתונות', k, 0, 6.9), 80, j ? 24 : 0)).join(''));
   await page('done-small', [40, 26, 16].map((h, i) => `<section style="margin-top:${i ? 34 : 0}px"><div class="q">גובה ${h} פיקסלים</div>${[3, 5, 7, 9].map(k => `<div style="display:flex;align-items:center;margin-top:14px"><div style="width:90px;color:#555;font-size:22px">${k}00</div>${say('מתנות סתם כתר חתונות דומות סודות נוחות מכרתם', k, 0, h / 15)}</div>`).join('')}</section>`).join(''));
-  await page('done-width', [7, 11, 15].map((W, i) => `<section style="margin-top:${i ? 44 : 0}px"><h2>רוחב ${W}${W === 11 ? ', הרגיל' : ''}</h2>${[4, 7].map((k, j) => row(k + '00', line(ALL, k, 0, 10.6, {}, W), 80, j ? 20 : 6)).join('')}</section>`).join(''));
+  await page('done-width', [9, 13, 17].map((W, i) => `<section style="margin-top:${i ? 44 : 0}px"><h2>רוחב ${W}${W === 13 ? ', הרגיל' : ''}</h2>${[4, 7].map((k, j) => row(k + '00', line(ALL, k, 0, 9.4, {}, W), 80, j ? 20 : 6)).join('')}</section>`).join(''));
   // for the spec, chapter 6: the 12 letters at 700. א and ג are still as he drew them, so they stand apart, in grey
-  await page('spec-700', `<div style="display:flex;justify-content:space-between;align-items:flex-end">${line(ALL, 7, 0, 13)}<div style="display:flex;gap:13px">${['א', 'ג'].map(n => svg(DRAWN[n], 13)).join('')}</div></div>`);
+  await page('spec-700', `<div style="display:flex;justify-content:space-between;align-items:flex-end">${line(ALL, 7, 0, 11)}<div style="display:flex;gap:11px">${['א', 'ג'].map(n => svg(DRAWN[n], 11)).join('')}</div></div>`);
   await b.close(); })();

@@ -1,10 +1,10 @@
 // The heights are the same in every balance to the sides and in every letter that shares a line, at every place of the balance of the height (27.12 15:47: the balance never moves a height, all the bases stand on one line). Run: node tests/one_line.js
-// It asks the live sketch of the axes (tools/axes_demo.js) itself, without a browser, in the closed rules and in the proposal.
+// It asks the live sketch of the axes (tools/axes_demo.js) itself, without a browser.
 const { ways } = require('../tools/axes_demo'), bad = {}, ok = (c, rule, t) => c || (bad[rule] = bad[rule] || []).push(t);
 const near = (a, b) => Math.abs(a - b) < 1e-6, Q = [0, .125, .25, .375, .5, .625, .75, .875, 1], H = Array.from({ length: 17 }, (_, i) => i / 16);
 // the line under the white of a letter, from the top, and the end of its upper slit
 const line = (n, z) => 'חמםס'.includes(n) ? 15 - z.f : z.y, slit = z => z.R + z.h;
-let count = 0; for (const w in ways) for (const W of [7, 9, 11, 15]) for (let k = 1; k <= 9; k += .5) { let last = null; for (const h of H) { const at = `${w} ${k * 100} height ${h * 100} width ${W}`, one = {};
+let count = 0; for (const w in ways) for (const W of [9, 11, 13, 17]) for (let k = 1; k <= 9; k += .5) { let last = null; for (const h of H) { const at = `${w} ${k * 100} height ${h * 100} width ${W}`, one = {};
   for (const n of 'םסמתכנורד') { const v = Q.map(q => ways[w](n, k, q, W, h)), y = v.map(z => 'ורד'.includes(n) ? slit(z) : line(n, z)); count += Q.length; one[n] = y[0]; if (k > 1 || !'ורד'.includes(n)) ok(y.every(x => near(x, y[0])), 'the balance to the sides moves a height', `${n} ${at}: ${[...new Set(y.map(x => x.toFixed(2)))]}`); if (n === 'ת' && k > 1) one.slit = slit(v[0]);
     ok(n === 'מ' && k > 8 || v.every(z => near(z.R, 1 + h * (k - 1))), 'not under one roof', `${n} ${at}`); }
   // ס stops at a base of 2 at 800 and 900, or its round corners would tear from the thin stem
