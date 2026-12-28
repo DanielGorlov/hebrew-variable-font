@@ -62,10 +62,10 @@ const core = FORM => {
   const fifth = w => Math.max(1, Math.round(w / 2.5) / 2), GAP = [WHITE.map(fifth), WHITES[17].map(fifth)], wide = (k, W) => { const i = Math.max(0, Math.min(8, Math.floor(k + 1e-6) - 1)), j = Math.min(8, i + 1), at = G => G[i] + (G[j] - G[i]) * Math.max(0, Math.min(1, k - i - 1)); return at(GAP[0]) + (at(GAP[1]) - at(GAP[0])) * Math.max(0, W - 13) / 4; };
   const gap = (right, left, k, W = 13) => left === 'ד' || !'חסםמת'.includes(right) ? 1 : Math.max(1, wide(k, W) - (right === 'ת' ? .5 : 0)), space = (k, W = 13) => 2 * wide(k, W) + 3;
   return { OPEN, SLIT, gap, space, stops, across, widthOf, heights, thin, leg, nums, draw }; };
-// The way between the drawn states, as in a variable font: the height is drawn at 0, 50 and 100, the weights at every hundred, the widths at 9, 13 and 17,
+// The way between the drawn states, as in a variable font: the height is drawn at 0, 50 and 100 (or at every step of a law that has more places), the weights at every hundred, the widths at 9, 13 and 17,
 // and the balance to the sides at every half cube that a stem can give, so in a light weight there are fewer states, and they still fill the whole slider
 const between = C => { const mix = (a, b, t) => { const o = {}; for (const i in a) o[i] = a[i] + (b[i] - a[i]) * t; return o; }, along = (f, x, step) => { const i = Math.floor(x / step + 1e-6), t = x / step - i; return t < 1e-6 ? f(i * step) : mix(f(i * step), f((i + 1) * step), t); };
-  return (n, k, q, W, h) => along(h => along(k => along(q => along(x => C.nums(n, k, q, x + 9, h), W - 9, 4), q, 1 / Math.max(1, C.stops(k))), k, 1), h, .5); };
+  return (n, k, q, W, h) => along(h => along(k => along(q => along(x => C.nums(n, k, q, x + 9, h), W - 9, 4), q, 1 / Math.max(1, C.stops(k))), k, 1), h, C.step || .5); };
 const make = new Function(formula + ';return FORM')();
 // The rules of one core as letters for a picture or a test: the outline, and the measures one asks for
 const rules = core => { const C = core(make), state = between(C);
