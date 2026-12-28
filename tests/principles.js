@@ -14,6 +14,9 @@ const RULES = [
   ['5', 'הלבן מתעגל לפי הצורה החיצונית, ופינה לא נקרעת', (n, m, all, s) => !m.z.full && corner(A, n, m.z)],
   ['5', 'בחוץ חד, בפנים חד (חוץ מהרגל של מ, חריג שלו מ-28.12 13:37)', (n, m) => 'חתם'.includes(n) && !m.z.full && m.z.lr > E && `עיגול ${m.z.lr.toFixed(1)} מול פינה חדה`],
   ['4', 'גזע יחיד לפחות 2 קוביות מ-200 (בצר מ-300, בחירה שלו מ-28.12 17:37), ובכל גזע כזה יש חריץ', (n, m, all, s) => 'ורד'.includes(n) && s.k > 1 && (s.q === 0 && s.h <= .5 && !(s.W === 9 && s.k === 2) && m.thick < 2 - E ? `גזע ${m.thick.toFixed(1)}` : m.thick >= 2 - E && m.deep < E && 'אין חריץ')],
+  ['5', 'אותו גזע שמאלי, אותה כתף (28.12 18:02)', (n, m, all, s) => 'תםסמ'.includes(n) && !m.z.full && !(n === 'מ' && s.k === 9) && Math.abs((n === 'ת' ? m.z.L - 1 : m.z.l) - all['ח'].z.l) < E && Math.abs(m.white - all['ח'].white) < E && Math.abs((n === 'ת' ? m.z.c : m.z.up) - all['ח'].z.up) > E && `עיגול ${(n === 'ת' ? m.z.c : m.z.up).toFixed(1)} ליד ${all['ח'].z.up.toFixed(1)}`],
+  ['5', 'אותם קווים דקים, אותה פינה למטה מימין (28.12 18:02)', (n, m, all, s) => 'כנ'.includes(n) && s.k < 10 && m.thick < 1 + E && Math.abs(all['ס'].thin - m.thick) < E && Math.abs(m.z.c - all['ס'].z.lr) > .5 + E && `עיגול ${m.z.c.toFixed(1)} ליד ${all['ס'].z.lr.toFixed(1)}`],
+  ['4', 'כף הרגל של ת על קו הבסיס, והגזעים שלה כשל ח', (n, m, all) => n === 'ת' && (Math.abs(m.base - all['ם'].base) > E || Math.abs(m.thick - all['ח'].thick) > E || Math.abs(m.thin - all['ח'].thin) > E) && 'לא כמו ח'],
   ['4', 'החלל של מ כמו של שאר האותיות', (n, m) => n === 'מ' && !m.z.full && m.z.top !== undefined && m.z.top > m.z.R + E && 'פס קצר במקום חלל'],
 ];
 const res = RULES.map(([ch, name]) => ({ ch, name, n: 0, letters: Object.fromEntries(L.map(c => [c, { n: 0, at: '' }])) })); let states = 0;
