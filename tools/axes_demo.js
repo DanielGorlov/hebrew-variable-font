@@ -33,6 +33,8 @@ const page = (laws, ways, draws, about, more) => { const widthOf = (c, W) => Mat
   const lines = (c, z) => { const l = [{ r: 'roof', y: z.R, a: ['high'], c: colour.roof }, { r: 'width', x: z.W, a: ['width'], c: colour.width }], add = (r, a, c, o) => l.push({ r, a, c, ...o }), heavy = at.weight > 699.9;
     if (stems(c)) { if (z.x - z.l > .3) { add('left', ['weight', 'side'], colour.weight, { x: z.l }); add('right', ['weight', 'side'], colour.weight, { x: z.x }); add('side', ['side'], colour.side, { x: (z.l + z.x) / 2 }); if (c !== 'ח') add('base', ['high'], colour.base, { y: 15 - z.f }); } }
     else if (lying(c, z)) { add('side', ['side'], colour.side, { x: z.W - z.r }); add('base', ['high'], BLUE, { y: z.y }); }
+    // the new ת: its left stem goes with the weight, and its white stands in the middle of the two
+    else if (z.flip) { add('stem', ['weight'], colour.weight, { x: z.L }); add('side', ['side'], colour.side, { x: (z.L + z.a) / 2 }); }
     else { add('stem', ['weight'], colour.weight, { x: z.a }); if (z.d > .3) add('side', ['side'], colour.side, { x: z.a + z.d }); if (z.y !== undefined) add('base', ['high'], colour.base, { y: z.y }); else if (heavy && z.d > .3) add('base', ['high'], BLUE, { y: z.R + z.h }); } return l; };
   const far = x => x.left !== undefined ? { x: x.left - 1.8, y: x.y } : 'left right stem'.includes(x.r) ? { x: x.x, y: -1.7 } : x.r === 'side' ? { x: x.x, y: 16.5 } : x.r === 'width' ? { x: x.x + 1.6, y: 8.5 } : { x: -1.8, y: x.y };
   // where the handles stand. Two that are too near one another step aside
@@ -45,7 +47,7 @@ const page = (laws, ways, draws, about, more) => { const widthOf = (c, W) => Mat
     let best = null; for (let k = 1; k <= Math.min(5, group.length); k++) { let cap = Math.max(...group.map(wide)), r; do { r = [[]]; for (const c of group) { const now = r[r.length - 1]; if (now.length && len([...now, c]) > cap) r.push([c]); else now.push(c); } cap += .5; } while (r.length > k); const size = Math.min(room / (Math.max(...r.map(len)) + 2 * SIDE), tall / (r.length * ROW), 21); if (!best || size > best.size + 1e-6) best = { size, rows: r }; }
     return { ...best, room }; };
   // the lines that several letters share, once in every row: the roof, the base of מ ם ס ת, and the line of כ נ
-  const shared = (row, zs, left, right, top) => { const l = [{ r: 'roof', y: zs[row[0]].R, a: ['high'], c: colour.roof, n: row[0] }], low = row.find(c => 'םסת'.includes(c)) || row.find(c => c === 'מ' || 'כנ'.includes(c) && !lying(c, zs[c])), side = row.find(c => lying(c, zs[c]));
+  const shared = (row, zs, left, right, top) => { const l = [{ r: 'roof', y: zs[row[0]].R, a: ['high'], c: colour.roof, n: row[0] }], low = row.find(c => 'םסת'.includes(c) && !zs[c].flip) || row.find(c => c === 'מ' || 'כנ'.includes(c) && !lying(c, zs[c])), side = row.find(c => lying(c, zs[c]));
     if (low && at.weight < 950) l.push({ r: 'base', y: 'תכנ'.includes(low) ? zs[low].y : 15 - zs[low].f, a: ['high'], c: colour.base, n: low }); if (side) l.push({ r: 'open', y: zs[side].y, a: ['high'], c: BLUE, n: side }); return l.map(x => ({ ...x, row, left, right, top })); };
   let seen = [], held = [];
   const between = (a, b) => b ? laws[way].gap(a, b, at.weight / 100, at.width) : 0;
