@@ -1,10 +1,23 @@
-// A proposal on a copy of tools/closed_rules.js, waits for Danny's word: one law of the heights for all the letters, 28.12. He said at 14:42 that on the sliders כ נ do not match the others in the light weights and the heavy ones are fine, and at 14:44 asked why the slider of the height does not behave as the one of the sides
-// What was found: roof and base are together the same in ם ס מ ת, and Gravity shares them out. In כ נ the base is much more than that, so at Gravity 50, where roof and base are equal in all the letters, they are not equal in כ נ
-// 1 until 400 the white of כ נ is as high as the white of ם, 13 12 11 10, so their base is the base of ם at every place of Gravity. At 500 and 600 it is 7 and 5, and from 700 it is as today
-// 2 until 400 their stem is as thick as the stems of ח at balance 50, 1 1½ 2½ 3, in every balance. At 500 and 600 it goes in half cubes to the stem that 700 has today
-const { core, rules, formula, ALL } = require('./closed_rules');
-const change = (text, list) => list.reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw Error('not found, or twice: ' + a); return t.replace(a, () => b); }, text);
-const OPEN = [13, 12, 11, 10, 7, 5, 3, 2, 1], STEM = [1, 1.5, 2.5, 3];
-const source = change(core.toString(), [['OPEN = [13, 11, 9, 7, 5, 4, 3, 2, 1]', `OPEN = ${JSON.stringify(OPEN)}`],
-  ['r = X(thin(n, k, q));', `at7 = thin(n, 7, .5 + (q - .5) * black(7) / (black(k) || 1)), r = X(k < 5 ? ${JSON.stringify(STEM)}[k - 1] : k < 7 ? Math.round(2 * (3 + (at7 - 3) * (k - 4) / 3)) / 2 : thin(n, k, q));`]]);
-module.exports = { ...rules(new Function('return ' + source)()), source, OPEN, STEM, ALL, about: 'עד 400 הבסיס של כ ו-נ שווה לבסיס של ם, בכל מצב של Gravity. מ-700 אין שינוי.' };
+// A proposal on a copy of tools/closed_rules.js, waits for Danny's word: one lawfulness of thickness for the whole font, 28.12. He asked for it at 14:22 (step back, the full picture, a big change of principle is welcome), at 14:44 (why the slider of the height does not behave as the one of the sides) and at 14:49 (do the whole research first, not כ נ alone)
+// What the research found: in all of 15 open Hebrew fonts, in every weight, there are two thicknesses only, one of everything that lies and one of everything that stands, and they are the same in all the letters. Ours has up to seven in one weight, because we made up for the darkness of a letter with the thickness of its lines
+// The law: in the middle of both sliders all the letters have the same two numbers. A slider takes the weight to one side of the letter: the line there gets thick, and all the others go to one cube, in every letter
+// 1 the middle: every stem as thick as the stem of ח at balance 50 (that of נ 5 at most), every roof and every base as today
+// 2 Balance: at 0 the left stem is thick, at 100 the right one. A letter with one stem has it thick at both ends, and כ נ, whose stem has no other beside it, have the base thick. Roof, base and the other stem are one cube
+// 3 Gravity: at 0 the base is thick, at 100 the roof. A letter without a base has at 0 a thin roof over its stems
+// 4 both together, in a corner: roof and base as today
+const { core, rules, ALL } = require('./closed_rules'), move = require('./move_lines');
+const FIT = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 9], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 8], ו: [1, 2, 3, 3.5, 4, 4.5, 5, 5, 5] }, BASE = [1, 2, 4, 5, 7, 8, 10, 11, 13], ROOF = [1, 2, 3.5, 5, 6, 7, 8.5, 9.5, 11];
+const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a) * t;
+  const nums = (n, k, q, W = 13, h = .5) => { if (k > 9) { if ('חמםס'.includes(n)) return C.nums(n, k, q, W, h); k = 9; } const i = k - 1, z = C.nums(n, k, .5, W, .5), w = (W - 3) / 10, wide = x => 1 + (x - 1) * w, m = C.nums('ח', k, .5, W, .5), t = m.l, thick = 2 * t - 1, r = z.R, b = Math.abs(2 * q - 1), g = Math.abs(2 * h - 1), up = h > .5;
+    // the value of one line in the four ends: the middle, the end of Balance, the end of Gravity, and the corner of both
+    const at = (mid, side, high, both) => mix(mix(mid, side, b), mix(high, both, b), g), c = C.nums('ם', k, q < .5 ? 0 : 1, W, up ? 1 : 0), low = 15 - c.end;
+    const single = FIT[n] && Math.min(wide(FIT[n][i]), z.W - 1), kn = 'כנ'.includes(n), two = 'חמםס'.includes(n), foot = two && n !== 'ח';
+    const roof = at(r, 1, up ? ROOF[i] : 1, c.R), base = kn ? at(r, BASE[i], up ? 1 : BASE[i], up ? 15 - c.R - Math.max(1, 14 - BASE[i]) : BASE[i]) : at(r, 1, up ? 1 : foot ? BASE[i] : r, n === 'ת' ? 1 : low), d = { roof: roof - r, foot: 0, base: 0, left: 0, right: 0, stem: 0 }, thin = up || foot || kn ? 1 : t;
+    if (two) { const L = q < .5; d.foot = foot ? base - (15 - z.end) : 0; const most = n === 'מ' && k === 9 ? W - 3 : thick; d.left = at(z.l, L ? most : 1, thin, L ? most : 1) - z.l; d.right = at(t, L ? 1 : thick, thin, L ? 1 : thick) - (z.W - z.x); }
+    else if (kn) { d.base = base - (15 - z.y); d.stem = at(n === 'נ' ? Math.min(t, wide(5)) : t, 1, 1, 1) - z.r; }
+    else if (n === 'ת') { d.foot = base - (15 - z.y); d.left = at(t, 1, thin, 1) - (z.L - z.out); d.right = at(t, thick, thin, thick) - (z.W - z.a); }
+    else d.right = at(Math.min(t, z.end), single, up ? 1 : single, single) - (z.end - z.a);
+    return move(n, k, z, d); };
+  return { ...C, nums }; };
+const source = `FORM=>(${law})((${core})(FORM),(()=>{const move=${move};return move})(),${JSON.stringify(FIT)},${JSON.stringify(BASE)},${JSON.stringify(ROOF)})`;
+module.exports = { ...rules(new Function('return ' + source)()), source, ALL, about: 'באמצע כל הקווים באותו עובי. כל סליידר מזיז את המשקל לצד אחד, והשאר נעשה דק.' };
