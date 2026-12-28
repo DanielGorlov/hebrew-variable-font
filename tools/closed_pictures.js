@@ -1,7 +1,7 @@
 // The pictures of 27.12 13:33: Danny asked for one look over everything that is closed until now, and for questions wherever something does not fit. Drawn from tools/even_rules.js, the law since 28.12 16:33, on a copy: nothing here is in the lab. The pictures of ideas that were dropped are in the history of this file
 // Usage, from the root of the repository: node tools/closed_pictures.js outdir [only this page]
 const path = require('path'), fs = require('fs'), { chromium } = require('playwright'), { letter, ALL, gap, space } = require('./even_rules'), out = process.argv[2], only = process.argv[3], INK = '#161616', N = x => +x.toFixed(3);
-(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1700, height: 900 }, deviceScaleFactor: 2 });
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1780, height: 900 }, deviceScaleFactor: 2 });
   const svg = (z, u, more = '') => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${N(15 * u)}px"><path d="${z.body}" fill="${INK}"/>${z.cut.map(d => `<path d="${d}" fill="#fff"/>`).join('')}${z.raw || ''}${more}</svg>`;
   // א ג are at 700 only, as he drew them, so they come from the lab
   const lab = await b.newPage(); await lab.goto('file://' + path.join(__dirname, '../lab/index.html')); await lab.waitForFunction(() => typeof M !== 'undefined' && Object.keys(M).length > 0);
@@ -9,7 +9,7 @@ const path = require('path'), fs = require('fs'), { chromium } = require('playwr
   const line = (t, k, q, u, o = {}, W = 13, f = letter) => `<div style="display:flex">${[...t].map((n, i) => svg(f(n, k, q, W, o.h, o.con), u) + (i < t.length - 1 ? `<i style="width:${N(gap(n, t[i + 1], k) * u)}px"></i>` : '')).join('')}</div>`;
   const say = (t, k, q, u, o) => `<div style="display:flex;gap:${N(space(k) * u)}px">${t.split(' ').map(x => line(x, k, q, u, o)).join('')}</div>`;
   const row = (label, body, w = 70, top = 22) => `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:${top}px"><div class="q" style="width:${w}px">${label}</div>${body}</div>`;
-  const page = async (name, body) => { if (only && only !== name) return; await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:28px/1.3 Heebo,'Noto Sans Hebrew',sans-serif}main{width:1700px;padding:16px 20px 22px}svg{display:block;overflow:visible}h2{font-size:32px;margin-bottom:6px}section+section{margin-top:54px}.q{color:#555;font-size:26px}</style><main>${body}</main>`); await p.locator('main').screenshot({ path: path.join(out, name + '.png') }); };
+  const page = async (name, body) => { if (only && only !== name) return; await p.setContent(`<style>*{margin:0;box-sizing:border-box}body{direction:rtl;background:#fff;color:#161616;font:28px/1.3 Heebo,'Noto Sans Hebrew',sans-serif}main{width:1780px;padding:16px 20px 22px}svg{display:block;overflow:visible}h2{font-size:32px;margin-bottom:6px}section+section{margin-top:54px}.q{color:#555;font-size:26px}</style><main>${body}</main>`); await p.locator('main').screenshot({ path: path.join(out, name + '.png') }); };
   const NINE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   await page('done-all', NINE.map((k, j) => row(k + '00', line(ALL, k, 0, 12.6), 80, j ? 26 : 0)).join(''));
   // the other places of the sliders. q .5 is Balance 100
