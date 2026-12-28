@@ -19,16 +19,17 @@ const law = (C, move, FIT, BASE, ROOF) => { const mix = (a, b, t) => a + (b - a)
     else d.right = at(Math.min(t, z.end), single, up ? 1 : single, single) - (z.end - z.a);
     return move(n, k, z, d); };
   return { ...C, nums, step: .25, rise: k => 4 * Math.ceil((k - 1) / 2), stops: k => 4 * Math.ceil(C.stops(k) / 4) }; };
-// 5 ת is ח turned over, one cube wider on the left (his idea, 28.12 15:54, chosen 16:08 and 16:16): the stems, the white and the roof are those of ח in every state, so its thick stem is on the left too. Its shoulder is straight, and the foot under it, one cube out, is the base of ם ס מ in every state, so the white at its left side is as high as the white of ם and both sliders move it as they move ם (28.12 16:16, "the foot does not fit the lawfulness and the sliders either": it had gone by the weight only)
-// The corner of the white at the left stem is sharp. The round is at the right stem, where the outside is sharp, so it goes by the only other corner of that kind, the lower right one of מ, with the roof in the place of the base (28.12 16:16, "the lawfulness of the round there does not match the others": it was as large as in ח, which has a round outside too)
-// flip marks it for the sketches: L the inner edge of the left stem, a that of the right one, y the top of the foot, c the round. The live page of the guide lines takes the text of turned too
-const turned = () => { const f = x => +x.toFixed(3), whole = x => x < 1 ? 0 : x;
-  // r the right stem, R the roof, w the white between the stems
-  return { round: (k, r, R, w) => whole(Math.max(0, Math.min(3, r + R, (k + 3) / 2, r + k - 2, w - 1))),
-    draw: z => [`M0 0H${f(z.W)}V15H${f(z.a)}V${f(z.R + z.c)}${z.c > .001 ? `A${f(z.c)} ${f(z.c)} 0 0 0 ${f(z.a - z.c)} ${f(z.R)}` : ''}H${f(z.L)}V15H0V${f(z.y)}H1V${f(z.R)}H0Z`] }; };
+// 5 ת is ח with a foot (his idea, 28.12 15:54 and 16:27: "almost the same as ח, simply with the foot, with the shoulder of the stem too"). ח itself stands one cube to the right, with both its rounds, its stems, white and roof, and the roof goes over the foot. The foot, one cube out, is the base of ם ס מ in every state, so both sliders move it with them (16:16, "the foot does not fit the lawfulness and the sliders": it had gone by the weight only)
+// Seen and dropped the same day: a straight shoulder with the round of the white on the right (16:27 "does not look good") or on the left ("reasonable, not excellent")
+// flip marks it for the sketches: L the inner edge of the left stem, a that of the right one, y the top of the foot, c the round of the white. The live page of the guide lines takes the text of footed too
+const footed = () => { const f = x => +x.toFixed(3);
+  // z the measures of ח, y the top of the foot
+  return { of: (z, y) => ({ W: z.W + 1, end: z.W + 1, R: z.R, out: 1, L: z.l + 1, a: z.x + 1, y, c: z.up, d: 0, h: 0, e: 0, flip: 1 }),
+    // where the foot reaches the round shoulder it cuts it, so no hole opens behind the foot
+    draw: z => { const { R, L, a, c, y } = z, under = Math.max(0, R + 3 - y); return [`M0 0H${f(z.W)}V15H0V${f(y)}H${f(4 - Math.sqrt(9 - under * under))}V${f(Math.min(y, R + 3))}A3 3 0 0 1 4 ${f(R)}H0Z`, c > .001 ? `M${f(L)} ${f(R + c)}A${f(c)} ${f(c)} 0 0 1 ${f(L + c)} ${f(R)}H${f(a)}V15.2H${f(L)}Z` : `M${f(L)} ${f(R)}H${f(a)}V15.2H${f(L)}Z`]; } }; };
 const tav = (P, T) => {
-  const nums = (n, k, q, W = 13, h = .5) => { if (n !== 'ת') return P.nums(n, k, q, W, h); k = Math.min(k, 9); const z = P.nums('ח', k, q, W, h); return { W: W + 1, end: W + 1, R: z.R, out: 1, L: z.l + 1, a: z.x + 1, y: P.nums('ם', k, q, W, h).end, c: T.round(k, z.W - z.x, z.R, z.x - z.l), d: 0, h: 0, e: 0, flip: 1 }; };
+  const nums = (n, k, q, W = 13, h = .5) => { if (n !== 'ת') return P.nums(n, k, q, W, h); k = Math.min(k, 9); return T.of(P.nums('ח', k, q, W, h), P.nums('ם', k, q, W, h).end); };
   // its left side is closed, so the gap after it is that of ח
   return { ...P, nums, draw: (n, z) => n !== 'ת' ? P.draw(n, z) : T.draw(z), gap: (right, left, k, W) => P.gap(right === 'ת' ? 'ח' : right, left, k, W) }; };
-const source = `FORM=>(${tav})((${law})((${core})(FORM),(()=>{const move=${move};return move})(),${JSON.stringify(FIT)},${JSON.stringify(BASE)},${JSON.stringify(ROOF)}),(${turned})())`;
-module.exports = { ...rules(new Function('return ' + source)()), source, ALL, turned, about: 'Balance 100 עם Gravity 50: הכול שווה. Balance מעבה גזע אחד, Gravity מעבה את הבסיס או את הגג. בדרך החוצה קודם קו אחד נעשה עבה, ורק אחר כך השאר נעשים דקים.' };
+const source = `FORM=>(${tav})((${law})((${core})(FORM),(()=>{const move=${move};return move})(),${JSON.stringify(FIT)},${JSON.stringify(BASE)},${JSON.stringify(ROOF)}),(${footed})())`;
+module.exports = { ...rules(new Function('return ' + source)()), source, ALL, footed, about: 'Balance 100 עם Gravity 50: הכול שווה. Balance מעבה גזע אחד, Gravity מעבה את הבסיס או את הגג. בדרך החוצה קודם קו אחד נעשה עבה, ורק אחר כך השאר נעשים דקים.' };
