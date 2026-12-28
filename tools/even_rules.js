@@ -5,10 +5,12 @@
 // 3 the white and the heavy stem of ח מ ם ס ת stand on half cubes in the narrowest and in the widest letter too, and the stems of ו ר ד on quarters, by even steps. The heights stay as they are closed
 const { core, rules, formula, ALL } = require('./closed_rules');
 const WHITE = { 9: [7, 6, 5.5, 5, 4, 3.5, 2.5, 2, 1], 13: [11, 10, 8.5, 7.5, 6, 5, 3.5, 2.5, 1], 17: [15, 13.5, 11.5, 10, 8, 6.5, 4.5, 3, 1] };
-const DALET = { 9: [1, 2, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4], 13: [1, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6], 17: [1, 2.5, 3.5, 4.25, 5, 5.75, 6.5, 7.25, 8] }, RESH = { 9: [1, 2, 2.5, 3, 3.5, 3.75, 4, 4.25, 4.5], 13: [1, 2, 3, 4, 5, 5.5, 6, 6.5, 7], 17: [1, 2.5, 4, 5.25, 6.5, 7.25, 8, 8.75, 9.5] };
+// The stems of ו ר ד at balance 50, and then those of ר ד at balance 0 and 100 (28.12 13:10), where from 500 the white under the roof is the same in both, in every width
+const VAV = { 9: [1, 2, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4], 13: [1, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6], 17: [1, 2.5, 3.5, 4.25, 5, 5.75, 6.5, 7.25, 8] }, RESH = { 9: [1, 2, 2.5, 3, 3.5, 3.75, 4, 4.25, 4.5], 13: [1, 2, 3, 4, 5, 5.5, 6, 6.5, 7], 17: [1, 2.5, 4, 5.25, 6.5, 7.25, 8, 8.75, 9.5] };
+const SIDE = { ר: { 9: [1, 2, 2.5, 3, 4, 4.5, 5, 5.25, 5.5], 13: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 8.5], 17: [1, 2.5, 4.5, 6, 8, 9.5, 10.25, 11, 11.75] }, ד: { 9: [1, 2, 2.5, 2.75, 3, 3.5, 4, 4.25, 4.5], 13: [1, 2, 3, 4, 5, 6, 6.5, 7, 7.5], 17: [1, 2.5, 4, 5.5, 7, 8.5, 9.25, 10, 10.75] } };
 const change = (text, list) => list.reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw Error('not found, or twice: ' + a); return t.replace(a, () => b); }, text), OLD = /wideAt\(W,\[[^\]]*\]\[Math\.min\(k,9\)-1\]\)/.exec(formula)[0];
 const form = change(formula, [[OLD, `(${JSON.stringify(WHITE)})[W][Math.min(k,9)-1]`], ['want=wideAt(W,q)', 'want=1+(q-1)*(sum-2)/(11-s11||1)']]);
 const made = change(core.toString(), [["1 + (WIDE[n] - 1) * (W - 3) / 10;", "WIDE[n] + (W - 13) * ({ ו: .5, נ: .75 }[n] || 1);"], ['width - 1 - 5 * w : 0', "width - widthOf('ו', W) : 0"], ["(n === 'ד' ? 1 + w : 0)", "(n === 'ד' ? 2 : 0)"],
-  ['s = X(leg(n, k));', `s = (n === 'ר' ? ${JSON.stringify(RESH)} : ${JSON.stringify(DALET)})[W][k - 1];`], ['1 - 1 / (w * black(k) || 1)', '1 - 1 / (both - 2 || 1)']]);
+  ['s = X(leg(n, k, side));', `mid = (n === 'ר' ? ${JSON.stringify(RESH)} : ${JSON.stringify(VAV)})[W][k - 1], s = n === 'ו' ? mid : mid + (${JSON.stringify(SIDE)}[n][W][k - 1] - mid) * side;`], ['Math.max(1, X(leg(n, k)) - 1)', 'Math.max(1, mid - 1)'], ['1 - 1 / (w * black(k) || 1)', '1 - 1 / (both - 2 || 1)']]);
 const source = `() => {${form};return (${made})(FORM)}`;
-module.exports = { ...rules(new Function('return ' + source)()), source, WHITE, DALET, RESH, ALL, about: 'כל האותיות נעשות צרות ורחבות ביחד, ושום חריץ או עיגול לא נעלם בדרך.' };
+module.exports = { ...rules(new Function('return ' + source)()), source, WHITE, VAV, RESH, SIDE, ALL, about: 'כל האותיות נעשות צרות ורחבות ביחד, ושום חריץ או עיגול לא נעלם בדרך.' };

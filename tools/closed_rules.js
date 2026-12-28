@@ -12,7 +12,7 @@ const core = FORM => {
   // the white between the stems of ח, 100 to 900 (28.12 11:16)
   const WHITE = [11, 10, 8.5, 7.5, 6, 5, 3.5, 2.5, 1];
   const OPEN = [13, 11, 9, 7, 5, 4, 3, 2, 1], SLIT = [1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1, 1], TURN = [2, 2, 2, 2, 2, 2, 2, 1, 0], LOW = [2, 2.5, 3, 3, 3, 3, 2, 1, 0];
-  const WIDE = { כ: 11, נ: 9, ו: 6, ר: 11, ד: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: k => k < 3 ? k : 3 + (k - 3) / 2, ר: k => k < 5 ? k : 5 + (k - 5) / 2, ד: k => k < 3 ? k : 3 + (k - 3) / 2 };
+  const WIDE = { כ: 11, נ: 9, ו: 6, ר: 11, ד: 12 }, PACE = { כ: .75, נ: .5 }, LEG = { ו: k => k < 3 ? k : 3 + (k - 3) / 2, ר: k => k < 5 ? k : 5 + (k - 5) / 2, ד: k => k < 3 ? k : 3 + (k - 3) / 2 }, SIDE = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 8.5], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 7.5] };
   // The heights of one state, the same in every letter and every balance to the sides. k the weight in hundreds, h the balance of the height, 0 to 1. Closed by him, 27.12 17:33:
   // the roof R and the base (foot, of מ ם ס ת) behave as the two stems do. Together they are a cube more than the weight. At 50 they are equal, at 0 the roof is one cube and the base has the rest, at 100 the other way round.
   // open: the opening of כ נ, by the weight alone. It hangs under the roof. It closes 2 cubes a weight till 500 and then 1, and from 500 it is as high as the white of ס is wide (28.12 08:23). slit: the upper slit of ו ר ד ת, one cube in the light and in the heavy weights and 1½ from 400 to 700 (28.12 07:47). strip: the row where the white of מ at 900 begins, after 5 of every 13 rows under the roof, on a half cube (28.12 08:23), 3 rows at least, for the round of the shoulder
@@ -23,8 +23,9 @@ const core = FORM => {
   const black = k => { const i = Math.min(8, Math.floor(k) - 1), j = Math.min(8, i + 1); return 11 - WHITE[i] - (WHITE[j] - WHITE[i]) * (k - i - 1); };
   const thin = (n, k, q) => { const s = plain.state('ח', { k, W: 13, p: q, d: 0, R: 2 }); return 1 + PACE[n] * (Math.min(s.l, s.r) - 1) * (Math.min(k, 9) - 1) / (black(k) || 1); };
   // how thick the stem of ו ר ד is. One cube at 100, and 2 at 200, room for a slit and a neck of a whole cube each (closed 27.12 14:55). ר grows a cube a weight till 500 and ד till 300, and from there half a cube (closed 28.12 08:23).
-  // ו has the very stem of ד in every weight (closed 28.12 11:16)
-  const leg = (n, k) => LEG[n](k);
+  // ו has the very stem of ד at balance 50 (28.12 11:16)
+  // That is their stem at balance 50, where ח has two equal stems. At balance 0 and 100 (side 1) ח has one thick stem, and ר ד looked too light beside it, so there their stem is thicker (28.12 13:10): the white under the roof of ר is the white of ח less one cube until 600, and then half a cube less in every weight, down to 2½. From 500 it is the same in ד. ו has no room for it, at 900 its stem is the whole letter
+  const leg = (n, k, side = 0) => LEG[n](k) + (SIDE[n] ? (SIDE[n][k - 1] - LEG[n](k)) * side : 0);
   // the upper slit: beside it stays a neck as thick as the thin stem of its model, and it is a cube deep at least, as long as the neck keeps a cube. A stem under 2 cubes, at 100 and in the narrow letters, has none
   const deepOf = (t, neck) => t < 2 - 1e-6 ? 0 : Math.max(Math.min(1, t - 1), t - neck);
   // how wide a letter is when ח is W wide. ת is ח and a foot of one cube (27.12 16:45), in every width
@@ -41,7 +42,7 @@ const core = FORM => {
     // of the whole letter, the left stem is as thick as the neck, and with its foot as wide as the right stem (27.12 16:46 and 16:54)
     if (n === 'ת') { const h = plain.shape('ח', { k, W, p: q, d: 0, R: 2 }), both = h.l + W - h.x, left = 1 + (Math.min(h.l, W - h.x) - 1) * Math.max(0, 1 - 1 / (w * black(k) || 1)), right = both - left, out = 1, L = out + left; return cut(deepOf(right, left), { a: width - right, L, out, y: 15 - g.foot, e: whole(Math.min(TURN[k - 1], g.foot + left - 2, out)) }); }
     // the neck is thickest at 50, a cube at 0 and 100, and goes from one to the other by the same step at every stop. So does the left stem of ת (closed 27.12 21:15): no place of the slider where nothing moves
-    const end = width - (n === 'ד' ? 1 + w : 0), s = X(leg(n, k)); const most = Math.min(X(thin(n === 'ו' ? 'נ' : 'כ', k, .5)), Math.max(1, s - 1)), neck = 1 + (most - 1) * (1 - Math.abs(2 * q - 1) * 10 / (black(k) || 1)); return cut(deepOf(s, neck), { end, a: end - s }); };
+    const end = width - (n === 'ד' ? 1 + w : 0), side = Math.abs(2 * q - 1) * 10 / (black(k) || 1), s = X(leg(n, k, side)); const most = Math.min(X(thin(n === 'ו' ? 'נ' : 'כ', k, .5)), Math.max(1, X(leg(n, k)) - 1)), neck = 1 + (most - 1) * (1 - side); return cut(deepOf(s, neck), { end, a: end - s }); };
   const N = x => +x.toFixed(4), turn = (r, x, y) => r > .001 ? `A${N(r)} ${N(r)} 0 0 0 ${N(x)} ${N(y)}` : '', slit = z => z.d > .001 ? `V${N(z.R + z.h)}H${N(z.a + z.d - z.c)}${turn(z.c, z.a + z.d, z.R + z.h - z.c)}` : '';
   // the outline: the first path is ink, the others are cut out of it
   const draw = (n, z) => 'חמםס'.includes(n) ? plain.paths(z) : 'כנ'.includes(n) ? [`M${N(z.x0)} 0H${N(z.W)}V12A3 3 0 0 1 ${N(z.W - 3)} 15H0V${N(z.y)}H${N(z.W - z.r - z.c)}${turn(z.c, z.W - z.r, z.y - z.c)}V${N(z.R)}H${N(z.x0)}Z`]
