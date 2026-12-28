@@ -50,7 +50,10 @@ const core = FORM => {
   const stops = k => black(k) % 1 ? 4 * black(k) : 2 * black(k);
   // the law across, for the live sliders: span is the most that black can be, at 900
   const across = { span: 10, black };
-  return { OPEN, SLIT, stops, across, widthOf, heights, thin, leg, nums, draw }; };
+  // the gap between two letters that stand side by side, right and then left, in cubes (28.12 12:59). It goes with the white inside the letters: a fifth of the white of ח, on half cubes, and from 500 one cube. ת has a white over its foot, so half a cube less. Beside an open side, the opening of כ נ and the white under the roof of ו ר ד, it is one cube
+  const GAP = WHITE.map(w => Math.max(1, Math.round(w / 2.5) / 2)), wide = k => { const i = Math.max(0, Math.min(8, Math.floor(k + 1e-6) - 1)), j = Math.min(8, i + 1); return GAP[i] + (GAP[j] - GAP[i]) * Math.max(0, Math.min(1, k - i - 1)); };
+  const gap = (right, left, k) => left === 'ד' || !'חסםמת'.includes(right) ? 1 : Math.max(1, wide(k) - (right === 'ת' ? .5 : 0)), space = k => 2 * wide(k) + 3;
+  return { OPEN, SLIT, gap, space, stops, across, widthOf, heights, thin, leg, nums, draw }; };
 // The way between the drawn states, as in a variable font: the height is drawn at 0, 50 and 100, the weights at every hundred, the widths at 9, 13 and 17,
 // and the balance to the sides at every half cube that a stem can give, so in a light weight there are fewer states, and they still fill the whole slider
 const between = C => { const mix = (a, b, t) => { const o = {}; for (const i in a) o[i] = a[i] + (b[i] - a[i]) * t; return o; }, along = (f, x, step) => { const i = Math.floor(x / step + 1e-6), t = x / step - i; return t < 1e-6 ? f(i * step) : mix(f(i * step), f((i + 1) * step), t); };
