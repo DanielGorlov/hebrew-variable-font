@@ -8,6 +8,10 @@ const line = (law, t, k, u, { q = 0, h = .5, con = .5, W = 13 } = {}) => `<div c
 const over = (name, t, k, u, o) => `<h2>${name}</h2>${['before', 'now'].map(l => `<div class="o"><b>${l === 'now' ? 'אחרי' : 'לפני'}</b>${line(L[l], t, k, u, o)}</div>`).join('')}`;
 // side by side, for a short one: a row for every weight, before on the right and after on the left
 const beside = (t, ks, u, o, two = ['before', 'now'], names = ['לפני', 'אחרי']) => `<div class="s h"><b></b>${names.map(x => `<div>${x}</div>`).join('')}</div>` + ks.map(k => `<div class="s"><b>${k}00</b>${two.map(l => `<div>${line(L[l], t, k, u, o)}</div>`).join('')}</div>`).join('');
+// a letter of a proposal over the letter of now, both from the right: black is what stays, orange is what the proposal adds, pale orange is what it takes away. Over it a line with the length of the roof
+let ids = 0; const half = x => { const w = Math.floor(x + .01), f = Math.round(8 * (x - w)); return `${w}${' ⅛¼⅜½⅝¾⅞'[f].trim()}`; };
+const added = (l, n, k, u) => { const a = L.now.letter(n, k, 0, 13, .5, .5), z = L[l].letter(n, k, 0, 13, .5, .5), d = z.W - a.W, id = 'm' + ids++, roof = n === 'נ' ? z.W - L[l].nums(n, k, 0, 13, .5, .5).x0 : z.W, more = Math.abs(roof - (n === 'נ' ? a.W - L.now.nums(n, k, 0, 13, .5, .5).x0 : a.W)) > .01, c = more ? '#e8590c' : '#555', x = z.W - roof, whites = q => q.cut.filter(Boolean), R = (c, m) => `<rect x="-2" y="-1" width="24" height="17" fill="${c}" mask="url(#${m})"/>`;
+  return `<svg viewBox="0 -3.4 ${N(z.W)} 18.4" style="width:${N(z.W * u)}px;height:${N(18.4 * u)}px">${[[a, 'a', d], [z, 'z', 0]].map(([q, t, dx]) => `<mask id="${id}${t}" maskUnits="userSpaceOnUse" x="-3" y="-1" width="26" height="18"><g transform="translate(${N(dx)} 0)"><path d="${q.body}" fill="#fff"/>${whites(q).map(p => `<path d="${p}"/>`).join('')}</g></mask>`).join('')}${R('#f9d3bb', id + 'a')}${R('#e8590c', id + 'z')}<g mask="url(#${id}a)">${R('#161616', id + 'z')}</g><path d="M${N(x)} -.8H${N(z.W)}M${N(x)} -1.1V-.5M${N(z.W)} -1.1V-.5" stroke="${c}" stroke-width=".14"/><text x="${N(x + roof / 2)}" y="-1.4" text-anchor="middle" direction="ltr" font-size="2.3" font-weight="600" fill="${c}">${half(roof)}</text></svg>`; };
 const NINE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const PAGES = {
   'change-all': [2, 4, 5, 7, 9].map(k => over(`Weight ${k}00`, ALL, k, 6.2)).join('') + over('Weight 700, Contrast 50, Balance 100', ALL, 7, 6.2, { q: .5, con: .5 }),
@@ -22,6 +26,8 @@ const PAGES = {
   // the proposal that waits, beside the font of now
   'next-nun': beside('סנור', [1, 2, 3, 4, 5, 6, 7, 8, 9], 7.6, {}, ['now', 'next'], ['עכשיו', 'אפשרות 2']),
   'next-ways': `<div style="display:grid;grid-template-columns:62px repeat(4,1fr);gap:15px 14px;align-items:center;font-size:24px"><b></b>${['עכשיו', 'אפשרות 1', 'אפשרות 2', 'אפשרות 3'].map(x => `<b>${x}</b>`).join('')}${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<span>${k}00</span>${['now', 'one', 'next', 'three'].map(l => `<div>${line(L[l], 'רונ', k, 6.4)}</div>`).join('')}`).join('')}</div>`,
+  // what differs between the ways, for he could not tell them apart (29.12 12:59)
+  'next-differ': `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px 26px;justify-items:center">${['אפשרות 1', 'אפשרות 2', 'אפשרות 3'].map(x => `<b style="font-size:32px;color:#161616">${x}</b>`).join('')}${[5, 7, 9].map(k => `<h2 style="grid-column:1/-1;justify-self:start;font-size:30px;margin:14px 0 0"><bdi>Weight ${k}00</bdi></h2>${['one', 'next', 'three'].map(l => `<div class="g" style="gap:22px">${added(l, 'נ', k, 15)}${added(l, 'ו', k, 15)}</div>`).join('')}`).join('')}</div>`,
   'next-words': [1, 2, 3, 5, 7, 9].map(k => `<h2>Weight ${k}00</h2>${['now', 'next'].map(l => `<div class="o"><b>${l === 'now' ? 'עכשיו' : 'אפשרות 2'}</b>${line(L[l], 'נס נורד חנוכ', k, 5.4)}</div>`).join('')}`).join(''),
   // כ before and after 29.12 11:58
   'kaf-steps': beside('סכםנ', [1, 3, 5, 7, 8, 9, 10], 7.6, {}, ['kaf', 'now']),
