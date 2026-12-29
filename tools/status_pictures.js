@@ -3,7 +3,7 @@
 // The canvas is 1000 wide and the words on it are large, so that they can be read on a telephone too
 const L = { now: require('./even_rules'), before: require('./before'), kaf: require('./before_kaf') }, { chromium } = require('playwright'), path = require('path'), N = x => +x.toFixed(3), ALL = L.now.ALL;
 const svg = (z, u) => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${N(15 * u)}px"><path d="${z.body}" fill="#161616"/>${z.cut.filter(Boolean).map(d => `<path d="${d}" fill="#fff"/>`).join('')}</svg>`;
-const line = (law, t, k, u, { q = 0, h = .5, con = 0, W = 13 } = {}) => `<div class="g">${[...t].map((n, i) => n === ' ' ? `<i style="width:${N(law.space(k, W) * u)}px"></i>` : svg(law.letter(n, k, q, W, h, con), u) + (t[i + 1] && t[i + 1] !== ' ' ? `<i style="width:${N(law.gap(n, t[i + 1], k, W) * u)}px"></i>` : '')).join('')}</div>`;
+const line = (law, t, k, u, { q = 0, h = .5, con = .5, W = 13 } = {}) => `<div class="g">${[...t].map((n, i) => n === ' ' ? `<i style="width:${N(law.space(k, W) * u)}px"></i>` : svg(law.letter(n, k, q, W, h, con), u) + (t[i + 1] && t[i + 1] !== ' ' ? `<i style="width:${N(law.gap(n, t[i + 1], k, W) * u)}px"></i>` : '')).join('')}</div>`;
 // one above the other, for a long line: every state with its name, then before and after
 const over = (name, t, k, u, o) => `<h2>${name}</h2>${['before', 'now'].map(l => `<div class="o"><b>${l === 'now' ? 'אחרי' : 'לפני'}</b>${line(L[l], t, k, u, o)}</div>`).join('')}`;
 // side by side, for a short one: a row for every weight, before on the right and after on the left
@@ -12,12 +12,13 @@ const NINE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const PAGES = {
   'change-all': [2, 4, 5, 7, 9].map(k => over(`Weight ${k}00`, ALL, k, 6.2)).join('') + over('Weight 700, Contrast 50, Balance 100', ALL, 7, 6.2, { q: .5, con: .5 }),
   'change-words': [3, 5, 7, 9].map(k => over(`Weight ${k}00`, 'כתר ורוד סוכות', k, 5.6)).join(''),
-  'fix-steps': beside('חתמנו', NINE, 6.2),
+  // the points he approved on 29.12 are shown as he saw them, at Contrast 0
+  'fix-steps': beside('חתמנו', NINE, 6.2, { con: 0 }),
   'fix-vav': beside('נורד', [3, 5, 7, 8, 9], 8.4),
   'fix-kaf': beside('חכם', [3, 5, 7, 8, 9], 9),
   'fix-contrast': beside('חכם', [3, 4, 5, 6, 7, 8], 9, { con: 1 }),
-  'fix-resh': beside('חרד', [4, 5, 6, 7, 8], 9.6),
-  'fix-narrow': beside('חמםס', [6, 7, 8, 9], 9.6, { W: 9 }),
+  'fix-resh': beside('חרד', [4, 5, 6, 7, 8], 9.6, { con: 0 }),
+  'fix-narrow': beside('חמםס', [6, 7, 8, 9], 9.6, { W: 9, con: 0 }),
   // כ before and after 29.12 11:58
   'kaf-steps': beside('סכםנ', [1, 3, 5, 7, 8, 9, 10], 7.6, {}, ['kaf', 'now']),
   'kaf-words': [3, 5, 7, 9, 10].map(k => `<h2>Weight ${k}00</h2>${['kaf', 'now'].map(l => `<div class="o"><b>${l === 'now' ? 'אחרי' : 'לפני'}</b>${line(L[l], 'כתר סוכות מכר', k, 5.4)}</div>`).join('')}`).join(''),

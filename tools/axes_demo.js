@@ -8,7 +8,7 @@ const fix = fs.existsSync(path.join(__dirname, 'change.js')) ? require('./change
 const page = (laws, ways, draws, about) => { const widthOf = (c, W) => Math.max(...Object.values(laws).map(l => l.widthOf(c, W))), N = x => +x.toFixed(3);
 
   // ---- the page: like the page of the axes in the lab. A big letter with coloured lines one can pull, the ten letters, the four sliders, and a line of words
-  const AXES = [['weight', 'Weight', '#1f6feb', 100, 1000, 700], ['width', 'Width', '#7a7a76', 9, 17, 13], ['con', 'Contrast', '#c2570c', 0, 100, 0], ['side', 'Balance', '#e0218a', 0, 100, 0], ['high', 'Gravity', '#0b7285', 0, 100, 50]];
+  const AXES = [['weight', 'Weight', '#1f6feb', 100, 1000, 700], ['width', 'Width', '#7a7a76', 9, 17, 13], ['con', 'Contrast', '#c2570c', 0, 100, 50], ['side', 'Balance', '#e0218a', 0, 100, 0], ['high', 'Gravity', '#0b7285', 0, 100, 50]];
   const ALL = 'חתסםמכנורד', BLUE = '#00a3d9', colour = Object.fromEntries(AXES.map(a => [a[0], a[2]])), USUAL = Object.fromEntries(AXES.map(a => [a[0], a[5]])), at = { ...USUAL }, $ = i => document.getElementById(i);
   let way = 'now'; const make = (n, a = at) => ways[way](n, a.weight / 100, a.side / 200, a.width, 1 - a.high / 100, a.con / 100), draw = (n, z, w = way) => draws[w](n, z), ink = (n, z) => draw(n, z).map((d, i) => d ? `<path d="${d}" fill="${i ? '#fff' : '#161616'}"/>` : '').join('');
   const PLAY = '<svg viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9-5.5z"/></svg>', STOP = '<svg viewBox="0 0 14 14" fill="currentColor"><path d="M2.5 2h3v10h-3zM8.5 2h3v10h-3z"/></svg>';
