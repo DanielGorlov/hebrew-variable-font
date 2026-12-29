@@ -10,7 +10,11 @@ const OLD = '#e8590c', NEW = '#1f6feb', NEXT = '#2f9e44';
 const words = (t, k, u, law) => `<div class="g">${[...t].map((n, i) => n === ' ' ? `<i style="width:${N(law.space(k, 13) * u)}px"></i>` : svg(at(law, n, k)[0], u) + (t[i + 1] && t[i + 1] !== ' ' ? `<i style="width:${N(law.gap(n, t[i + 1], k, 13) * u)}px"></i>` : '')).join('')}</div>`;
 const said = (ks, t, u, laws) => ks.map(k => `<h2>Weight ${k}00</h2>${laws.map(([a, l]) => `<div class="o"><b>${a}</b>${words(t, k, u, l)}</div>`).join('')}`).join('');
 const two = [['היום', now], ['הצעה', P]];
+// letters on the grid of quarters, the edges that a law puts beside it in colour
+const net = (n, law, k, u, c) => { const [z, m] = at(law, n, k), L = ['', '']; for (let i = 0; i <= 4 * z.W + .01; i++) L[+!(i % 4)] += `M${N(z.W - i / 4)} 0V15`; for (let j = 0; j <= 60; j++) L[+!(j % 4)] += `M0 ${j / 4}H${N(z.W)}`; const off = x => Math.abs(4 * x - Math.round(4 * x)) > .001, V = (n === 'כ' ? [[m.r, 0]] : [[m.end - m.a, 0], [m.W, 0], [m.end - m.a - m.d, 0]]).filter(([x]) => law !== now || off(x));
+  return `<svg viewBox="-.2 -.2 ${N(z.W + .4)} 15.4" style="width:${N((z.W + .4) * u)}px;height:${N(15.4 * u)}px"><path d="${z.body}" fill="#c9c9c5"/>${z.cut.filter(Boolean).map(d => `<path d="${d}" fill="#fff"/>`).join('')}<path d="${L[0]}" stroke="#777" stroke-width=".025" fill="none"/><path d="${L[1]}" stroke="#333" stroke-width=".06" fill="none"/><path d="${V.map(([x]) => `M${N(z.W - x)} ${x === m.end - m.a - m.d ? m.R : 0}V${x === m.end - m.a - m.d ? N(m.R + m.h) : 15}`).join('')}" stroke="${c}" stroke-width=".17" fill="none"/></svg>`; };
 const PAGES = {
+  'even-grid': `<div class="o"><div class="c"><h2>היום</h2></div><div class="c"><h2>הצעה</h2></div></div><div class="o">${[[now, OLD], [P.grid, NEW]].map(([l, c]) => `<div class="c" style="gap:22px">${['כ', 'ו'].map(n => net(n, l, 6, 23, c)).join('')}</div>`).join('')}</div>`,
   'even-mem': row('היום', now, 'מ', NINE, 6.4, OLD, TINT.מ) + row('הצעה', P.mem, 'מ', NINE, 6.4, NEW, TINT.מ) + foot(NINE),
   'even-slit': ['ר', 'ו'].map(n => row('היום', now, n, NINE, 7.4, OLD, TINT.slit) + row('א', P.tall, n, NINE, 7.4, NEW, TINT.slit) + row('ב', P.flat, n, NINE, 7.4, NEXT, TINT.slit)).join('<hr>') + foot(NINE),
   'even-legs': ['ר', 'ד', 'ו', 'נ'].map(n => row('היום', now, n, NINE, 7) + row('הצעה', P.legs, n, NINE, 7)).join('<hr>') + foot(NINE),
