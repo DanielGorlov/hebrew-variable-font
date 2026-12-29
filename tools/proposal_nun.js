@@ -1,3 +1,0 @@
-// The proposal that waits (his note of 29.12 12:16: the roof of נ is too short in the heavy weights, a little long in the middle ones and far too long in the light ones; find a lawfulness for other places too)
-// The law: a free end of a roof, one that hangs over a single stem, gets longer with the weight, by three eighths of a cube each time. ו is the first letter of it, 5 to 8. The roof of נ is one cube longer in every weight, 6 to 9, as נ has a base to stand over. נ itself stays 10, and ר ד כ keep their widths, as the length of their roof is what tells them from ו
-module.exports = require('./before').change([["width - widthOf('ו', W)", "width - (widthOf('ו', W) - slim + Math.min(1, (W - 3) / 10))"]]);
