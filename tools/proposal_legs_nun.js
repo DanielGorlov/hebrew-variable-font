@@ -3,10 +3,10 @@
 // short  the roof of ו comes out over the stem by 2½ cubes at 100 and by 1 at 900, as now, so ו is 3½ to 9 wide
 // same   the roof of ו is the very roof of נ, 5½ to 9
 // The slit: one and the same in the three letters, as deep as now, up to 2 cubes at 900, and as high as now. At 200 the stem is 1⅞, so the slit is ⅞ deep there and a whole cube of neck stays beside it
-const { change } = require('./before_notch'), { ten } = require('./proposal_nun_kaf');
+const { change } = require('./before_notch'), now = require('./even_rules');
 const even = (a, b) => Array.from({ length: 9 }, (_, i) => a + (b - a) * i / 8), J = JSON.stringify, STEM = even(1, 8);
-const find = re => { const m = ten.source.match(re); if (!m) throw Error('the law has changed here: ' + re); return m[0]; };
+const find = re => { const m = now.source.match(re); if (!m) throw Error('the law has changed here: ' + re); return m[0]; };
 const FIT = find(/"ר":\[[\d.,]+\],"ד":\[[\d.,]+\],"ו":\[[\d.,]+\]/), VAV = J(even(2.5, 1).map((x, i) => x + [1, 2, 3, 3.75, 4.5, 5.25, 6, 6.5, 7][i]));
-const make = ({ roof, stem = {} }) => change([[FIT, ['ר', 'ד', 'ו'].map(n => `"${n}":${J(stem[n] || STEM)}`).join()], [VAV, J(roof)], ['t >= 2 ? Math.max(1, Math.min(t - neck,', 't >= 1.75 ? Math.max(Math.min(1, t - 1), Math.min(t - 1,']], ten.source);
-const WAYS = { short: { roof: even(2.5, 1).map((x, i) => x + STEM[i]) }, same: { roof: even(5.5, 9) }, resh: { roof: even(2.5, 1).map((x, i) => x + STEM[i]), stem: { ר: even(1, 9) } } };
-module.exports = { WAYS, now: ten, ...Object.fromEntries(Object.entries(WAYS).map(([n, w]) => [n, make(w)])) };
+const make = ({ roof }) => change([[FIT, ['ר', 'ד', 'ו'].map(n => `"${n}":${J(STEM)}`).join()], [VAV, J(roof)], ['t >= 2 ? Math.max(1, Math.min(t - neck,', 't >= 1.75 ? Math.max(Math.min(1, t - 1), Math.min(t - 1,']], now.source);
+const WAYS = { short: { roof: even(2.5, 1).map((x, i) => x + STEM[i]) }, same: { roof: even(5.5, 9) } };
+module.exports = { WAYS, now, ...Object.fromEntries(Object.entries(WAYS).map(([n, w]) => [n, make(w)])) };
