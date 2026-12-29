@@ -6,7 +6,9 @@
 const fs = require('fs'), path = require('path'), { formula, between } = require('./closed_rules');
 const KIN = { ח: 'ת', ת: 'ח', ס: 'ם', ם: 'ס', מ: 'ם', כ: 'נ', נ: 'ו', ו: 'ר', ר: 'ד', ד: 'ר' };
 const law = f => { const [file, part] = f.split('#'), m = require(path.resolve(file)); return part ? m[part] : m; };
-const relevant = laws => { const [a, ...more] = laws, moved = [...a.ALL].filter(c => more.some(b => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some(k => [0, .5].some(con => a.letter(c, k, 0, 13, .5, con).body.replace(/\d+\.\d+/g, x => (+x).toFixed(2)) !== b.letter(c, k, 0, 13, .5, con).body.replace(/\d+\.\d+/g, x => (+x).toFixed(2)))))); return { moved: moved.join(''), first: [...a.ALL].filter(c => moved.includes(c) || moved.some(m => KIN[m] === c)).join('') }; };
+// the outline and what is cut out of it: a slit or a round inside is a change too
+const lines = (law, c, k, con) => { const z = law.letter(c, k, 0, 13, .5, con); return JSON.stringify([z.body, z.cut]).replace(/\d+\.\d+/g, x => (+x).toFixed(2)); };
+const relevant = laws => { const [a, ...more] = laws, moved = [...a.ALL].filter(c => more.some(b => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some(k => [0, .5].some(con => lines(a, c, k, con) !== lines(b, c, k, con))))); return { moved: moved.join(''), first: [...a.ALL].filter(c => moved.includes(c) || moved.some(m => KIN[m] === c)).join('') }; };
 const page = (laws, glide, names, { first, moved, shown, start }) => { const $ = i => document.getElementById(i), box = $('live'), ALL = 'חתסםמכנורד', AXES = demoAxes, O = '#e8590c', PLAY = '<svg viewBox="0 0 14 14" fill="currentColor"><path d="M3 1.5v11l9-5.5z"/></svg>', STOP = '<svg viewBox="0 0 14 14" fill="currentColor"><path d="M2.5 2h3v10h-3zM8.5 2h3v10h-3z"/></svg>';
   const at = demoAt, ways = laws.map(glide), makes = ways.map(w => (n, a = at) => w(n, a.weight / 100, a.side / 200, a.width, 1 - a.high / 100, a.con / 100)), stops = demoStopsBy(makes, at), widest = Object.fromEntries([...ALL].map(c => [c, Math.max(...laws.map(l => l.widthOf(c, 17)))]));
   // the same two spacings as in the sliders above. The size of the letters is by the wider one, so they keep one height
