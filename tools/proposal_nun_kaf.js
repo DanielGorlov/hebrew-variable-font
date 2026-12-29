@@ -8,5 +8,6 @@ const make = ({ W, stem, cover, thousand }) => build([['כ: 12, נ: 10, ו: 8', 
   ...(thousand ? [["if (n === 'כ') return { ...z, r: Math.max(z.r, z.W - 1), y: z.R + 1, c: 0 };", "if (n === 'כ') return { ...z, r: Math.max(z.r, z.W - 1), y: z.R + 1, c: 0 }; if (n === 'נ') return { ...z, y: z.R + 1, c: 0 };"]] : [])]);
 // ten keeps the width of today. eleven makes נ a cube narrower than כ, as כ is a cube narrower than ח, and then the stem is the number of the weight in cubes and the roof grows by half a cube a weight
 // Tried and left out: 12 wide as כ with its stem to 11 (one cube of white at 900, so no room for a roof that is shorter and still comes out), and 10 wide with the stem to 9 (half a cube of roof and half a cube of base at 900)
-const WAYS = { ten: { W: 10, stem: even(1, 8), cover: .5, thousand: 1 }, eleven: { W: 11, stem: even(1, 9), cover: .5, thousand: 1 } };
+// 29.12 22:40 he said that ten is better than eleven, and asked for a narrower one: nine and eight, by the same law. The stem ends two cubes before the width in all of them, so the roof and the base come out by one cube each at 900
+const WAYS = { nine: { W: 9, stem: even(1, 7), cover: .5, thousand: 1 }, eight: { W: 8, stem: even(1, 6), cover: .5, thousand: 1 }, ten: { W: 10, stem: even(1, 8), cover: .5, thousand: 1 }, eleven: { W: 11, stem: even(1, 9), cover: .5, thousand: 1 } };
 module.exports = { WAYS, ...Object.fromEntries(Object.entries(WAYS).map(([n, w]) => [n, make(w)])) };
