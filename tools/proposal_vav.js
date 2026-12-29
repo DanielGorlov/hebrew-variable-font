@@ -1,0 +1,3 @@
+// The proposal that waits (his note of 29.12 12:04: ו is fine in the heavy weights and looks too wide in the light ones, maybe the width should go with the weight): ו is 5 cubes wide at 100 and grows by three eighths a weight, to 8 at 900 as now
+// Why only ו: it is nearly all stem, so its width is felt as the white under its roof, 7 cubes at 100 and 1 at 900. In 15 open Hebrew families ו goes from 28 to 42 percent of the width of ח, נ from 55 to 61, and ר ד כ keep theirs. נ keeps its roof
+module.exports = require('./before').change([['const width = widthOf(n, W);', "const width = widthOf(n, W) - (n === 'ו' ? 3 * Math.max(0, 9 - k) / 8 * (W - 3) / 10 : 0);"]]);
