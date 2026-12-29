@@ -12,8 +12,7 @@ The spec, the only source of the rules: https://claude.ai/artifact/EoXK77pthX7gC
 ## The font of now
 
 - `tools/even_rules.js`: the law of the ten letters ח ת ס ם מ כ נ ו ר ד, Weight 100 to 1000 and the five sliders. It is changed only after the spec.
-- `tools/before_notch.js`: the font before its last change, for the comparison. The older ones go on from it: `before_roof.js`, `before_kaf.js`, `before.js`.
-- `tools/proposal_nun_kaf.js`: two proposals for נ by the logic of כ, not in the font, shown on the page of pictures.
+- `tools/before_nun.js`: the font before its last change, for the comparison. The older ones go on from it: `before_notch.js`, `before_roof.js`, `before_kaf.js`, `before.js`.
 - `tools/proposal_even.js`, `tools/proposal_ways.js`: ideas for even steps that are not in the font.
 - `sh tools/page/build.sh` builds the page of pictures, https://claude.ai/artifact/QwLVeFRTj1oqMwacYvVmfj, into `build/pictures`. Its text is in `tools/page/build.py`.
 - `node tools/page/spec_pictures.js outdir` draws the two pictures of the spec.

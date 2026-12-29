@@ -7,6 +7,8 @@ for (const c of 'חתסםמכנורד') for (const W of [9, 13, 17]) for (let q 
   if ('מםס'.includes(c)) { if (!near(b.l, b.x) || !near(b.sl, b.sr)) bad.push(`${at}: white is left at 1000`); if (draw(c, b).slice(1).some(Boolean)) bad.push(`${at}: a white shape is drawn at 1000`); if (b.br !== (c === 'ם' ? 0 : 3)) bad.push(`${at}: the lower right corner`); }
   // כ: at 1000 a notch of one cube by one is left, right under the roof, in every state of the sliders (his words, 29.12 20:51, his yes 20:56)
   else if (c === 'כ') { if (b.r < a.r - 1e-6 || !near(b.W - b.r, 1) || !near(b.y - b.R, 1) || b.c) bad.push(`${at}: the notch of כ is ${b.W - b.r} by ${b.y - b.R}`); }
+  // נ: the same notch, one cube high, with its stem as at 900 (29.12 23:18)
+  else if (c === 'נ') { if (!near(b.r, a.r) || !near(b.x0, a.x0) || !near(b.y - b.R, 1) || b.c) bad.push(`${at}: the notch of נ is ${b.y - b.R} high`); }
   else if (draw(c, a).join() !== draw(c, b).join()) bad.push(`${at}: not as at 900`);
 }
 // with a low roof the shoulder of ס and its lower left corner share one side: they meet, and never cross
