@@ -1,2 +1,0 @@
-// The proposal that waits (his note of 29.12 11:48: כ looks too wide): כ 12 wide, one cube less than ח. Its stem is that of ח at nine tenths of the pace, 1 to 10 where ח goes 1 to 11, so the white closes in even steps and 2 cubes of it are left at 900, as in נ
-module.exports = require('./before').change([['כ: 13, נ: 10, ו: 8', 'כ: 12, נ: 10, ו: 8'], ["n === 'כ' ? thick :", "n === 'כ' ? 1 + .9 * (thick - 1) :"]]);

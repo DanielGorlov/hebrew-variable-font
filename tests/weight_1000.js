@@ -5,6 +5,8 @@ for (const c of 'חתסםמכנורד') for (const W of [9, 13, 17]) for (let q 
   const a = nums(c, 9, q, W, h, con), b = nums(c, 10, q, W, h, con), at = `${c} width ${W} contrast ${con * 100} balance ${q * 200} gravity ${100 - h * 100}`; n++;
   if (!near(roof(c, a), roof(c, b)) || !near(a.W, b.W)) bad.push(`${at}: the roof is ${a.R} at 900 and ${b.R} at 1000`);
   if ('מםס'.includes(c)) { if (!near(b.l, b.x) || !near(b.sl, b.sr)) bad.push(`${at}: white is left at 1000`); if (draw(c, b).slice(1).some(Boolean)) bad.push(`${at}: a white shape is drawn at 1000`); if (b.br !== (c === 'ם' ? 0 : 3)) bad.push(`${at}: the lower right corner`); }
+  // כ: the stem grows on at 1000 until the white is as wide as that of ח there (his words, 29.12 11:58), and never gets thinner on the way
+  else if (c === 'כ') { const m = nums('ח', 10, q, W, h, con), white = b.W - b.r; if (b.r < a.r - 1e-6 || !near(white, Math.min(a.W - a.r, m.x - m.l))) bad.push(`${at}: the white of כ is ${white}, of ח ${m.x - m.l}`); if (!near(a.y, b.y)) bad.push(`${at}: the base of כ moves`); }
   else if (draw(c, a).join() !== draw(c, b).join()) bad.push(`${at}: not as at 900`);
 }
 // with a low roof the shoulder of ס and its lower left corner share one side: they meet, and never cross
