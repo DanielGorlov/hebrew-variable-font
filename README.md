@@ -16,7 +16,7 @@ The spec, the only source of the rules: https://claude.ai/artifact/EoXK77pthX7gC
 - `tools/proposal_even.js`, `tools/proposal_ways.js`: ideas for even steps that are not in the font.
 - `sh tools/page/build.sh` builds the page of pictures, https://claude.ai/artifact/QwLVeFRTj1oqMwacYvVmfj, into `build/pictures`. Its text is in `tools/page/build.py`.
 - `node tools/page/spec_pictures.js outdir` draws the two pictures of the spec.
-- Tests of the font: `even_steps`, `weight_1000`, `principles`, `one_corner`, `one_line`, `tav`, `width_rules`, `closed_rules`. Tests of the page: `same_panels`, `axes_demo`, `size`, `spacing`. One known miss in `principles`: in the narrowest Width the stem of מ does not grow from 800 to 900.
+- Tests of the font: `even_steps`, `weight_1000`, `principles`, `one_corner`, `one_line`, `tav`, `width_rules`, `closed_rules`. Tests of the page: `same_panels`, `panes`, `axes_demo`, `size`, `spacing`. One known miss in `principles`: in the narrowest Width the stem of מ does not grow from 800 to 900.
 
 ## The lab
 
