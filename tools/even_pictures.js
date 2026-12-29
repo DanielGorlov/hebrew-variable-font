@@ -17,7 +17,11 @@ const FOUR = [['היום', now], ['1', Y.ends], ['2', Y.one], ['3', Y.eye]];
 // the steps as bars: how much the measure moves in every step
 const bars = (n, get) => { const all = FOUR.map(([a, l]) => [a, NINE.map(k => get(at(l, n, k)[1]))].concat([0])); return `<div class="o" style="align-items:flex-end">${all.map(([a, v]) => `<div class="c" style="flex-direction:column;align-items:center"><svg viewBox="0 0 8 2.4" style="width:190px;height:57px">${v.slice(1).map((x, i) => { const d = Math.abs(x - v[i]) * 1.15; return `<rect x="${i + .1}" y="${N(2.4 - d)}" width=".8" height="${N(d)}" fill="${a === 'היום' ? OLD : NEW}"/>`; }).join('')}</svg><div style="font-size:28px">${a}</div></div>`).join('')}</div>`; };
 const KAF = [['היום', now], ['א', Y.pick], ['ב', Y.kaf9]];
+const TEN = [...NINE, 10];
 const PAGES = {
+  'last-kaf': [['היום', now], ['הצעה', Y.last]].map(([a, l]) => row(a, l, 'כ', TEN, 6.1)).join('') + foot(TEN),
+  'last-legs': ['ו', 'ד', 'ר'].map(n => [['היום', now], ['הצעה', Y.last], ...(n === 'ר' ? [['רחבה', Y.wide]] : [])].map(([a, l]) => row(a, l, n, TEN, 5.9)).join('')).join('<hr>') + foot(TEN),
+  'last-words': said([7, 8, 9, 10], 'חכם ורד סוכר', 6, [['היום', now], ['הצעה', Y.last], ['רחבה', Y.wide]]),
   'pick-kaf': KAF.map(([a, l]) => row(a, l, 'כ', NINE, 6.8)).join('') + foot(NINE),
   'pick-kaf-near': said([5, 7, 9], 'חכם סכר', 7.4, KAF),
   'pick-slit': ['ו', 'ר', 'ד'].map(n => [['היום', now, OLD], ['קודם', Y.ends, NEXT], ['הצעה', Y.pick, NEW]].map(([a, l, c]) => row(a, l, n, NINE, 6.6, c, TINT.slit)).join('')).join('<hr>') + foot(NINE),
