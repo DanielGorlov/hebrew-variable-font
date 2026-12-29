@@ -5,7 +5,7 @@
 // 3 the stems of ו נ ר ד: one cube at 100, two at 200 (room for slit and neck), and from there even steps to the same end
 // 4 the inner top round and the ones below go away by one cube a weight from 600, 3 2 1 0, as in כ נ
 // The lower left corner inside ס stays sharp from 200, his decision of 25.12 20:31. A round there at 200 was offered on 29.12 by mistake
-const { change } = require('./before_roof'), { source } = require('./even_rules');
+const { change, source } = require('./before_notch');
 const quarter = x => Math.round(4 * x + 1e-6) / 4, even = (a, b) => Array.from({ length: 9 }, (_, i) => quarter(a + (b - a) * i / 8));
 const line = (a, b) => Array.from({ length: 9 }, (_, i) => i ? quarter(a + (b - a) * (i - 1) / 7) : 1);
 const pieces = { slitMem: ["if (n === 'מ') { const t = ", "if (n === 'מ') { if (k < 9) { const s = Math.max(1, Math.min(3 - (k - 1) / 2, w - 1)); o.sr = z.sr = z.sl + s; o.lr = z.lr = Math.min(z.lr, Math.max(0, w - s)); } const t = "],

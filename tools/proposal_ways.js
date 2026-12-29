@@ -3,7 +3,7 @@
 // one   the number of the weight is the stem in cubes: 700 is a stem of 7, as in his first drawing. ח מ ם ס ת כ ר ד have one stem, 1 to 9, and the white of ח closes a cube a weight, 11 to 3. ו נ are too narrow for it and grow by three quarters
 // eye   the black grows by the same amount in every step and not the line, so the lines go slowly at first and faster at the end, to the nearest quarter
 // In all three the slit of מ is evened in the light weights only and the slit of ו ר ד is as high as it is deep
-const { change } = require('./before_roof'), { source } = require('./even_rules'), { pieces } = require('./proposal_even');
+const { change, source } = require('./before_notch'), { pieces } = require('./proposal_even');
 const quarter = x => Math.round(4 * x + 1e-6) / 4, even = (a, b) => Array.from({ length: 9 }, (_, i) => a + (b - a) * i / 8), J = JSON.stringify;
 // the stems that give equal steps of black: total is the black of the letter with a stem s in weight i
 const calm = (total, a, b) => even(total(a, 0), total(b, 8)).map((t, i) => { let lo = 0, hi = 14; for (let j = 0; j < 50; j++) { const m = (lo + hi) / 2; if (total(m, i) < t) lo = m; else hi = m; } return quarter(lo); }), R = i => 1 + i / 2;

@@ -1,7 +1,7 @@
 // For the page of pictures: all-widths, the narrow and the wide of all ten letters, and the font before and after its last change (tools/before.js, tools/even_rules.js). change-all and change-words, the change in general. fix-…, each place that was wrong, before and after
 // Usage, from the root of the repository: node tools/status_pictures.js outdir
 // The canvas is 1000 wide and the words on it are large, so that they can be read on a telephone too
-const L = { now: require('./even_rules'), before: require('./before'), kaf: require('./before_kaf'), roof: require('./before_roof') }, { chromium } = require('playwright'), path = require('path'), N = x => +x.toFixed(3), ALL = L.now.ALL;
+const L = { now: require('./even_rules'), before: require('./before'), kaf: require('./before_kaf'), roof: require('./before_roof'), notch: require('./before_notch') }, { chromium } = require('playwright'), path = require('path'), N = x => +x.toFixed(3), ALL = L.now.ALL;
 const svg = (z, u) => `<svg viewBox="0 0 ${N(z.W)} 15" style="width:${N(z.W * u)}px;height:${N(15 * u)}px"><path d="${z.body}" fill="#161616"/>${z.cut.filter(Boolean).map(d => `<path d="${d}" fill="#fff"/>`).join('')}</svg>`;
 const line = (law, t, k, u, { q = 0, h = .5, con = .5, W = 13 } = {}) => `<div class="g">${[...t].map((n, i) => n === ' ' ? `<i style="width:${N(law.space(k, W) * u)}px"></i>` : svg(law.letter(n, k, q, W, h, con), u) + (t[i + 1] && t[i + 1] !== ' ' ? `<i style="width:${N(law.gap(n, t[i + 1], k, W) * u)}px"></i>` : '')).join('')}</div>`;
 // one above the other, for a long line: every state with its name, then before and after
@@ -34,6 +34,9 @@ const PAGES = {
   'roof-nun': two((l, k) => roofed(L[l], k, 16.4, l === 'now' ? '#1f6feb' : '#e8590c'), 164),
   'roof-price': beside('חור', [1, 2, 8, 9], 10, {}, ['roof', 'now']),
   'roof-words': [1, 3, 5, 7, 9].map(k => `<h2>Weight ${k}00</h2>${['roof', 'now'].map(l => `<div class="o"><b>${l === 'now' ? 'אחרי' : 'לפני'}</b>${line(L[l], 'נס נורד חנוכ', k, 5.4)}</div>`).join('')}`).join(''),
+  // כ before and after 29.12 20:56: the stem of ח in every weight, and at 1000 a notch of one cube
+  'notch-kaf': (T => ['notch', 'now'].map(l => `<div class="o"><b>${l === 'now' ? 'אחרי' : 'לפני'}</b>${T.map(k => `<div style="width:72px">${svg(L[l].letter('כ', k, 0, 13, .5, .5), 6)}</div>`).join('')}</div>`).join('') + `<div class="o"><b></b>${T.map(k => `<div style="width:72px;text-align:center;font-size:28px">${k}00</div>`).join('')}</div>`)([...NINE, 10]),
+  'notch-words': [5, 7, 9, 10].map(k => `<h2>Weight ${k}00</h2>${['notch', 'now'].map(l => `<div class="o"><b>${l === 'now' ? 'אחרי' : 'לפני'}</b>${line(L[l], 'חכם סוכר מכתר', k, 5.2)}</div>`).join('')}`).join(''),
   // כ before and after 29.12 11:58
   'kaf-steps': beside('סכםנ', [1, 3, 5, 7, 8, 9, 10], 7.6, {}, ['kaf', 'now']),
   'kaf-words': [3, 5, 7, 9, 10].map(k => `<h2>Weight ${k}00</h2>${['kaf', 'now'].map(l => `<div class="o"><b>${l === 'now' ? 'אחרי' : 'לפני'}</b>${line(L[l], 'כתר סוכות מכר', k, 5.4)}</div>`).join('')}`).join(''),
