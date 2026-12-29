@@ -16,7 +16,12 @@ const net = (n, law, k, u, c) => { const [z, m] = at(law, n, k), L = ['', '']; f
 const FOUR = [['היום', now], ['1', Y.ends], ['2', Y.one], ['3', Y.eye]];
 // the steps as bars: how much the measure moves in every step
 const bars = (n, get) => { const all = FOUR.map(([a, l]) => [a, NINE.map(k => get(at(l, n, k)[1]))].concat([0])); return `<div class="o" style="align-items:flex-end">${all.map(([a, v]) => `<div class="c" style="flex-direction:column;align-items:center"><svg viewBox="0 0 8 2.4" style="width:190px;height:57px">${v.slice(1).map((x, i) => { const d = Math.abs(x - v[i]) * 1.15; return `<rect x="${i + .1}" y="${N(2.4 - d)}" width=".8" height="${N(d)}" fill="${a === 'היום' ? OLD : NEW}"/>`; }).join('')}</svg><div style="font-size:28px">${a}</div></div>`).join('')}</div>`; };
+const KAF = [['היום', now], ['א', Y.pick], ['ב', Y.kaf9]];
 const PAGES = {
+  'pick-kaf': KAF.map(([a, l]) => row(a, l, 'כ', NINE, 6.8)).join('') + foot(NINE),
+  'pick-kaf-near': said([5, 7, 9], 'חכם סכר', 7.4, KAF),
+  'pick-slit': ['ו', 'ר', 'ד'].map(n => [['היום', now, OLD], ['קודם', Y.ends, NEXT], ['הצעה', Y.pick, NEW]].map(([a, l, c]) => row(a, l, n, NINE, 6.6, c, TINT.slit)).join('')).join('<hr>') + foot(NINE),
+  'pick-words': said([2, 4, 5, 7, 8, 9], 'חתם מכר ורוד סוכן'.replace('ן', 'נ'), 4.4, [['היום', now], ['הצעה', Y.pick]]),
   'way-letters': ['ח', 'כ', 'ר', 'ו'].map(n => FOUR.map(([a, l]) => row(a, l, n, NINE, 6.6)).join('')).join('<hr>') + foot(NINE),
   'way-steps': [['הגזע של כ', 'כ', m => m.r], ['הגזע של ר', 'ר', m => m.end - m.a], ['הרוחב של ו', 'ו', m => m.W], ['הלבן של ח', 'ח', m => m.x - m.l]].map(([t, n, f]) => `<h2>${t}</h2>${bars(n, f)}`).join(''),
   'way-words': said([2, 4, 5, 7, 8, 9], 'חתם מכר סוד', 6, FOUR),
