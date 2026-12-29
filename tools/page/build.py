@@ -49,14 +49,21 @@ body=f'''<main><header><h1>דף ההשוואות</h1><p>הפונט כמו שהו
 <section id="app" class="part"><h2>סליידרים</h2>
 <p class="lead">הפונט של היום, במצב הרגיל: Weight 700, Contrast 50. "קווים" מציג את הסליידרים על האותיות עצמן, ואפשר לגרור אותם.</p>
 <div id="demo"></div></section>
-<section id="compare" class="part"><h2>כ החדשה, לפני ואחרי</h2>
-<p class="lead">אישרתם ב-29.12, 20:56, והיא בפונט. הסליידרים כאן זזים יחד עם הפאנל הראשי.</p>
+<section id="compare" class="part"><h2>הצעה: נ לפי ההיגיון של כ</h2>
+<p class="lead">עוד לא בפונט, מחכה לבחירה שלכם. הסליידרים כאן זזים יחד עם הפאנל הראשי.</p>
 <div id="live"></div>
-<article id="kaf"><h3>הגזע של ח, בכל המשקלים</h3>
+<article id="nun"><h3>נ היא כ עם גג קצר</h3>
+<p>היום הגזע של נ הוא הגזע של ו, ולכן ב-900 היא בהירה ליד כ. בהצעה הגזע סוגר את הלבן בצעדים שווים, כמו ב-כ, והגג מכסה תמיד חצי מהלבן. ב-1000 נשאר רק חריץ של קובייה מתחת לגג, כמו ב-כ.</p>
+{img('nunkaf-steps','כ של היום, ומתחתיה נ של היום, הצעה א והצעה ב, ב-100 עד 1000')}
+<div class="scroll"><table><tr><th></th><th>רוחב</th><th>גזע, 100 עד 900</th><th>גג, 100 עד 900</th><th>צעד של הגזע</th></tr><tr><th>היום</th><td>10</td><td>1 עד 7</td><td>5 עד 8½</td><td>קובייה, ואחר כך פחות</td></tr><tr><th>א</th><td>10</td><td>1 עד 8</td><td>5½ עד 9</td><td>⅞</td></tr><tr><th>ב</th><td>11</td><td>1 עד 9</td><td>6 עד 10</td><td>קובייה שלמה</td></tr></table></div>
+<p class="price"><b>המחיר של א:</b> חלק מהקווים לא עומדים אפילו על רבע קובייה. <b>המחיר של ב:</b> נ רחבה יותר בקובייה, אז המילים קצת ארוכות יותר, ובמשקלים הקלים יש יותר לבן מעל הבסיס. <b>בשתיהן:</b> ב-900 הגג יוצא מהגזע רק בקובייה, היום בקובייה וחצי.</p>
+{more('במילים',img('nunkaf-words','המילים חנוכת נסכם ב-300, 500, 700, 900 ו-1000: היום, א, ב'))}
+{more('בקצוות של שאר הסליידרים',img('nunkaf-axes','האותיות ס כ נ ב-300, 600 ו-900 בקצוות של Width, Contrast, Balance ו-Gravity: היום, א, ב'))}</article>
+<article><details id="kaf"><summary>כ החדשה, שכבר בפונט (אושרה ב-29.12, 20:56)</summary><div>
 <p>הגזע הולך מ-1 עד 11, 1¼ קובייה לצעד. ב-900 נשארת קובייה אחת של לבן, וב-1000 נשאר חריץ של קובייה אחת, מתחת לגג.</p>
 {img('notch-kaf','האות כ ב-100 עד 1000, לפני ואחרי')}
 <p class="price"><b>המחיר:</b> כ כהה יותר מ-400 ומעלה. ב-900 הפתח שלה צר כמו הרווח בין האותיות.</p>
-{more('במילים',img('notch-words','המילים חכם סוכר מכתר ב-500, 700, 900 ו-1000, לפני ואחרי'))}</article>
+{more('במילים',img('notch-words','המילים חכם סוכר מכתר ב-500, 700, 900 ו-1000, לפני ואחרי'))}</div></details></article>
 <article id="open"><h3>עוד פתוח מהצעדים האחידים</h3>
 <p>ו ד ר נשארו כמו שהיו, ונחשוב עליהן יחד. גם התיקון של מ עוד מחכה לכם.</p>
 <details id="mem"><summary>מ: החריץ למטה, רק במשקלים הקלים</summary><div><p>לפי ההערה שלכם: מ-500 ומעלה מ נשארת כמו היום. עד 500 החריץ נסגר בחצי קובייה בכל משקל, במקום קובייה, קובייה ועצירה.</p>
@@ -75,11 +82,11 @@ body=f'''<main><header><h1>דף ההשוואות</h1><p>הפונט כמו שהו
 {''.join(f'<div id="{i}" class="panel"><p>{d}</p>'+''.join(img(*x.split('|')) for x in P)+'</div>' for i,t,_,P,d in G)}
 <p class="src">ציור מהחוקים, {T}.</p></section>
 <section id="status" class="part"><h2>איפה עומדים</h2>
-<div class="state"><div><h3>עובד</h3><ul>{li('עשר האותיות, 100 עד 900','ח ת ס ם מ כ נ ו ר ד')}{li('הצעדים בין המשקלים','כ מעודכנת מ-29.12, 20:56. ו ד ר ו-מ עוד פתוחות')}{li('חמשת הסליידרים','כל אחד עושה דבר אחד')}{li('גגות, בסיסים, פינות וחריצים','ו ר ד נ אושרו ב-29.12, 14:12')}{li('Width והרווח בין האותיות','מחכים למבט אחרון שלכם')}</ul></div>
+<div class="state"><div><h3>עובד</h3><ul>{li('עשר האותיות, 100 עד 900','ח ת ס ם מ כ נ ו ר ד')}{li('הצעדים בין המשקלים','כ מעודכנת מ-29.12, 20:56. נ מחכה לבחירה, ו ד ר ו-מ עוד פתוחות')}{li('חמשת הסליידרים','כל אחד עושה דבר אחד')}{li('גגות, בסיסים, פינות וחריצים','ו ר ד נ אושרו ב-29.12, 14:12')}{li('Width והרווח בין האותיות','מחכים למבט אחרון שלכם')}</ul></div>
 <div><h3>חלקי</h3><ul>{li('א ו-ג','רק ב-700, לפי הציור שלכם')}{li('15 האותיות האחרות','עוד אין. לתשע מהן יש סקיצה שלכם')}</ul></div>
 <div><h3>אחר כך</h3><ul>{li('Weight 1000 של נ ו ר ד ת','בינתיים כמו ב-900')}{li('אותיות אלטרנטיביות','שמור: כ, נ ו-ת בצורות נוספות')}{li('Balance שמגיע לצד ימין','רעיון פתוח')}{li('המעבדה','עוד מציגה מספרים ישנים')}</ul></div></div>
 <h3 id="next">השלבים הבאים</h3>
-<ol><li><b>לחשוב על ו ד ר</b>, ב-900 וב-1000, ולסגור את החריץ של מ.</li><li><b>מבט אחרון על עשר האותיות</b>, גם ב-Width צר ורחב ועם הרווח.</li><li><b>א ו-ג</b> לפי אותו חוק, מ-100 עד 900.</li><li><b>פונט ניסיון</b> של 12 אותיות, לכתוב איתו מילים בתוכנת עיצוב.</li><li><b>15 האותיות החסרות</b>, כל אחת מאות קרובה.</li></ol>
+<ol><li><b>לבחור את נ</b>: היום, א או ב.</li><li><b>לחשוב על ו ד ר</b>, ב-900 וב-1000, ולסגור את החריץ של מ.</li><li><b>מבט אחרון על עשר האותיות</b>, גם ב-Width צר ורחב ועם הרווח.</li><li><b>א ו-ג</b> לפי אותו חוק, מ-100 עד 900.</li><li><b>פונט ניסיון</b> של 12 אותיות, לכתוב איתו מילים בתוכנת עיצוב.</li><li><b>15 האותיות החסרות</b>, כל אחת מאות קרובה.</li></ol>
 <details id="points"><summary>מה הוחלט ב-28.12 וב-29.12</summary><ul class="done">{li('29.12: צעדים שווים בין המשקלים')}{li('29.12: המצב הרגיל הוא Contrast 50')}{li('29.12: הרוחב של ו הוא 3½ עד 8, לפי Weight')}{li('29.12: חריץ רדוד אחד ב-ו ר ד, ובלי חריץ ב-נ ו-כ')}{li('29.12: הגג של נ הוא 5 עד 8½, לפי Weight')}{li('29.12: כ ברוחב 12, עם הגזע של ח בכל המשקלים, וב-1000 חריץ של קובייה אחת')}{li('Gravity ב-Contrast 0: הקו הכבד הוא רק בעובי הרגיל')}{li('נ רחבה יותר בקובייה')}{li('ח, ם ו-ס דומות ב-800 וב-900: נשאר')}{li('Gravity: 0 כבד למעלה, 50 שווה, 100 כבד למטה')}{li('Contrast 100 עם Balance 100: נשאר')}{li('הגג של ת נגמר חצי קובייה לפני קצה כף הרגל')}</ul></details></section>
 </main>
 <script>{{const $=q=>[...document.querySelectorAll(q)],pick=i=>{{const box=document.getElementById(i).parentNode;box.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==i);box.querySelectorAll('.pick button').forEach(b=>b.ariaPressed=String(b.dataset.p===i))}};['fix-steps','all'].forEach(pick);
@@ -90,7 +97,7 @@ const links=$('nav a[href^="#"]'),parts=links.map(a=>document.querySelector(a.ha
 out=f'''<!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>תמונות השוואה לפונט</title>
-<meta name="claude:search" content="Ten letters of a Hebrew variable font: live sliders for five axes, the last change before and after, a picture for every slider with a picker, and where everything stands.">
+<meta name="claude:search" content="Ten letters of a Hebrew variable font: live sliders for five axes, the proposal for nun beside the font of now, a picture for every slider with a picker, and where everything stands.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap">
 <style>{css}.done{{margin:0;padding-inline-start:1.2em}}.done li{{margin:6px 0}}</style></head>
 <body>{body}{scripts}</body></html>'''
