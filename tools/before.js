@@ -1,7 +1,9 @@
-// The font before its last change, for the live comparison of the page of pictures when nothing waits (tools/live_compare.js with the names לפני,עכשיו). It is the law of today with the last change taken out of its text
-// The last change, his choice of 28.12 21:41: the roof of ת ends half a cube before the end of its foot, and the gap after it is a quarter of a cube less than after ח. Before that the roof went over the whole foot, and the gap was that of ח
+// The font before its last change, for the live comparison of the page of pictures (tools/live_compare.js with the names לפני,עכשיו). It is the law of today with the last change taken out of its text
+// The last change, his yes of 29.12 09:43: ו is נ without its base (8 wide, before 6), כ is 13 wide with the stem of ח (before 12), and the steps from weight to weight are even in the white, the gap, the stems and the opening at Contrast 100
 // A new proposal is made in the same way, the other way round: `change` gives the law with a few pieces of its text replaced, and after a yes the pieces go into tools/even_rules.js
 const { source } = require('./even_rules'), { rules, ALL } = require('./closed_rules');
 const change = l => { let s = source; for (const [a, b] of l) { if (s.split(a).length !== 2) throw Error('the law has changed here: ' + a); s = s.replace(a, () => b); } return { ...rules(new Function('return ' + s)()), source: s, ALL }; };
-module.exports = { ...change([['`M0.5 0H${f(z.W)}V15', '`M0 0H${f(z.W)}V15'], ["A3 3 0 0 1 4 ${f(R)}H0.5Z`", "A3 3 0 0 1 4 ${f(R)}H0Z`"],
-  ["right === 'ת' ? Math.max(1, P.gap('ח', left, k, W) - .25) : P.gap(right, left, k, W)", "P.gap(right === 'ת' ? 'ח' : right, left, k, W)"]]), change };
+const of = /of = f => \{ if \(!made\[f\]\).*?return made\[f\]; \}/.exec(source)[0], fit = /\{"ר":\[.*?\]\}/.exec(source)[0], gaps = /GAP = \[\[.*?\]\]/.exec(source)[0], open = /OPEN = \[.*?\]/.exec(source)[0];
+const FIT = { ר: [1, 2, 3.5, 4.5, 6, 7, 7.5, 8, 9], ד: [1, 2, 3, 4, 5, 6, 6.5, 7, 8], ו: [1, 2, 3, 3.5, 4, 4.5, 5, 5, 5], כ: [1, 2, 3.5, 5, 6.5, 7.5, 8, 9, 10], נ: [1, 2, 3, 3.5, 4.5, 5, 5.5, 6.5, 7] };
+module.exports = { ...change([['כ: 13, נ: 10, ו: 8', 'כ: 12, נ: 10, ו: 6'], ['ו: .7, נ: .75', 'ו: .5, נ: .75'], ["width - widthOf('ו', W)", "width - widthOf('ו', W) - 2 * (W - 3) / 10"], [open, 'OPEN = [13, 11, 9, 7, 5, 4, 3, 2, 1]'], [of, 'of = f => made[f] = made[f] || FORM(Array(10).fill(f))'], [gaps, 'GAP = [WHITE.map(fifth), WHITES[17].map(fifth)]'],
+  ["t = (z => (W - z.x + z.l) / 2)(C.nums('ח', k, .5, W, .5)),", "t = C.nums('ח', k, .5, W, .5).l,"], ["n === 'כ' ? thick : Math.min(wide(FIT.נ[i]), z.W - 1)", 'Math.min(wide(FIT[n][i]), z.W - 1)'], [fit, JSON.stringify(FIT)]]), change };
