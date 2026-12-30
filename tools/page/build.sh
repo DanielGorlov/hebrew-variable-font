@@ -7,5 +7,5 @@ set -e; cd "$(dirname "$0")/../.."; out=build/pictures; mkdir -p $out
 for t in status_pictures law_pictures closed_pictures even_pictures legs_nun_pictures; do node tools/$t.js $out & done; wait
 python3 tools/page/build.py
 node tools/axes_demo.js $out/index.html
-node tools/live_compare.js $out/index.html 'לפני נ החדשה=tools/before_nun.js' 'עכשיו=tools/even_rules.js' 'גג קצר=tools/proposal_legs_nun.js#short' 'הגג של נ=tools/proposal_legs_nun.js#same' --show=0,1,2,3 --letters=נורד
+node tools/live_compare.js $out/index.html 'עכשיו=tools/even_rules.js' 'הצעה קודמת=tools/proposal_legs_nun.js#short' 'א, קובייה לכל משקל=tools/proposal_legs_nun.js#cube' 'ב, כהה יותר=tools/proposal_legs_nun.js#dark' --show=0,1,2,3 --letters=נורד
 for f in $(grep -o '[a-z0-9-]*\.png' $out/index.html | sort -u); do [ -e $out/$f ] || echo "missing $f"; done
